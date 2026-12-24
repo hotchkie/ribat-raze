@@ -1,0 +1,11 @@
+{
+  "appId": "com.hotchkie.ribatraze",
+  "appName": "Ribat Raze",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#1a1208"
+  }
+}

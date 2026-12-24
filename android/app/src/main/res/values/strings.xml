@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ribat Raze</string>
+    <string name="title_activity_main">Ribat Raze</string>
+    <string name="package_name">com.hotchkie.ribatraze</string>
+    <string name="custom_url_scheme">com.hotchkie.ribatraze</string>
+</resources>
