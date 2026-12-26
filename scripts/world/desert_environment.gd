@@ -150,7 +150,8 @@ const BACKDROPS: Array[Dictionary] = [
 ]
 
 var camera: Camera3D
-var _camera_base_pos := Vector3(1.8, 8.2, 24.5)
+# Orbit ~18° to the left of the old frontal view so the ribat shows its side faces and depth.
+var _camera_base_pos := Vector3(-5.86, 8.2, 23.86)
 var _camera_look_target := Vector3(0.0, 6.4, 0.0)
 var _shake_trauma: float = 0.0
 var _home_mode: bool = false
@@ -173,6 +174,33 @@ func _ready() -> void:
 	_setup_panoramic_vista()
 	_setup_foreground_rocks()
 	set_level_backdrop(1)
+
+func set_gameplay_framing(height: float, width: float = 8.0) -> void:
+	# Base 3/4 view, orbited ~18° to the left.
+	var angled := Vector3(-5.86, 8.2, 23.86)
+	var look := Vector3(0.0, 6.4, 0.0)
+	var short_ribat := height < 6.6
+	var tall_ribat := height >= 8.2
+	if short_ribat:
+		var away := (angled - look)
+		away.y = 0.0
+		if away.length() > 0.01:
+			angled += away.normalized() * 2.4
+		angled.y += 1.15
+		look.y = 2.15
+	elif tall_ribat:
+		# Pull back just enough that a 4–6 story ribat fits from ground to rooftop.
+		var fit := clampf((height - 7.4) * 1.55 + (width - 8.0) * 0.35, 1.2, 8.5)
+		var away_t := (angled - look)
+		away_t.y = 0.0
+		if away_t.length() > 0.01:
+			angled += away_t.normalized() * fit
+		look.y = height * 0.46
+		angled.y = look.y + 2.4
+	_camera_base_pos = angled
+	_camera_look_target = look
+	if camera != null and not _home_mode:
+		camera.look_at_from_position(_camera_base_pos, _camera_look_target, Vector3.UP)
 
 func set_home_mode(enabled: bool) -> void:
 	_home_mode = enabled

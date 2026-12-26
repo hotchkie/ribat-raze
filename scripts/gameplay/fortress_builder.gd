@@ -23,11 +23,19 @@ const NON_BOSS_BLUEPRINTS := [
 	"stacked_scaffolding_keep",    # Lv 14+
 	"split_compound_bunker",       # Lv 15+
 	"elevated_rampart_battery",    # Lv 16+
+	"tall_scaffolding_keep",
+	"twin_high_towers_lintel",
+	"stepped_five_story_citadel",
+	"highrise_cantilever_rampart",
 ]
 
 static func get_level_blueprint_id(lv: int, is_boss: bool) -> String:
 	if is_boss:
 		return "boss_citadel_%d" % (int(lv / 10) % 4)
+	if lv == 5:
+		return "tall_scaffolding_keep"
+	if lv == 6:
+		return "twin_high_towers_lintel"
 	if lv >= 1 and lv <= 9:
 		return NON_BOSS_BLUEPRINTS[lv - 1]
 	# Levels 11+: deterministic non-consecutive cycle across all 15 non-boss families
@@ -79,7 +87,15 @@ static func build_level(parent: Node3D, level_data: Dictionary, on_block_destroy
 	}
 
 	if is_boss:
-		_build_boss_citadel(ctx, primary, secondary, accent, target_figs)
+		var boss_variant := int(lv / 10) % 4
+		if lv == 10 or boss_variant == 1:
+			_build_stepped_five_story_citadel(ctx, primary, secondary, accent, target_figs)
+		elif boss_variant == 2:
+			_build_highrise_cantilever_rampart(ctx, primary, secondary, accent, target_figs)
+		elif boss_variant == 3:
+			_build_tall_scaffolding_keep(ctx, primary, secondary, accent, target_figs)
+		else:
+			_build_boss_citadel(ctx, primary, secondary, accent, target_figs)
 	else:
 		match bp:
 			"single_deck_gatehouse":
@@ -112,6 +128,14 @@ static func build_level(parent: Node3D, level_data: Dictionary, on_block_destroy
 				_build_split_compound_bunker(ctx, primary, secondary, accent, target_figs)
 			"elevated_rampart_battery":
 				_build_elevated_rampart_battery(ctx, primary, secondary, accent, target_figs)
+			"tall_scaffolding_keep":
+				_build_tall_scaffolding_keep(ctx, primary, secondary, accent, target_figs)
+			"twin_high_towers_lintel":
+				_build_twin_high_towers_lintel(ctx, primary, secondary, accent, target_figs)
+			"stepped_five_story_citadel":
+				_build_stepped_five_story_citadel(ctx, primary, secondary, accent, target_figs)
+			"highrise_cantilever_rampart":
+				_build_highrise_cantilever_rampart(ctx, primary, secondary, accent, target_figs)
 			_:
 				_build_double_deck_concept_ribat(ctx, primary, secondary, accent, target_figs)
 
@@ -253,13 +277,50 @@ static func _clear_prop_clipping_for_spot(ctx: Dictionary, floor_pos: Vector3) -
 		if blk.material_id == "sandbag" or blk.model_alias == "sandbag_wall":
 			# Keep sandbags cleanly in front (waist-high), never intersecting the fighter
 			if absf(dx) < min_x and absf(dz) < 0.68:
-				blk.position.z = fz + 0.96
+				var target_z := fz + 0.96
+				# Don't shove the sandbag into a railing or parapet sitting behind it.
+				var blocked := false
+				for other in blocks_arr:
+					if other == blk or not is_instance_valid(other):
+						continue
+					if other.model_alias != "timber_railing" and other.model_alias != "mudbrick_merlon":
+						continue
+					if absf(other.position.y - blk.position.y) > (other.block_size.y + blk.block_size.y) * 0.5:
+						continue
+					if absf(other.position.x - blk.position.x) >= (other.block_size.x + blk.block_size.x) * 0.5:
+						continue
+					var gap: float = absf(other.position.z - target_z)
+					if gap < (other.block_size.z + blk.block_size.z) * 0.5 + 0.02:
+						blocked = true
+						break
+				if not blocked:
+					blk.position.z = target_z
+					blk._initial_pos = blk.position
 		else:
 			# Crates/barrels must never intersect or directly bury a fighter from the camera's view
 			var overlapping: bool = (absf(dx) < min_x and absf(dz) < min_z)
 			var blocking_front: bool = (absf(dx) < (blk.block_size.x * 0.5 + 0.35) and dz >= -0.15 and dz <= 1.25)
 			if overlapping or blocking_front:
 				to_remove.append(blk)
+	# Removing a lower prop would leave anything stacked on it unsupported, so drop those too.
+	var grew := true
+	while grew:
+		grew = false
+		for blk in blocks_arr:
+			if not is_instance_valid(blk) or blk in to_remove:
+				continue
+			var is_prop2: bool = blk.material_id in ["crate", "barrel", "sandbag"] or blk.model_alias in ["supply_crate", "wood_barrel", "sandbag_wall"]
+			if not is_prop2:
+				continue
+			var bot: float = blk.position.y - blk.block_size.y * 0.5
+			for gone in to_remove:
+				var gone_top: float = gone.position.y + gone.block_size.y * 0.5
+				if absf(bot - gone_top) > 0.12:
+					continue
+				if absf(blk.position.x - gone.position.x) < (blk.block_size.x + gone.block_size.x) * 0.5 and absf(blk.position.z - gone.position.z) < (blk.block_size.z + gone.block_size.z) * 0.5:
+					to_remove.append(blk)
+					grew = true
+					break
 	for rblk in to_remove:
 		blocks_arr.erase(rblk)
 		rblk.queue_free()
@@ -875,3 +936,123 @@ static func _build_elevated_rampart_battery(ctx: Dictionary, wall_mat: String, _
 	_spawn_barrel(ctx, -4.6, 0.0, 0.6)
 	_spawn_crate(ctx, 4.6, 0.0, 0.6, 0.76)
 	_place_fighters(ctx, spots, clampi(fig_count, 5, 6))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tall 4–6 story archetypes
+# ─────────────────────────────────────────────────────────────────────────────
+static func _build_tall_scaffolding_keep(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Two cross-braced scaffold towers, 5 stacked bays, crowned by a heavy lintel
+	for sx in [-2.85, 2.85]:
+		_spawn_block(ctx, wall_mat, Vector3(2.05, 1.15, 2.15), Vector3(sx, 0.575, 0.0), true, "pedestal_heavy")
+		var y := 1.15
+		for bay in range(5):
+			_spawn_block(ctx, "wood", Vector3(1.72, 1.62, 1.72), Vector3(sx, y + 0.81, 0.0), true, "scaffold_xbrace")
+			y += 1.62
+			_spawn_block(ctx, accent_mat, Vector3(2.15, 0.32, 2.15), Vector3(sx, y + 0.16, 0.0), false, slab)
+			y += 0.32
+			# bay 4 is the tower top; the heavy lintel sits directly on it, so no fighter there
+			if bay == 1 or bay == 3:
+				spots.append(Vector3(sx, y, -0.05))
+		_spawn_ladder(ctx, sx, 0.0, 1.22, 3.05)
+	# Heavy overhead lintel resting on both tower tops
+	var crown_y := 1.15 + 5.0 * 1.94
+	var crown := _spawn_block(ctx, wall_mat, Vector3(8.1, 0.78, 2.15), Vector3(0.0, crown_y + 0.39, 0.0), false, "heavy_beam")
+	_spawn_merlon(ctx, wall_mat, -2.2, crown_y + 0.78, 0.78, 1.6)
+	_spawn_merlon(ctx, wall_mat, 2.2, crown_y + 0.78, 0.78, 1.6)
+	_spawn_banner(ctx, Vector3(0.0, crown_y - 0.15, 1.2), crown)
+	spots.append(Vector3(-2.85, crown_y + 0.78, -0.05))
+	spots.append(Vector3(2.85, crown_y + 0.78, -0.05))
+	# Ground courtyard fighter behind waist-high sandbags
+	_spawn_sandbag(ctx, 0.0, 0.0, 1.45, 1.6)
+	spots.append(Vector3(0.0, 0.0, 0.42))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_twin_high_towers_lintel(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	var story := 1.85
+	for sx in [-3.05, 3.05]:
+		var y := 0.0
+		for s in range(4):
+			var h := 1.55 if s == 0 else story
+			_spawn_block(ctx, wall_mat if s % 2 == 0 else "wood", Vector3(1.85, h, 1.95), Vector3(sx, y + h * 0.5, 0.0), true, "scaffold_xbrace" if s % 2 == 1 else "")
+			y += h
+			_spawn_block(ctx, accent_mat, Vector3(2.25, 0.32, 2.2), Vector3(sx, y + 0.16, 0.0), false, slab)
+			y += 0.32
+			if s == 1 or s == 3:
+				spots.append(Vector3(sx, y, -0.05))
+		_spawn_merlon(ctx, wall_mat, sx, y, 0.8, 1.5)
+	var top := 1.55 + 3.0 * story + 4.0 * 0.32
+	var lintel := _spawn_block(ctx, wall_mat, Vector3(8.5, 0.72, 2.05), Vector3(0.0, top + 0.36, 0.0), false, "heavy_beam")
+	_spawn_banner(ctx, Vector3(-3.05, top - 0.7, 1.22), lintel)
+	spots.append(Vector3(0.0, top + 0.72, 0.0))
+	# Central stacked core under the lintel, not touching it, so the lintel is carried by the towers
+	_spawn_block(ctx, wall_mat, Vector3(2.3, 2.3, 2.0), Vector3(0.0, 1.15, 0.0), true)
+	_spawn_block(ctx, "wood", Vector3(1.9, 1.8, 1.8), Vector3(0.0, 3.2, 0.0), true, "scaffold_xbrace")
+	_spawn_block(ctx, accent_mat, Vector3(2.5, 0.32, 2.1), Vector3(0.0, 4.26, 0.0), false, slab)
+	spots.append(Vector3(0.0, 4.42, -0.05))
+	_spawn_sandbag(ctx, 0.0, 0.0, 1.5, 1.45)
+	_spawn_ladder(ctx, -1.45, 0.0, 1.2, 4.3)
+	spots.append(Vector3(1.35, 0.0, 0.45))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_stepped_five_story_citadel(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Stepped 5-story citadel: wide base, narrowing stacked stories, load-bearing core
+	var widths := [7.4, 6.2, 5.0, 3.8, 2.8]
+	var y := 0.0
+	var top_slab: FortressBlock = null
+	for i in range(widths.size()):
+		var w: float = widths[i]
+		var h := 1.7
+		_spawn_block(ctx, wall_mat if i % 2 == 0 else accent_mat, Vector3(w, h, 2.25), Vector3(0.0, y + h * 0.5, 0.0), true)
+		y += h
+		top_slab = _spawn_block(ctx, accent_mat, Vector3(w + 0.35, 0.30, 2.4), Vector3(0.0, y + 0.15, 0.0), false, slab)
+		y += 0.30
+		if i < widths.size() - 1:
+			var ledge: float = (w - widths[i + 1]) * 0.5
+			if ledge > 0.7:
+				spots.append(Vector3(-(widths[i + 1] * 0.5 + ledge * 0.45), y, -0.05))
+				if i % 2 == 0:
+					_spawn_merlon(ctx, wall_mat, widths[i + 1] * 0.5 + ledge * 0.45, y, 0.85, minf(1.3, ledge))
+	_spawn_merlon(ctx, wall_mat, 0.0, y, 0.75, 1.8)
+	spots.append(Vector3(-0.55, y, -0.05))
+	spots.append(Vector3(0.55, y, -0.05))
+	spots.append(Vector3(-1.6, 4.0, -0.05))
+	spots.append(Vector3(1.6, 6.0, -0.05))
+	_spawn_banner(ctx, Vector3(0.0, y - 1.6, 1.28), top_slab)
+	_spawn_sandbag(ctx, -4.3, 0.0, 1.4, 1.3)
+	_spawn_ladder(ctx, 4.15, 0.0, 1.22, 2.0)
+	spots.append(Vector3(-4.2, 0.0, 0.5))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_highrise_cantilever_rampart(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Tall left pier stack supporting cantilevered decks stepping to the right
+	var y := 0.0
+	var banner_host: FortressBlock = null
+	for s in range(5):
+		var h := 1.55
+		_spawn_block(ctx, "wood" if s % 2 == 1 else wall_mat, Vector3(2.15, h, 2.05), Vector3(-2.6, y + h * 0.5, 0.0), true, "scaffold_xbrace" if s % 2 == 1 else "")
+		y += h
+		var deck_w := 5.6 if s < 4 else 4.4
+		var deck_x := -2.6 + deck_w * 0.5 - 1.05
+		var deck_blk := _spawn_block(ctx, accent_mat, Vector3(deck_w, 0.32, 2.25), Vector3(deck_x, y + 0.16, 0.0), false, slab)
+		if s == 1:
+			banner_host = deck_blk
+		y += 0.32
+		spots.append(Vector3(deck_x + 0.7, y, -0.05))
+		if s == 2 or s == 4:
+			_spawn_merlon(ctx, wall_mat, deck_x + 1.1, y, 0.82, 1.45)
+	# Right support column under the lowest cantilever so the first deck is stable, upper decks cantilever from the pier
+	_spawn_block(ctx, wall_mat, Vector3(1.45, 1.55, 1.9), Vector3(2.35, 0.775, 0.0), true)
+	_spawn_banner(ctx, Vector3(-2.6, 3.4, 1.2), banner_host)
+	_spawn_ladder(ctx, -0.3, 0.0, 1.22, 1.87)
+	_spawn_sandbag(ctx, 0.6, 0.0, 1.45, 1.4)
+	spots.append(Vector3(0.55, 0.0, 0.42))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))

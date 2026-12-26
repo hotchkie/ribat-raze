@@ -17,7 +17,8 @@ var _dots: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	# Mounted prominently at bottom-center foreground of the portrait camera, facing -Z!
-	position = Vector3(1.40, 5.45, 19.15)
+	# Kept on the angled camera sightline so the cannon stays bottom-center.
+	position = Vector3(-4.59, 5.45, 18.65)
 	_build_cannon()
 	_build_trajectory_dots()
 	_build_reticle()
@@ -100,22 +101,23 @@ func _process(delta: float) -> void:
 		barrel_mesh_root.position.z = 0.0
 
 func set_aim_target(world_target: Vector3, shell_speed: float, show_reticle: bool = false) -> void:
-	var origin := barrel_pivot.global_position
-	var delta_vec := world_target - origin
-	var horiz_vec := Vector3(delta_vec.x, 0.0, delta_vec.z)
-	var dist := maxf(3.0, horiz_vec.length())
+	# Solve from the muzzle, which is where the shell actually spawns.
+	# The muzzle moves when the barrel turns, so refine the solution a few times.
 	var speed := clampf(shell_speed, 28.0, 48.0)
-
-	# Flight time to reach target cleanly with gentle ballistic arc
-	var flight_t := clampf(dist / speed, 0.25, 1.35)
-	var vx := delta_vec.x / flight_t
-	var vz := delta_vec.z / flight_t
-	var vy := (delta_vec.y + 0.5 * _gravity * flight_t * flight_t) / flight_t
-	_launch_vel = Vector3(vx, vy, vz)
-
-	# Smoothly orient cannon barrel toward launch direction (-Z forward)
-	var look_pt := origin + _launch_vel.normalized() * 6.0
-	barrel_pivot.look_at(look_pt, Vector3.UP)
+	var flight_t := 0.6
+	var origin := barrel_pivot.global_position
+	for _i in range(4):
+		origin = muzzle_point.global_position
+		var delta_vec := world_target - origin
+		var horiz_vec := Vector3(delta_vec.x, 0.0, delta_vec.z)
+		var dist := maxf(3.0, horiz_vec.length())
+		flight_t = clampf(dist / speed, 0.25, 1.35)
+		var vx := delta_vec.x / flight_t
+		var vz := delta_vec.z / flight_t
+		var vy := (delta_vec.y + 0.5 * _gravity * flight_t * flight_t) / flight_t
+		_launch_vel = Vector3(vx, vy, vz)
+		var look_pt := barrel_pivot.global_position + _launch_vel.normalized() * 6.0
+		barrel_pivot.look_at(look_pt, Vector3.UP)
 
 	if aim_reticle != null:
 		aim_reticle.visible = show_reticle
@@ -156,3 +158,16 @@ func fire() -> void:
 	barrel_mesh_root.position.z = _recoil_offset
 	clear_trajectory()
 	fired.emit(muzzle_point.global_position, _launch_vel)
+
+func set_short_framing(short_ribat: bool) -> void:
+	set_framing_for_height(4.0 if short_ribat else 7.0)
+
+func set_framing_for_height(height: float) -> void:
+	# Stay on the angled sightline. Short ribats sit farther back; tall ribats
+	# drop the cannon to the bottom edge so it does not cover the lower stories.
+	if height < 6.6:
+		position = Vector3(-5.15, 5.15, 21.05)
+	elif height >= 8.2:
+		position = Vector3(-6.35, 3.15, 25.4)
+	else:
+		position = Vector3(-4.59, 5.45, 18.65)

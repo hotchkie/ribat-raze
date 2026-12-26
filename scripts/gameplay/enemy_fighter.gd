@@ -376,6 +376,26 @@ func _knockdown_physics(target_state: AnimState) -> void:
 		_update_sprite_frame()
 		AudioManager.play_sfx("fighter_fall", -6.0, 0.12, 240)
 
+
+func _floor_ray(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:
+	# Fighters are not floors. A lower fighter's head can poke into the slab above
+	# because story spacing is shorter than a fighter, so skip those hits and keep going.
+	var exclude: Array[RID] = [get_rid()]
+	for _i in range(6):
+		var q := PhysicsRayQueryParameters3D.create(from, to)
+		q.exclude = exclude
+		q.collide_with_bodies = true
+		q.collide_with_areas = false
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return {}
+		var col_obj = hit.get("collider")
+		if col_obj is EnemyFighter:
+			exclude.append(col_obj.get_rid())
+			continue
+		return hit
+	return {}
+
 func _query_floor_at_point(px: float, py_foot: float, pz: float, max_tilt_deg: float = 28.0) -> Dictionary:
 	if py_foot <= 0.22:
 		return {"valid": true, "y": 0.0}
@@ -384,11 +404,7 @@ func _query_floor_at_point(px: float, py_foot: float, pz: float, max_tilt_deg: f
 		return {"valid": true, "y": py_foot}
 	var from := Vector3(px, py_foot + 0.45, pz)
 	var to := Vector3(px, py_foot - 0.55, pz)
-	var q := PhysicsRayQueryParameters3D.create(from, to)
-	q.exclude = [get_rid()]
-	q.collide_with_bodies = true
-	q.collide_with_areas = false
-	var hit := space.intersect_ray(q)
+	var hit := _floor_ray(space, from, to)
 	if not hit.is_empty():
 		var col_obj = hit.get("collider")
 		var hit_pos: Vector3 = hit.get("position", Vector3(px, py_foot, pz))
@@ -456,7 +472,6 @@ func _query_floor_below(max_tilt_deg: float = 28.0) -> Dictionary:
 	if foot_y <= 0.22:
 		return {"valid": true, "y": 0.0}
 	var space := get_world_3d().direct_space_state
-	var exclude := [get_rid()]
 	var offsets := [
 		Vector3(0.0, 0.0, 0.0),
 		Vector3(0.20, 0.0, 0.20),
@@ -468,11 +483,7 @@ func _query_floor_below(max_tilt_deg: float = 28.0) -> Dictionary:
 	for off in offsets:
 		var from := Vector3(global_position.x + off.x, foot_y + 0.45, global_position.z + off.z)
 		var to := Vector3(global_position.x + off.x, foot_y - 0.55, global_position.z + off.z)
-		var q := PhysicsRayQueryParameters3D.create(from, to)
-		q.exclude = exclude
-		q.collide_with_bodies = true
-		q.collide_with_areas = false
-		var hit := space.intersect_ray(q)
+		var hit := _floor_ray(space, from, to)
 		if not hit.is_empty():
 			var col_obj = hit.get("collider")
 			var hit_pos: Vector3 = hit.get("position", Vector3(global_position.x, foot_y, global_position.z))

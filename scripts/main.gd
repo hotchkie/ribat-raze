@@ -238,6 +238,29 @@ func load_level(level_num: int) -> void:
 	total_fighters = fighters.size()
 	eliminated_fighters = 0
 
+	var top_y := 0.0
+	var min_x := 0.0
+	var max_x := 0.0
+	for b in blocks:
+		if is_instance_valid(b):
+			top_y = maxf(top_y, b.position.y + b.block_size.y * 0.5)
+			min_x = minf(min_x, b.position.x - b.block_size.x * 0.5)
+			max_x = maxf(max_x, b.position.x + b.block_size.x * 0.5)
+	var span_x := max_x - min_x
+	if env != null and env.has_method("set_gameplay_framing"):
+		env.set_gameplay_framing(top_y, span_x)
+	if cannon != null and cannon.has_method("set_framing_for_height"):
+		cannon.set_framing_for_height(top_y)
+	# Tall framing pulls the camera back by different amounts, so park the cannon
+	# a fixed distance in front of the camera. Otherwise it drops below the screen
+	# on mid-tall ribats (Level 6 / Level 10) or covers the lower stories.
+	if top_y >= 8.2 and cannon != null and env != null and env.camera != null:
+		var cam: Camera3D = env.camera
+		var fwd: Vector3 = -cam.global_transform.basis.z
+		var park: Vector3 = cam.global_position + fwd * 6.0
+		park.y = cam.global_position.y - 3.2
+		cannon.global_position = park
+
 	special_ammo_left.clear()
 	for w in GameData.weapons:
 		var lim := int(w.get("per_level_limit", -1))
@@ -478,8 +501,7 @@ func _on_block_damaged(amount: float) -> void:
 	else:
 		stronghold_hp = max(0.0, stronghold_hp - amount * 0.42)
 	_refresh_hud()
-	if stronghold_hp <= 0.0 and not _level_ended:
-		_trigger_victory()
+	# Victory is only awarded when every fighter is eliminated.
 
 func _on_block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool) -> void:
 	vfx.spawn_rubble(pos, block.base_color)

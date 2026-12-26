@@ -212,22 +212,7 @@ func _style(bg: Color, border: Color, radius: int = 18, bw: int = 4, pad_x: int 
 	return s
 
 func _glossy_btn_style(fill: Color, bevel_bottom: Color, radius: int = 24, bw: int = 4) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fill
-	s.border_color = OUTLINE_DARK
-	s.border_width_left = bw
-	s.border_width_right = bw
-	s.border_width_top = bw
-	s.border_width_bottom = bw + 6
-	s.set_corner_radius_all(radius)
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 10
-	s.content_margin_bottom = 14
-	s.shadow_color = bevel_bottom
-	s.shadow_size = 4
-	s.shadow_offset = Vector2(0, 4)
-	return s
+	return ArcadeStyle.button_style(fill, bevel_bottom, radius, bw, false)
 
 func _icon(alias: String, sz: Vector2 = Vector2(40, 40)) -> TextureRect:
 	var tr := TextureRect.new()
@@ -362,6 +347,16 @@ func _build_shell() -> void:
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		nav_row.add_child(slot)
+
+		var tile := Panel.new()
+		tile.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		tile.offset_left = -62
+		tile.offset_right = 62
+		tile.offset_top = 42
+		tile.offset_bottom = 158
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_theme_stylebox_override("panel", ArcadeStyle.button_style(ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 28, 4, tid == _active_tab))
+		slot.add_child(tile)
 
 		var btn := Button.new()
 		btn.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -502,6 +497,39 @@ func switch_tab(tab_id: String) -> void:
 				lbl.visible = false
 	_rebuild_active_page()
 
+func _polish_arcade_buttons(root: Node) -> void:
+	for c in root.get_children():
+		if c is Button:
+			var b: Button = c
+			if not b.flat and not b.has_meta("arcade_polished"):
+				b.set_meta("arcade_polished", true)
+				var fill := ArcadeStyle.SKY
+				var lip := ArcadeStyle.SKY_LIP
+				var existing = b.get_theme_stylebox("normal")
+				if existing is StyleBoxFlat:
+					fill = (existing as StyleBoxFlat).bg_color
+					lip = fill.darkened(0.38)
+				ArcadeStyle.apply_button(b, fill, lip, 22)
+		elif c is PanelContainer or c is Panel:
+			# Give weapon / upgrade / shop cards a chunkier beveled lip
+			var p: Control = c
+			var ps = p.get_theme_stylebox("panel")
+			if ps is StyleBoxFlat and not p.has_meta("arcade_card"):
+				var sb: StyleBoxFlat = ps
+				if sb.border_width_bottom < sb.border_width_top + 4 and sb.bg_color.a > 0.4:
+					p.set_meta("arcade_card", true)
+					var dup: StyleBoxFlat = sb.duplicate()
+					dup.border_color = ArcadeStyle.INK
+					dup.border_width_left = maxi(dup.border_width_left, 4)
+					dup.border_width_right = maxi(dup.border_width_right, 4)
+					dup.border_width_top = maxi(dup.border_width_top, 4)
+					dup.border_width_bottom = maxi(dup.border_width_bottom, 10)
+					dup.shadow_color = Color(0.06, 0.08, 0.12, 0.45)
+					dup.shadow_size = 8
+					dup.shadow_offset = Vector2(0, 6)
+					p.add_theme_stylebox_override("panel", dup)
+		_polish_arcade_buttons(c)
+
 func _rebuild_active_page() -> void:
 	if _page_container == null:
 		return
@@ -519,6 +547,7 @@ func _rebuild_active_page() -> void:
 			_build_wanted_page()
 		"shop":
 			_build_shop_page()
+	call_deferred("_polish_arcade_buttons", self)
 
 # ==============================================================================
 # TAB 3 (CENTER): HOME — SCROLLABLE WINDING DESERT CAMPAIGN MAP!

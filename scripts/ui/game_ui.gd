@@ -35,6 +35,7 @@ func _ready() -> void:
 	_build_pause_modal()
 	_build_result_popup()
 	_build_tutorial_overlay()
+	_style_action_buttons(self)
 
 func _make_panel_style(bg: Color, border: Color, radius: int = 16, border_w: int = 3) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -72,7 +73,7 @@ func _build_portrait_hud() -> void:
 	var shots_pill := PanelContainer.new()
 	shots_pill.position = Vector2(28, 72)
 	shots_pill.custom_minimum_size = Vector2(190, 66)
-	shots_pill.add_theme_stylebox_override("panel", _make_panel_style(Color(0.97, 0.98, 1.0, 0.94), Color(0.16, 0.24, 0.36), 30, 4))
+	shots_pill.add_theme_stylebox_override("panel", ArcadeStyle.pill_style())
 	add_child(shots_pill)
 
 	var sh := HBoxContainer.new()
@@ -86,31 +87,7 @@ func _build_portrait_hud() -> void:
 	_shots_label.add_theme_color_override("font_color", Color(0.16, 0.24, 0.38))
 	sh.add_child(_shots_label)
 
-	# Top-Center: Level & Stronghold HP strip
-	var center_box := VBoxContainer.new()
-	center_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	center_box.offset_left = -210
-	center_box.offset_right = 210
-	center_box.offset_top = 66
-	center_box.offset_bottom = 148
-	center_box.add_theme_constant_override("separation", 6)
-	add_child(center_box)
-
-	_level_label = Label.new()
-	_level_label.text = "LV 1 • DESERT RIBAT"
-	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_level_label.add_theme_font_size_override("font_size", 24)
-	_level_label.add_theme_color_override("font_color", Color(1.0, 0.97, 0.88))
-	_level_label.add_theme_color_override("font_outline_color", Color(0.12, 0.16, 0.24))
-	_level_label.add_theme_constant_override("outline_size", 6)
-	center_box.add_child(_level_label)
-
-	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(360, 22)
-	_hp_bar.show_percentage = false
-	_hp_bar.add_theme_stylebox_override("background", _make_panel_style(Color(0.14, 0.16, 0.22, 0.88), Color(0.95, 0.95, 0.95), 10, 2))
-	_hp_bar.add_theme_stylebox_override("fill", _make_panel_style(Color(0.88, 0.20, 0.16), Color.TRANSPARENT, 8, 0))
-	center_box.add_child(_hp_bar)
+	# Top center stays clear: shots on the left, fighter count + settings on the right.
 
 	# Top-Right: Pause/Settings Gear Button + Fighters Counter Pill (0/8)
 	var gear_btn := Button.new()
@@ -121,7 +98,7 @@ func _build_portrait_hud() -> void:
 	gear_btn.offset_bottom = 122
 	gear_btn.text = "⚙"
 	gear_btn.add_theme_font_size_override("font_size", 40)
-	gear_btn.add_theme_stylebox_override("normal", _make_panel_style(Color(0.20, 0.56, 0.95), Color(0.10, 0.22, 0.40), 20, 4))
+	ArcadeStyle.apply_button(gear_btn, ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 22)
 	gear_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
 		open_pause()
@@ -134,7 +111,7 @@ func _build_portrait_hud() -> void:
 	fig_pill.offset_right = -26
 	fig_pill.offset_top = 136
 	fig_pill.offset_bottom = 200
-	fig_pill.add_theme_stylebox_override("panel", _make_panel_style(Color(0.97, 0.98, 1.0, 0.94), Color(0.16, 0.24, 0.36), 30, 4))
+	fig_pill.add_theme_stylebox_override("panel", ArcadeStyle.pill_style())
 	add_child(fig_pill)
 
 	var fh := HBoxContainer.new()
@@ -151,20 +128,20 @@ func _build_portrait_hud() -> void:
 	# Bottom-Left & Bottom-Right weapon slot stacks flanking the foreground 3D cannon!
 	_left_slots = VBoxContainer.new()
 	_left_slots.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_left_slots.offset_left = 30
-	_left_slots.offset_right = 195
-	_left_slots.offset_top = -360
-	_left_slots.offset_bottom = -42
+	_left_slots.offset_left = 22
+	_left_slots.offset_right = 214
+	_left_slots.offset_top = -430
+	_left_slots.offset_bottom = -36
 	_left_slots.alignment = BoxContainer.ALIGNMENT_END
 	_left_slots.add_theme_constant_override("separation", 18)
 	add_child(_left_slots)
 
 	_right_slots = VBoxContainer.new()
 	_right_slots.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_right_slots.offset_left = -195
-	_right_slots.offset_right = -30
-	_right_slots.offset_top = -360
-	_right_slots.offset_bottom = -42
+	_right_slots.offset_left = -214
+	_right_slots.offset_right = -22
+	_right_slots.offset_top = -430
+	_right_slots.offset_bottom = -36
 	_right_slots.alignment = BoxContainer.ALIGNMENT_END
 	_right_slots.add_theme_constant_override("separation", 18)
 	add_child(_right_slots)
@@ -221,7 +198,7 @@ func rebuild_quick_bar(ammo_map: Dictionary = {}) -> void:
 	rst.custom_minimum_size = Vector2(150, 74)
 	rst.text = "↺"
 	rst.add_theme_font_size_override("font_size", 38)
-	rst.add_theme_stylebox_override("normal", _make_panel_style(Color(0.20, 0.56, 0.95), Color(0.10, 0.22, 0.40), 18, 4))
+	ArcadeStyle.apply_button(rst, ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 22)
 	rst.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
 		restart_level_requested.emit()
@@ -232,36 +209,33 @@ func rebuild_quick_bar(ammo_map: Dictionary = {}) -> void:
 func _add_weapon_slot(parent: VBoxContainer, w: Dictionary) -> void:
 	var wid := str(w["id"])
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(150, 128)
+	btn.custom_minimum_size = Vector2(176, 156)
 	var ic := _icon_rect("weapon_" + wid, Vector2(96, 96))
 	ic.set_anchors_preset(Control.PRESET_CENTER)
-	ic.offset_left = -48
-	ic.offset_right = 48
-	ic.offset_top = -54
-	ic.offset_bottom = 42
+	ic.offset_left = -58
+	ic.offset_right = 58
+	ic.offset_top = -64
+	ic.offset_bottom = 52
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(ic)
 
 	var pill := PanelContainer.new()
-	pill.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	pill.offset_left = 10
-	pill.offset_right = -10
-	pill.offset_top = -34
-	pill.offset_bottom = -4
+	pill.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	pill.offset_left = -62
+	pill.offset_right = -6
+	pill.offset_top = -42
+	pill.offset_bottom = -6
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pst := StyleBoxFlat.new()
-	pst.bg_color = Color(0.08, 0.14, 0.22, 0.92)
-	pst.border_color = Color(0.88, 0.72, 0.28)
-	pst.set_border_width_all(2)
-	pst.set_corner_radius_all(8)
-	pill.add_theme_stylebox_override("panel", pst)
+	pill.add_theme_stylebox_override("panel", ArcadeStyle.badge_style())
 	btn.add_child(pill)
 
 	var albl := Label.new()
 	albl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	albl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	albl.add_theme_font_size_override("font_size", 19)
-	albl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.72))
+	albl.add_theme_color_override("font_color", Color(1, 1, 1))
+	albl.add_theme_color_override("font_outline_color", Color(0.25, 0.04, 0.05))
+	albl.add_theme_constant_override("outline_size", 5)
 	albl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.add_child(albl)
 
@@ -315,19 +289,12 @@ func select_weapon(weapon_id: String, persist_save: bool = true) -> void:
 func _update_quick_selection() -> void:
 	for wid in _quick_buttons.keys():
 		var b: Button = _quick_buttons[wid]
-		if b.disabled:
-			b.add_theme_stylebox_override("disabled", _make_panel_style(Color(0.30, 0.32, 0.36), Color(0.18, 0.20, 0.24), 20, 3))
-		elif wid == _selected_weapon_id:
-			b.add_theme_stylebox_override("normal", _make_panel_style(Color(0.96, 0.76, 0.14), Color(1.0, 0.96, 0.76), 20, 5))
+		if wid == _selected_weapon_id and not b.disabled:
+			ArcadeStyle.apply_button(b, ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 28, true)
 		else:
-			b.add_theme_stylebox_override("normal", _make_panel_style(Color(0.20, 0.56, 0.95), Color(0.10, 0.22, 0.40), 20, 4))
+			ArcadeStyle.apply_button(b, ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 28, false)
 
 func update_battle_hud(level_num: int, level_name: String, hp: float, max_hp: float, eliminated: int, total: int, shots: int) -> void:
-	var lv := GameData.get_level(level_num)
-	var prefix := "LV %d • BOSS: " % level_num if bool(lv.get("is_boss", false)) else "LV %d • " % level_num
-	_level_label.text = prefix + level_name.to_upper()
-	_hp_bar.max_value = max(1.0, max_hp)
-	_hp_bar.value = clampf(hp, 0.0, max_hp)
 	_fighters_label.text = "%d/%d" % [eliminated, total]
 	_shots_label.text = str(shots)
 
@@ -737,3 +704,12 @@ func show_aim_hint() -> void:
 func hide_aim_hint() -> void:
 	if _aim_hint != null:
 		_aim_hint.visible = false
+
+
+func _style_action_buttons(root: Node) -> void:
+	for c in root.get_children():
+		if c is Button:
+			var b: Button = c
+			if not b.flat:
+				ArcadeStyle.apply_button(b, ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 22)
+		_style_action_buttons(c)
