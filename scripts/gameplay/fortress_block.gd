@@ -147,15 +147,18 @@ func _has_support_below() -> bool:
 	if bottom_y <= 0.25:
 		return true
 	var space := get_world_3d().direct_space_state
-	var hx := block_size.x * 0.40
-	var hz := block_size.z * 0.40
-	var offsets := [
-		Vector3(0, 0, 0),
-		Vector3(hx, 0, hz),
-		Vector3(-hx, 0, hz),
-		Vector3(hx, 0, -hz),
-		Vector3(-hx, 0, -hz),
-	]
+	# Sample the whole footprint, including the outer edges. Long cross-platforms
+	# (lintels, bridges, upper decks) are often supported only near their ends, and
+	# the old 40%-of-half-size samples landed in the open span, so those platforms
+	# were treated as unsupported and woke up / fell before any shot was fired.
+	var offsets: Array[Vector3] = []
+	var fx := [0.0, -0.20, 0.20, -0.35, 0.35, -0.44, 0.44, -0.485, 0.485]
+	var fz := [0.0, -0.20, 0.20, -0.40, 0.40]
+	var basis_rot := global_transform.basis.orthonormalized()
+	for ax in fx:
+		for az in fz:
+			var local := Vector3(block_size.x * ax, 0.0, block_size.z * az)
+			offsets.append(basis_rot * local)
 	var exclude := [get_rid()]
 	for off in offsets:
 		var from := Vector3(global_position.x + off.x, bottom_y + 0.12, global_position.z + off.z)

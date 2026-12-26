@@ -131,6 +131,7 @@ func _on_loading_finished() -> void:
 
 func enter_home() -> void:
 	app_state = AppState.HOME
+	AudioManager.set_music_state("home")
 	_is_aiming = false
 	_modal_open = false
 	_level_ended = false
@@ -155,6 +156,8 @@ func _load_home_backdrop(level_num: int) -> void:
 	_build_preview_fortress(level_num)
 
 func _build_preview_fortress(level_num: int) -> void:
+	if env != null:
+		env.set_level_backdrop(level_num)
 	for c in fortress_root.get_children():
 		c.queue_free()
 	for c in projectiles_root.get_children():
@@ -186,6 +189,7 @@ func start_gameplay(level_num: int) -> void:
 
 func _begin_gameplay(level_num: int) -> void:
 	app_state = AppState.PLAYING
+	AudioManager.set_music_state("battle")
 	home_hub.hide_hub()
 	env.set_home_mode(false)
 	cannon.visible = true
@@ -198,6 +202,8 @@ func _begin_gameplay(level_num: int) -> void:
 
 func load_level(level_num: int) -> void:
 	current_level_num = clampi(level_num, 1, 300)
+	if env != null:
+		env.set_level_backdrop(current_level_num)
 	current_level_data = GameData.get_level(current_level_num)
 	_level_ended = false
 	_life_consumed_this_run = false
@@ -502,7 +508,7 @@ func _on_block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool)
 
 func _on_fighter_eliminated(fighter: EnemyFighter, pos: Vector3) -> void:
 	vfx.spawn_ghost(pos)
-	AudioManager.play_sfx("ghost_rise", -4.0, 0.10, 120)
+	AudioManager.play_sfx("fighter_defeat", -4.5, 0.07, 100)
 	SaveManager.add_stat("fighters_eliminated", 1)
 	eliminated_fighters += 1
 	fighters.erase(fighter)

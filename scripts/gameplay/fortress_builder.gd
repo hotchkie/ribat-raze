@@ -68,6 +68,8 @@ static func build_level(parent: Node3D, level_data: Dictionary, on_block_destroy
 		"on_block_damaged": on_block_damaged,
 		"on_fighter_eliminated": on_fighter_eliminated,
 		"turban_idx": lv % TURBAN_COLORS.size(),
+		"fighter_roster": _build_shuffled_roster(rng),
+		"fighter_cursor": 0,
 		"rng": rng,
 		"mirror": mirror,
 		"wscale": width_scale,
@@ -143,13 +145,34 @@ static func _spawn_block(ctx: Dictionary, mat_id: String, sz: Vector3, pos: Vect
 	ctx["blocks"].append(b)
 	return b
 
+static func _build_shuffled_roster(rng: RandomNumberGenerator) -> Array[String]:
+	var roster: Array[String] = EnemyFighter.REGULAR_MODELS.duplicate()
+	for i in range(roster.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp := roster[i]
+		roster[i] = roster[j]
+		roster[j] = tmp
+	return roster
+
 static func _spawn_fighter(ctx: Dictionary, floor_pos: Vector3, boss: bool = false, force_color: String = "") -> EnemyFighter:
 	var f := EnemyFighter.new()
 	var idx: int = int(ctx["turban_idx"])
 	var color_hex: String = "#B62A24" if boss else (force_color if force_color != "" else TURBAN_COLORS[idx % TURBAN_COLORS.size()])
 	ctx["turban_idx"] = idx + 1
+
+	var model_id := ""
+	if boss:
+		var lv_num: int = int(ctx.get("level", 10))
+		var boss_idx := posmod(maxi(0, int(lv_num / 10) - 1), EnemyFighter.BOSS_MODELS.size())
+		model_id = EnemyFighter.BOSS_MODELS[boss_idx]
+	else:
+		var roster: Array = ctx.get("fighter_roster", EnemyFighter.REGULAR_MODELS)
+		var cur: int = int(ctx.get("fighter_cursor", 0))
+		model_id = str(roster[cur % roster.size()])
+		ctx["fighter_cursor"] = cur + 1
+
 	var mpos := Vector3(_mx(ctx, floor_pos.x), floor_pos.y, floor_pos.z)
-	f.setup(mpos, color_hex, boss)
+	f.setup(mpos, color_hex, boss, model_id)
 	f.fighter_eliminated.connect(ctx["on_fighter_eliminated"])
 	ctx["parent"].add_child(f)
 	ctx["fighters"].append(f)
@@ -669,9 +692,17 @@ static func _build_bridged_twin_bastions(ctx: Dictionary, wall_mat: String, _bea
 			y += 0.36
 		_spawn_merlon(ctx, wall_mat, tx, y, 0.88, 2.0)
 		spots.append(Vector3(tx, y, -0.05))
-	# Two stacked skybridges at y = 2.36 and y = 4.72
-	_spawn_block(ctx, "wood", Vector3(4.6, 0.38, 1.9), Vector3(0.0, 2.55, 0.0), false, "beam_wood")
-	var hi_br := _spawn_block(ctx, wall_mat, Vector3(4.8, 0.56, 2.0), Vector3(0.0, 5.00, 0.0), false, "heavy_beam")
+	# Two stacked skybridges at y = 2.36 and y = 4.72.
+	# Bastion positions spread with the per-level width scale but block sizes do not,
+	# so fixed-length bridges stopped short of (or barely touched) the bastion slabs
+	# on wide variants and dropped on level start. Size each bridge from the actual
+	# bastion spacing so both ends always bear ~0.5m onto the supporting slabs.
+	var ws: float = float(ctx["wscale"]);
+	var inner_edge: float = 3.15 * ws - 1.225
+	var bridge_len: float = maxf(4.6, 2.0 * (inner_edge + 0.55))
+	var hi_len: float = maxf(4.8, 2.0 * (inner_edge + 0.55))
+	_spawn_block(ctx, "wood", Vector3(bridge_len, 0.38, 1.9), Vector3(0.0, 2.55, 0.0), false, "beam_wood")
+	var hi_br := _spawn_block(ctx, wall_mat, Vector3(hi_len, 0.56, 2.0), Vector3(0.0, 5.00, 0.0), false, "heavy_beam")
 	_spawn_railing(ctx, 0.0, 2.74, 0.78, 3.0)
 	_spawn_sandbag(ctx, 0.0, 5.28, 0.65, 1.65)
 	_spawn_banner(ctx, Vector3(0.0, 4.75, 1.15), hi_br)
@@ -799,3 +830,7 @@ static func _build_elevated_rampart_battery(ctx: Dictionary, wall_mat: String, _
 	# Triple ladders & ground barrels
 	_spawn_ladder(ctx, -2.4, 0.0, 1.28, 2.9)
 	_spawn_ladder(ctx, 0.0, 0.0, 1.28, 2.9)
+	_spawn_ladder(ctx, 2.4, 0.0, 1.28, 2.9)
+	_spawn_barrel(ctx, -4.6, 0.0, 0.6)
+	_spawn_crate(ctx, 4.6, 0.0, 0.6, 0.76)
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 6))

@@ -1,4 +1,4 @@
-# Ribat Raze — 3D Asset & Art Manifest
+# Ribat Raid — 3D Asset & Art Manifest
 
 All assets under `/workspace/ribat-raze/assets/` were built with **Blender 4.2.5 LTS** (`glTF 2.0 binary / .glb`, Y-up `export_yup=True`, embedded PBR materials & textures) and Python (`Pillow` + `numpy`) for direct drop-in import into **Godot 4**.
 

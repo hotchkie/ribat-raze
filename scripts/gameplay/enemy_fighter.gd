@@ -3,7 +3,42 @@ extends RigidBody3D
 
 signal fighter_eliminated(fighter: EnemyFighter, pos: Vector3)
 
-enum AnimState { ALIVE_IDLE, TAUNT, PANIC, STAGGERED, FALLING, RECOVERING, DEAD }
+enum AnimState { ALIVE_IDLE, PATROL_RUN, SHOOT, JUMP, CLIMB, PANIC, STAGGERED, FALLING, RECOVERING, DEAD }
+
+const REGULAR_MODELS: Array[String] = [
+	"fighter_01", "fighter_02", "fighter_03", "fighter_04",
+	"fighter_05", "fighter_06", "fighter_07", "fighter_08",
+	"fighter_09", "fighter_10", "fighter_11", "fighter_12",
+	"fighter_13", "fighter_14", "fighter_15", "fighter_16",
+]
+
+const BOSS_MODELS: Array[String] = [
+	"boss_01_warlord",
+	"boss_02_juggernaut",
+	"boss_03_emir",
+	"boss_04_sniper_captain",
+	"boss_05_demolitionist",
+	"boss_06_general",
+]
+
+const SPRITE_DIR := "res://assets/sprites/fighters/"
+const SHEET_COLS := 6
+const SHEET_ROWS := 6
+const CELL_PX := 192.0
+const FLOOR_LINE_PX := 180.0 # Flat invisible floor line inside each 192x192 cell (12px above bottom)
+
+# Row indices & per-row frame counts: [Idle 4f, Run 6f, Shoot 4f, Jump 4f, Climb 4f, Defeat 4f]
+const ROW_IDLE := 0
+const ROW_RUN := 1
+const ROW_SHOOT := 2
+const ROW_JUMP := 3
+const ROW_CLIMB := 4
+const ROW_DEFEAT := 5
+const ROW_FRAME_COUNTS: Array[int] = [4, 6, 4, 4, 4, 4]
+
+static var _sprite_tex_cache: Dictionary = {}
+
+var model_id: String = "fighter_01"
 
 var max_hp: float = 95.0
 var hp: float = 95.0
@@ -14,8 +49,26 @@ var knockdown_threshold: float = 6.5
 var _state: AnimState = AnimState.ALIVE_IDLE
 var _eliminated: bool = false
 var _visual_root: Node3D
-var _anim_player: AnimationPlayer
-var _taunt_timer: float = 5.0
+var _sprite: Sprite3D
+var _base_sprite_y: float = 0.0
+
+# Frame animation playback state
+var _anim_row: int = ROW_IDLE
+var _anim_frame: int = 0
+var _anim_timer: float = 0.0
+var _anim_fps: float = 6.5
+var _anim_loop: bool = true
+
+# Autonomous pre-attack behavior state
+var _action_timer: float = 2.0
+var _facing_dir: float = 1.0 # +1.0 = right, -1.0 = left
+var _patrol_bounds_ready: bool = false
+var _patrol_min_x: float = 0.0
+var _patrol_max_x: float = 0.0
+var _patrol_speed: float = 1.45
+var _climb_phase: float = 0.0
+
+# Combat & physics stability state
 var _panic_timer: float = 0.0
 var _fall_time: float = 0.0
 var _settle_timer: float = 0.0
@@ -26,21 +79,38 @@ var _dot_timer: float = 0.0
 var _spawn_y: float = 0.0
 var _knockdown_start_y: float = 0.0
 var _peak_fall_speed: float = 0.0
-var _height: float = 2.08
+var _height: float = 2.14
 
-func setup(floor_pos: Vector3, color_hex: String, boss: bool = false) -> void:
+static func _load_fighter_sheet(id_str: String, boss: bool) -> Texture2D:
+	var candidates: Array[String] = [
+		SPRITE_DIR + id_str + ".png",
+		SPRITE_DIR + ("boss_01_warlord.png" if boss else "fighter_01.png"),
+	]
+	for path in candidates:
+		if _sprite_tex_cache.has(path):
+			return _sprite_tex_cache[path]
+		if ResourceLoader.exists(path):
+			var res := ResourceLoader.load(path)
+			if res is Texture2D:
+				_sprite_tex_cache[path] = res
+				return res
+	return null
+
+func setup(floor_pos: Vector3, color_hex: String, boss: bool = false, model_override: String = "") -> void:
 	is_boss = boss
 	max_hp = 240.0 if boss else 95.0
 	hp = max_hp
 	knockdown_threshold = 9.0 if boss else 6.5
 	turban_color = Color.html(color_hex)
-	_taunt_timer = randf_range(3.5, 8.0)
 	_support_check_timer = randf_range(0.0, 0.05)
+	_patrol_speed = 1.18 if boss else 1.48
 
-	_height = 2.45 if boss else 2.08
+	_height = 2.52 if boss else 2.14
 	position = Vector3(floor_pos.x, floor_pos.y + _height * 0.5, floor_pos.z)
 	_spawn_y = position.y
 	_knockdown_start_y = position.y
+	_patrol_min_x = position.x
+	_patrol_max_x = position.x
 
 	mass = 1.6 if boss else 1.0
 	axis_lock_linear_z = false
@@ -63,63 +133,106 @@ func setup(floor_pos: Vector3, color_hex: String, boss: bool = false) -> void:
 	_visual_root.position = Vector3(0.0, -_height * 0.5, 0.0)
 	add_child(_visual_root)
 
-	var variant := "fighter_grunt"
-	var hex_up := color_hex.to_upper()
-	if boss or hex_up == "#B62A24" or hex_up == "#B82D24" or hex_up == "#9E1B1B" or hex_up == "#22252A":
-		variant = "fighter_commander"
-	elif hex_up == "#7B3F8C" or hex_up == "#7C3BA8":
-		variant = "fighter_heavy"
-	elif hex_up == "#D97724" or hex_up == "#D86E1F" or hex_up == "#B58D59":
-		variant = "fighter_sniper"
+	var chosen_model := model_override
+	if chosen_model == "":
+		if boss:
+			chosen_model = BOSS_MODELS[0]
+		else:
+			chosen_model = REGULAR_MODELS[randi() % REGULAR_MODELS.size()]
+	model_id = chosen_model
 
-	var model_aliases: Array[String] = []
-	if boss:
-		model_aliases = ["fighter_commander", "boss_commander", "fighter_grunt"]
-	else:
-		model_aliases = [variant, "fighter_grunt", "fighter_green"]
+	_setup_sprite_visual()
 
-	var glb := AssetLoader.instantiate_model(model_aliases, _height)
-	if glb != null:
-		glb.rotation_degrees.y = 0.0
-		_visual_root.add_child(glb)
-		AssetLoader.apply_stylized_toon_to_node(glb, 0.018)
-		_setup_animations(glb)
+	# Stagger initial facing & autonomous pre-attack actions so scenes look lively immediately
+	_facing_dir = 1.0 if randf() < 0.55 else -1.0
+	_apply_facing()
+	_enter_initial_pre_attack_state()
 
 	add_to_group("enemy_fighters")
 	contact_monitor = true
 	max_contacts_reported = 6
 	body_entered.connect(_on_body_entered)
 
-func _setup_animations(root: Node) -> void:
-	_anim_player = _find_animation_player(root)
-	if _anim_player == null:
+func _setup_sprite_visual() -> void:
+	_sprite = Sprite3D.new()
+	_sprite.name = "FighterSprite2D"
+	var tex := _load_fighter_sheet(model_id, is_boss)
+	_sprite.texture = tex
+	_sprite.hframes = SHEET_COLS
+	_sprite.vframes = SHEET_ROWS
+	_sprite.frame = 0
+	_sprite.centered = true
+
+	# Calibrate pixel_size so standing character matches _height and feet sit flush on the flat floor line
+	var stand_px := 160.0 if is_boss else 146.0
+	var px_size := _height / stand_px
+	_sprite.pixel_size = px_size
+	var floor_from_center_px := FLOOR_LINE_PX - (CELL_PX * 0.5) # 180 - 96 = 84px below sprite center
+	_base_sprite_y = floor_from_center_px * px_size
+	_sprite.position = Vector3(0.0, _base_sprite_y, 0.0)
+
+	_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	_sprite.alpha_scissor_threshold = 0.35
+	_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_sprite.shaded = false
+	_sprite.double_sided = true
+	_sprite.modulate = Color(1.0, 0.98, 0.94, 1.0)
+	_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_visual_root.add_child(_sprite)
+
+func _enter_initial_pre_attack_state() -> void:
+	var roll := randf()
+	if roll < 0.42:
+		_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(5.8, 7.2), true, randf_range(1.2, 2.8))
+	elif roll < 0.65:
+		_set_action(AnimState.SHOOT, ROW_SHOOT, 9.5, true, randf_range(0.7, 1.4))
+	elif roll < 0.85:
+		_set_action(AnimState.PATROL_RUN, ROW_RUN, 10.5, true, randf_range(1.4, 2.6))
+	else:
+		_set_action(AnimState.JUMP, ROW_JUMP, 7.5, false, 0.65)
+	# Randomize starting frame phase so fighters aren't synchronized
+	var max_f := ROW_FRAME_COUNTS[_anim_row]
+	_anim_frame = randi() % maxi(1, max_f)
+	_update_sprite_frame()
+
+func _set_action(new_state: AnimState, row: int, fps: float, loop: bool, duration: float) -> void:
+	_state = new_state
+	_anim_row = row
+	_anim_frame = 0
+	_anim_timer = 0.0
+	_anim_fps = fps
+	_anim_loop = loop
+	_action_timer = duration
+	_climb_phase = 0.0
+	if _sprite != null:
+		_sprite.position.y = _base_sprite_y
+	_update_sprite_frame()
+
+func _apply_facing() -> void:
+	if _sprite != null:
+		# Climb is back-view so don't flip awkwardly; all side-view actions flip_h when facing left
+		_sprite.flip_h = (_facing_dir < 0.0) and (_anim_row != ROW_CLIMB)
+
+func _update_sprite_frame() -> void:
+	if _sprite == null:
 		return
-	for loop_name in ["idle", "fall"]:
-		if _anim_player.has_animation(loop_name):
-			_anim_player.get_animation(loop_name).loop_mode = Animation.LOOP_LINEAR
-	for once_name in ["taunt", "panic", "death"]:
-		if _anim_player.has_animation(once_name):
-			_anim_player.get_animation(once_name).loop_mode = Animation.LOOP_NONE
-	_anim_player.animation_finished.connect(_on_animation_finished)
+	var max_f := ROW_FRAME_COUNTS[_anim_row]
+	var clamped_f := clampi(_anim_frame, 0, max_f - 1)
+	_sprite.frame = _anim_row * SHEET_COLS + clamped_f
+	_apply_facing()
 
-	_state = AnimState.ALIVE_IDLE
-	if _anim_player.has_animation("idle"):
-		_anim_player.play("idle", 0.0, randf_range(0.92, 1.12))
-		var idle_len := _anim_player.get_animation("idle").length
-		if idle_len > 0.05:
-			_anim_player.seek(randf_range(0.0, idle_len), true)
+func set_preview_pose(row_idx: int, frame_idx: int, face_right: bool = true) -> void:
+	_anim_row = clampi(row_idx, 0, SHEET_ROWS - 1)
+	_anim_frame = clampi(frame_idx, 0, ROW_FRAME_COUNTS[_anim_row] - 1)
+	_facing_dir = 1.0 if face_right else -1.0
+	_update_sprite_frame()
 
-func _find_animation_player(node: Node) -> AnimationPlayer:
-	if node is AnimationPlayer:
-		return node
-	for child in node.get_children():
-		var found := _find_animation_player(child)
-		if found != null:
-			return found
-	return null
+func get_sprite() -> Sprite3D:
+	return _sprite
 
 func get_animation_player() -> AnimationPlayer:
-	return _anim_player
+	return null
 
 func is_alive() -> bool:
 	return _state != AnimState.DEAD and not _eliminated
@@ -127,23 +240,11 @@ func is_alive() -> bool:
 func get_anim_state_name() -> String:
 	return AnimState.keys()[_state]
 
-func _on_animation_finished(anim_name: StringName) -> void:
-	if _state == AnimState.DEAD:
-		if _anim_player != null:
-			_anim_player.stop(false)
-		return
-	if String(anim_name) == "taunt" and _state == AnimState.TAUNT and freeze:
-		_state = AnimState.ALIVE_IDLE
-		if _anim_player != null and _anim_player.has_animation("idle"):
-			_anim_player.play("idle", 0.18, randf_range(0.92, 1.12))
-
 func trigger_panic() -> void:
 	if _state == AnimState.DEAD or _state == AnimState.FALLING or _state == AnimState.STAGGERED or _state == AnimState.RECOVERING or not freeze:
 		return
-	_state = AnimState.PANIC
-	_panic_timer = 0.70
-	if _anim_player != null and _anim_player.has_animation("panic"):
-		_anim_player.play("panic", 0.08, 1.15)
+	_panic_timer = 0.72
+	_set_action(AnimState.PANIC, ROW_JUMP, 10.0, true, 0.72)
 
 func apply_blast(blast_pos: Vector3, blast_dmg: float, impulse_vec: Vector3, close_range: bool = false) -> void:
 	if _state == AnimState.DEAD:
@@ -155,7 +256,6 @@ func apply_blast(blast_pos: Vector3, blast_dmg: float, impulse_vec: Vector3, clo
 		_die()
 		return
 
-	# Non-lethal blast: check if impulse is strong enough to throw the fighter off combat balance!
 	var imp_mag := impulse_vec.length()
 	if close_range or imp_mag >= knockdown_threshold:
 		_knockdown_physics(AnimState.STAGGERED)
@@ -164,7 +264,6 @@ func apply_blast(blast_pos: Vector3, blast_dmg: float, impulse_vec: Vector3, clo
 		if torque_axis.length_squared() > 0.01:
 			apply_torque_impulse(torque_axis.normalized() * clampf(imp_mag * 0.25, 0.8, 3.2))
 	else:
-		# Braced combat stance absorbs light blast shockwaves without tipping over!
 		trigger_panic()
 
 func _on_body_entered(body: Node) -> void:
@@ -176,7 +275,6 @@ func _on_body_entered(body: Node) -> void:
 			var rel_vel := (blk.linear_velocity - linear_velocity).length()
 			var momentum := blk.mass * rel_vel
 			var downward_crush := blk.linear_velocity.y < -2.2 and blk.global_position.y > global_position.y + 0.15
-			# Only heavy falling/colliding masonry crushes a fighter!
 			if momentum >= 6.0 or (downward_crush and blk.mass >= 0.8):
 				var crush_dmg := blk.mass * maxf(rel_vel, 3.5) * 12.0
 				take_damage(crush_dmg, true)
@@ -195,9 +293,90 @@ func _knockdown_physics(target_state: AnimState) -> void:
 		_settle_timer = 0.0
 		_knockdown_start_y = global_position.y
 		_peak_fall_speed = 0.0
-		if _anim_player != null and _anim_player.has_animation("fall"):
-			_anim_player.play("fall", 0.10, 1.15)
+		_anim_row = ROW_DEFEAT
+		_anim_frame = 0
+		_anim_timer = 0.0
+		_anim_fps = 6.0
+		_anim_loop = false
+		if _sprite != null:
+			_sprite.position.y = _base_sprite_y
+		_update_sprite_frame()
 		AudioManager.play_sfx("fighter_fall", -6.0, 0.12, 240)
+
+func _query_floor_at_point(px: float, py_foot: float, pz: float, max_tilt_deg: float = 28.0) -> Dictionary:
+	if py_foot <= 0.22:
+		return {"valid": true, "y": 0.0}
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return {"valid": true, "y": py_foot}
+	var from := Vector3(px, py_foot + 0.45, pz)
+	var to := Vector3(px, py_foot - 0.55, pz)
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [get_rid()]
+	q.collide_with_bodies = true
+	q.collide_with_areas = false
+	var hit := space.intersect_ray(q)
+	if not hit.is_empty():
+		var col_obj = hit.get("collider")
+		var hit_pos: Vector3 = hit.get("position", Vector3(px, py_foot, pz))
+		if absf(hit_pos.y - py_foot) > 0.42:
+			return {"valid": false, "y": py_foot}
+		if col_obj is StaticBody3D:
+			return {"valid": true, "y": hit_pos.y}
+		if col_obj is FortressBlock:
+			var blk: FortressBlock = col_obj
+			if not blk.is_collapsed():
+				var up_dot := blk.global_transform.basis.y.normalized().dot(Vector3.UP)
+				if up_dot >= cos(deg_to_rad(max_tilt_deg)) and blk.linear_velocity.y > -2.5:
+					return {"valid": true, "y": hit_pos.y}
+	return {"valid": false, "y": py_foot}
+
+func _has_side_obstacle(from_x: float, to_x: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return false
+	var mid_y := global_position.y
+	var q := PhysicsRayQueryParameters3D.create(
+		Vector3(from_x, mid_y, global_position.z),
+		Vector3(to_x, mid_y, global_position.z)
+	)
+	q.exclude = [get_rid()]
+	q.collide_with_bodies = true
+	q.collide_with_areas = false
+	return not space.intersect_ray(q).is_empty()
+
+func _compute_safe_patrol_bounds() -> void:
+	_patrol_bounds_ready = true
+	var foot_y := global_position.y - _height * 0.5
+	var origin_x := global_position.x
+	var step := 0.25
+	var max_reach := 2.6
+	var edge_margin := 0.50
+
+	var right_x := origin_x
+	var d := step
+	while d <= max_reach:
+		var tx := origin_x + d
+		if _has_side_obstacle(right_x, tx + 0.35):
+			break
+		if not bool(_query_floor_at_point(tx + edge_margin, foot_y, global_position.z, 22.0).get("valid", false)):
+			break
+		right_x = tx
+		d += step
+
+	var left_x := origin_x
+	d = step
+	while d <= max_reach:
+		var tx := origin_x - d
+		if _has_side_obstacle(left_x, tx - 0.35):
+			break
+		if not bool(_query_floor_at_point(tx - edge_margin, foot_y, global_position.z, 22.0).get("valid", false)):
+			break
+		left_x = tx
+		d += step
+
+	_patrol_min_x = left_x
+	_patrol_max_x = right_x
 
 func _query_floor_below(max_tilt_deg: float = 28.0) -> Dictionary:
 	var foot_y := global_position.y - _height * 0.5
@@ -230,7 +409,6 @@ func _query_floor_below(max_tilt_deg: float = 28.0) -> Dictionary:
 				var blk: FortressBlock = col_obj
 				if not blk.is_collapsed():
 					var up_dot := blk.global_transform.basis.y.normalized().dot(Vector3.UP)
-					# Allow standing on settled or slightly vibrating decks (< 28 deg tilt, not plummeting!)
 					if up_dot >= cos_limit and blk.linear_velocity.y > -2.5:
 						return {"valid": true, "y": hit_pos.y}
 	return {"valid": false, "y": foot_y}
@@ -239,7 +417,6 @@ func _has_solid_floor_below() -> bool:
 	return bool(_query_floor_below(28.0).get("valid", false))
 
 func _query_recovery_surface() -> Dictionary:
-	# When knocked down, check vertically below center-of-mass for a stable surface to stand back up on!
 	var space := get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(
 		Vector3(global_position.x, global_position.y + 0.6, global_position.z),
@@ -271,6 +448,7 @@ func _begin_get_up(surface_y: float) -> void:
 	freeze = true
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
+	_patrol_bounds_ready = false
 
 	var stand_pos := Vector3(global_position.x, surface_y + _height * 0.5, global_position.z)
 	_spawn_y = stand_pos.y
@@ -290,30 +468,92 @@ func _finish_get_up() -> void:
 	if _state != AnimState.RECOVERING:
 		return
 	rotation = Vector3.ZERO
-	_state = AnimState.TAUNT
-	if _anim_player != null and _anim_player.has_animation("taunt"):
-		_anim_player.play("taunt", 0.12, 1.1)
-		AudioManager.play_sfx("fighter_taunt", -9.0, 0.12, 700)
+	_set_action(AnimState.SHOOT, ROW_SHOOT, 10.0, true, 0.85)
+	AudioManager.play_sfx("fighter_taunt", -9.0, 0.12, 700)
+
+func _pick_next_random_pre_attack_action() -> void:
+	var can_patrol := (_patrol_max_x - _patrol_min_x) >= 0.70
+	var r := randf()
+	if r < 0.30:
+		# Idle / Breathing
+		if randf() < 0.45:
+			_facing_dir = -_facing_dir
+		_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(5.8, 7.2), true, randf_range(1.4, 3.0))
+	elif r < 0.60 and can_patrol:
+		# Run / Walk Patrol across safe platform span
+		if global_position.x <= _patrol_min_x + 0.18:
+			_facing_dir = 1.0
+		elif global_position.x >= _patrol_max_x - 0.18:
+			_facing_dir = -1.0
+		elif randf() < 0.5:
+			_facing_dir = -_facing_dir
+		_set_action(AnimState.PATROL_RUN, ROW_RUN, randf_range(10.0, 11.8), true, randf_range(1.2, 2.5))
+	elif r < 0.80:
+		# Shooting / Attacking burst (muzzle flash + shell casings)
+		if randf() < 0.4:
+			_facing_dir = -_facing_dir
+		_set_action(AnimState.SHOOT, ROW_SHOOT, randf_range(9.0, 11.0), true, randf_range(0.75, 1.45))
+	elif r < 0.92:
+		# Jumping / Falling hop in place
+		_set_action(AnimState.JUMP, ROW_JUMP, 7.2, false, 0.65)
 	else:
-		_state = AnimState.ALIVE_IDLE
+		# Climbing Ladder cycle (back view vertical climb)
+		_set_action(AnimState.CLIMB, ROW_CLIMB, 7.5, true, randf_range(1.1, 1.9))
+
+func _advance_sprite_animation(delta: float) -> void:
+	if _sprite == null or _anim_fps <= 0.0:
+		return
+	var max_f := ROW_FRAME_COUNTS[_anim_row]
+	_anim_timer += delta
+	var step_t := 1.0 / _anim_fps
+	while _anim_timer >= step_t:
+		_anim_timer -= step_t
+		if _anim_loop:
+			_anim_frame = (_anim_frame + 1) % max_f
+		else:
+			if _anim_frame < max_f - 1:
+				_anim_frame += 1
+	_update_sprite_frame()
 
 func _process(delta: float) -> void:
+	_advance_sprite_animation(delta)
+
 	if _state == AnimState.DEAD or _state == AnimState.RECOVERING:
 		return
+
 	if _state == AnimState.PANIC:
 		_panic_timer -= delta
 		if _panic_timer <= 0.0 and freeze:
-			_state = AnimState.ALIVE_IDLE
-			if _anim_player != null and _anim_player.has_animation("idle"):
-				_anim_player.play("idle", 0.18, randf_range(0.92, 1.12))
-	elif _state == AnimState.ALIVE_IDLE and freeze:
-		_taunt_timer -= delta
-		if _taunt_timer <= 0.0:
-			_taunt_timer = randf_range(4.0, 8.5)
-			if _anim_player != null and _anim_player.has_animation("taunt"):
-				_state = AnimState.TAUNT
-				_anim_player.play("taunt", 0.14, randf_range(0.95, 1.12))
-				AudioManager.play_sfx("fighter_taunt", -10.0, 0.14, 900)
+			_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, 6.5, true, randf_range(1.2, 2.4))
+		return
+
+	if not freeze:
+		return
+
+	# Autonomous pre-attack behavior while standing on an intact ribat deck
+	if _state == AnimState.PATROL_RUN:
+		var span := _patrol_max_x - _patrol_min_x
+		if span >= 0.70:
+			var next_x := global_position.x + _facing_dir * _patrol_speed * delta
+			if next_x >= _patrol_max_x:
+				next_x = _patrol_max_x
+				_facing_dir = -1.0
+				_apply_facing()
+			elif next_x <= _patrol_min_x:
+				next_x = _patrol_min_x
+				_facing_dir = 1.0
+				_apply_facing()
+			global_position.x = next_x
+		else:
+			# Narrow perch: switch to idle or shoot instead of running in place
+			_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, 6.5, true, randf_range(1.2, 2.2))
+	elif _state == AnimState.CLIMB and _sprite != null:
+		_climb_phase += delta * 4.5
+		_sprite.position.y = _base_sprite_y + absf(sin(_climb_phase)) * 0.16
+
+	_action_timer -= delta
+	if _action_timer <= 0.0:
+		_pick_next_random_pre_attack_action()
 
 func _physics_process(delta: float) -> void:
 	if _state == AnimState.DEAD or _state == AnimState.RECOVERING:
@@ -324,8 +564,9 @@ func _physics_process(delta: float) -> void:
 		if _state == AnimState.DEAD:
 			return
 
-	# Solid combat balance while standing: only fall if floor truly disappears or tilts > 28 deg for > 0.15s!
 	if freeze:
+		if not _patrol_bounds_ready:
+			_compute_safe_patrol_bounds()
 		_support_check_timer += delta
 		if _support_check_timer >= 0.05:
 			var step := _support_check_timer
@@ -352,7 +593,6 @@ func _physics_process(delta: float) -> void:
 		_die()
 		return
 
-	# True lethal fall condition: real fall distance (>= 2.0m) OR high-speed impact (>= 4.8 m/s) from a real drop!
 	if get_contact_count() > 0:
 		if _peak_fall_speed >= 4.8 and total_drop >= 1.25:
 			_die()
@@ -361,7 +601,6 @@ func _physics_process(delta: float) -> void:
 			_die()
 			return
 
-	# Check if fighter has settled on a still-standing surface -> GET BACK UP!
 	if spd < 0.95 and ang_spd < 1.25:
 		_settle_timer += delta
 		if _settle_timer >= 0.85:
@@ -395,11 +634,15 @@ func _die() -> void:
 	if _state == AnimState.DEAD:
 		return
 	_state = AnimState.DEAD
-	if _anim_player != null:
-		_anim_player.stop()
-		if _anim_player.has_animation("death"):
-			_anim_player.get_animation("death").loop_mode = Animation.LOOP_NONE
-			_anim_player.play("death", 0.08, 1.15)
+	# Play 4-frame Taking Damage / Defeat sequence once and hold frame 4 flat on the ground
+	_anim_row = ROW_DEFEAT
+	_anim_frame = 0
+	_anim_timer = 0.0
+	_anim_fps = 8.5
+	_anim_loop = false
+	if _sprite != null:
+		_sprite.position.y = _base_sprite_y
+	_update_sprite_frame()
 
 	angular_velocity = Vector3.ZERO
 	linear_velocity *= 0.2
@@ -407,7 +650,7 @@ func _die() -> void:
 	collision_mask = 1
 
 	var tw := create_tween()
-	tw.tween_interval(0.75)
+	tw.tween_interval(0.95)
 	tw.tween_callback(_finish_elimination)
 
 func _finish_elimination() -> void:

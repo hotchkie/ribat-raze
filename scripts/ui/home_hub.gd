@@ -685,8 +685,8 @@ func _build_campaign_map_home() -> void:
 	else:
 		call_deferred("_center_map_on_y", selected_y)
 
-	# Compact crisp RIBAT RAZE logo perched neatly below top pills
-	var logo := _icon("ribat_raze_logo", Vector2(360, 168))
+	# Compact crisp RIBAT RAID logo perched neatly below top pills
+	var logo := _icon("ribat_raid_logo", Vector2(360, 168))
 	logo.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	logo.offset_left = -180
 	logo.offset_right = 180
@@ -1666,6 +1666,7 @@ func _build_shop_page() -> void:
 				claimed.append(mid)
 				SaveManager.data["claimed_missions"] = claimed
 				SaveManager.add_currency(int(m.get("reward_dinar", 0)), int(m.get("reward_aqeeq", 0)))
+				AudioManager.play_sfx("coin_pickup", -2.5, 0.06, 60)
 				AudioManager.play_sfx("victory_fanfare", -4.0, 0.04, 80)
 				_show_toast("Claimed " + str(m.get("title", "Mission")) + "!")
 			)

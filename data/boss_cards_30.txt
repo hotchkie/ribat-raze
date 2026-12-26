@@ -1,4 +1,4 @@
-# Ribat Raze — 30 Boss Most Wanted Playing Card Deck
+# Ribat Raid — 30 Boss Most Wanted Playing Card Deck
 
 ## Card Hierarchy & Suit Rules
 - **Progression:** Levels 10 through 300 (one Boss every 10 levels), ordered from lowest historical military significance (Level 10) to highest (Level 290), with a fictional Supreme Commander as the Level 300 **Joker**.
@@ -53,5 +53,5 @@
 ## Notes for Card Image Generation
 - **Card Style:** GWOT-style "Most Wanted" playing card layout on aged cream/sandstone card stock with bold corner rank + suit pip (top-left and bottom-right).
 - **Suit Pip Colors:** Use **Crimson Red** for all Hearts (`♥`) and Diamonds (`♦`), **Jet Black** for all Spades (`♠`) and Clubs (`♣`), and **Gold / Crimson** for the Level 300 **Joker**.
-- **Consistent Framing:** Stylized 3D-illustrated portrait bust matching Ribat Raze's bold desert art style, with each boss's name and title printed cleanly below the portrait and the fortress silhouette in the background.
+- **Consistent Framing:** Stylized 3D-illustrated portrait bust matching Ribat Raid's bold desert art style, with each boss's name and title printed cleanly below the portrait and the fortress silhouette in the background.
 - **Note on Level 300 Joker:** Listed **Khalid ibn al-Walid** (widely ranked as the most undefeated military tactician in Islamic military history) as the top historical commander on the Joker card, with **Grand Emir al-Ribat** noted if you prefer an original fictional final boss.

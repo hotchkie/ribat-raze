@@ -17,3 +17,4 @@ icon-preview.png
 build.log
 src/
 releases/
+exports/*.apk

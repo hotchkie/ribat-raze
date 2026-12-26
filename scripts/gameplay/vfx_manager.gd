@@ -162,45 +162,45 @@ func _find_anim_player(node: Node) -> AnimationPlayer:
 	return null
 
 func spawn_ghost(pos: Vector3) -> void:
-	var ghost := Node3D.new()
-	ghost.position = pos + Vector3(0.0, 0.6, 0.0)
+	# Subtle, understated defeat confirmation wisp (low opacity, small, quick fade)
+	var root_wisp := Node3D.new()
+	root_wisp.position = pos + Vector3(0.0, 0.45, 0.0)
+	add_child(root_wisp)
 
-	var ghost_glb := AssetLoader.instantiate_model(["ghost"], 1.3)
-	if ghost_glb != null:
-		ghost.add_child(ghost_glb)
-		var ap := _find_anim_player(ghost_glb)
-		if ap != null and ap.has_animation("float"):
-			ap.get_animation("float").loop_mode = Animation.LOOP_LINEAR
-			ap.play("float")
-		var gtw := create_tween()
-		gtw.set_parallel(true)
-		gtw.tween_property(ghost, "position:y", pos.y + 5.2, 1.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		gtw.tween_property(ghost, "position:x", pos.x + randf_range(-0.6, 0.6), 1.85).set_trans(Tween.TRANS_SINE)
-		gtw.tween_property(ghost, "scale", Vector3(1.25, 1.35, 1.25), 1.85)
-		gtw.chain().tween_callback(ghost.queue_free)
-		add_child(ghost)
-		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.92, 0.90, 0.84, 0.34)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.no_depth_test = false
 
-	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.82, 0.96, 1.0, 0.78)
-	gmat.emission_enabled = true
-	gmat.emission = Color(0.58, 0.88, 1.0)
-	gmat.emission_energy_multiplier = 1.6
-	gmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	gmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Soft small rising dust/spirit wisp
+	var puff := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.22
+	sph.height = 0.38
+	sph.radial_segments = 10
+	sph.rings = 6
+	puff.mesh = sph
+	puff.material_override = mat
+	root_wisp.add_child(puff)
 
-	var body := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.28
-	cap.height = 0.95
-	body.mesh = cap
-	body.material_override = gmat
-	ghost.add_child(body)
-	add_child(ghost)
+	# Two tiny trailing translucent motes
+	for i in range(2):
+		var mote := MeshInstance3D.new()
+		var ms := SphereMesh.new()
+		ms.radius = 0.09
+		ms.height = 0.14
+		ms.radial_segments = 8
+		ms.rings = 4
+		mote.mesh = ms
+		mote.material_override = mat
+		mote.position = Vector3(randf_range(-0.18, 0.18), -0.10 - float(i) * 0.12, randf_range(-0.10, 0.10))
+		root_wisp.add_child(mote)
 
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(ghost, "position:y", pos.y + 5.2, 1.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_property(ghost, "scale", Vector3(1.25, 1.35, 1.25), 1.85)
-	tw.tween_property(gmat, "albedo_color:a", 0.0, 1.85)
-	tw.chain().tween_callback(ghost.queue_free)
+	tw.tween_property(root_wisp, "position:y", pos.y + 1.55, 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root_wisp, "position:x", pos.x + randf_range(-0.18, 0.18), 0.65).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(root_wisp, "scale", Vector3(0.65, 0.95, 0.65), 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(root_wisp.queue_free)

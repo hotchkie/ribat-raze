@@ -1,6 +1,154 @@
 class_name DesertEnvironment
 extends Node3D
 
+# 12 distinct panoramic desert backdrops with exact sampled sand/sky colors & tailored lighting
+const BACKDROPS: Array[Dictionary] = [
+	{
+		"file": "backdrops/bg_01_golden_mesas.jpg",
+		"name": "Golden Mesas",
+		"sand": Color(0.911, 0.615, 0.291),
+		"horizon": Color(0.909, 0.711, 0.537),
+		"sky_top": Color(0.248, 0.652, 0.913),
+		"sun_color": Color(1.00, 0.95, 0.85),
+		"sun_energy": 1.05,
+		"ambient": Color(0.70, 0.64, 0.56),
+		"ambient_energy": 0.22,
+		"shadow_tint": Color(0.46, 0.34, 0.24),
+	},
+	{
+		"file": "backdrops/bg_02_red_canyon.jpg",
+		"name": "Red Canyon",
+		"sand": Color(0.904, 0.585, 0.248),
+		"horizon": Color(0.837, 0.632, 0.495),
+		"sky_top": Color(0.242, 0.648, 0.916),
+		"sun_color": Color(1.00, 0.92, 0.80),
+		"sun_energy": 1.08,
+		"ambient": Color(0.72, 0.60, 0.50),
+		"ambient_energy": 0.22,
+		"shadow_tint": Color(0.48, 0.31, 0.22),
+	},
+	{
+		"file": "backdrops/bg_03_palm_oasis.jpg",
+		"name": "Palm Oasis",
+		"sand": Color(0.908, 0.595, 0.249),
+		"horizon": Color(0.884, 0.689, 0.509),
+		"sky_top": Color(0.246, 0.649, 0.915),
+		"sun_color": Color(1.00, 0.96, 0.86),
+		"sun_energy": 1.05,
+		"ambient": Color(0.68, 0.66, 0.58),
+		"ambient_energy": 0.22,
+		"shadow_tint": Color(0.44, 0.35, 0.24),
+	},
+	{
+		"file": "backdrops/bg_04_sunset_dunes.jpg",
+		"name": "Sunset Dunes",
+		"sand": Color(0.795, 0.425, 0.157),
+		"horizon": Color(0.805, 0.469, 0.266),
+		"sky_top": Color(0.502, 0.250, 0.348),
+		"sun_color": Color(1.00, 0.72, 0.44),
+		"sun_energy": 1.12,
+		"ambient": Color(0.66, 0.44, 0.42),
+		"ambient_energy": 0.26,
+		"shadow_tint": Color(0.42, 0.23, 0.24),
+	},
+	{
+		"file": "backdrops/bg_05_mountain_pass.jpg",
+		"name": "Mountain Pass",
+		"sand": Color(0.842, 0.564, 0.299),
+		"horizon": Color(0.816, 0.626, 0.495),
+		"sky_top": Color(0.260, 0.653, 0.909),
+		"sun_color": Color(0.99, 0.95, 0.88),
+		"sun_energy": 1.04,
+		"ambient": Color(0.66, 0.64, 0.60),
+		"ambient_energy": 0.22,
+		"shadow_tint": Color(0.42, 0.34, 0.28),
+	},
+	{
+		"file": "backdrops/bg_06_ancient_ruins.jpg",
+		"name": "Ancient Ruins",
+		"sand": Color(0.910, 0.599, 0.256),
+		"horizon": Color(0.899, 0.713, 0.538),
+		"sky_top": Color(0.246, 0.649, 0.915),
+		"sun_color": Color(1.00, 0.94, 0.82),
+		"sun_energy": 1.06,
+		"ambient": Color(0.70, 0.63, 0.54),
+		"ambient_energy": 0.22,
+		"shadow_tint": Color(0.46, 0.33, 0.23),
+	},
+	{
+		"file": "backdrops/bg_07_coastal_cliffs.jpg",
+		"name": "Coastal Cliffs",
+		"sand": Color(0.901, 0.588, 0.248),
+		"horizon": Color(0.774, 0.680, 0.569),
+		"sky_top": Color(0.240, 0.648, 0.916),
+		"sun_color": Color(0.98, 0.96, 0.90),
+		"sun_energy": 1.04,
+		"ambient": Color(0.64, 0.68, 0.72),
+		"ambient_energy": 0.23,
+		"shadow_tint": Color(0.40, 0.36, 0.30),
+	},
+	{
+		"file": "backdrops/bg_08_twilight_dunes.jpg",
+		"name": "Twilight Dunes",
+		"sand": Color(0.588, 0.309, 0.232),
+		"horizon": Color(0.594, 0.367, 0.381),
+		"sky_top": Color(0.122, 0.135, 0.378),
+		"sun_color": Color(0.88, 0.64, 0.66),
+		"sun_energy": 0.92,
+		"ambient": Color(0.38, 0.34, 0.52),
+		"ambient_energy": 0.32,
+		"shadow_tint": Color(0.26, 0.20, 0.30),
+	},
+	{
+		"file": "backdrops/bg_09_salt_flats.jpg",
+		"name": "Salt Flats",
+		"sand": Color(0.903, 0.702, 0.491),
+		"horizon": Color(0.930, 0.782, 0.651),
+		"sky_top": Color(0.148, 0.581, 0.918),
+		"sun_color": Color(1.00, 0.98, 0.93),
+		"sun_energy": 1.08,
+		"ambient": Color(0.74, 0.72, 0.68),
+		"ambient_energy": 0.24,
+		"shadow_tint": Color(0.48, 0.42, 0.36),
+	},
+	{
+		"file": "backdrops/bg_10_deep_gorge.jpg",
+		"name": "Deep Gorge",
+		"sand": Color(0.872, 0.573, 0.273),
+		"horizon": Color(0.696, 0.533, 0.445),
+		"sky_top": Color(0.270, 0.651, 0.896),
+		"sun_color": Color(1.00, 0.93, 0.82),
+		"sun_energy": 1.05,
+		"ambient": Color(0.64, 0.58, 0.52),
+		"ambient_energy": 0.22,
+		"shadow_tint": Color(0.42, 0.31, 0.24),
+	},
+	{
+		"file": "backdrops/bg_11_windswept_dunes.jpg",
+		"name": "Windswept Dunes",
+		"sand": Color(0.867, 0.562, 0.240),
+		"horizon": Color(0.863, 0.602, 0.308),
+		"sky_top": Color(0.353, 0.611, 0.806),
+		"sun_color": Color(1.00, 0.91, 0.76),
+		"sun_energy": 1.06,
+		"ambient": Color(0.72, 0.62, 0.50),
+		"ambient_energy": 0.24,
+		"shadow_tint": Color(0.45, 0.32, 0.22),
+	},
+	{
+		"file": "backdrops/bg_12_wadi_foothills.jpg",
+		"name": "Wadi Foothills",
+		"sand": Color(0.905, 0.588, 0.253),
+		"horizon": Color(0.895, 0.696, 0.530),
+		"sky_top": Color(0.243, 0.650, 0.917),
+		"sun_color": Color(1.00, 0.95, 0.85),
+		"sun_energy": 1.05,
+		"ambient": Color(0.69, 0.63, 0.55),
+		"ambient_energy": 0.22,
+		"shadow_tint": Color(0.45, 0.33, 0.23),
+	},
+]
+
 var camera: Camera3D
 var _camera_base_pos := Vector3(1.8, 8.2, 24.5)
 var _camera_look_target := Vector3(0.0, 6.4, 0.0)
@@ -9,6 +157,14 @@ var _home_mode: bool = false
 var _home_time: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
+var _world_env: Environment
+var _sky_mat: ShaderMaterial
+var _sun_light: DirectionalLight3D
+var _fill_light: DirectionalLight3D
+var _sand_mat: ShaderMaterial
+var _vista_mat: ShaderMaterial
+var _current_backdrop_idx: int = -1
+
 func _ready() -> void:
 	_rng.randomize()
 	_setup_sky_and_lighting()
@@ -16,11 +172,51 @@ func _ready() -> void:
 	_setup_ground()
 	_setup_panoramic_vista()
 	_setup_foreground_rocks()
+	set_level_backdrop(1)
 
 func set_home_mode(enabled: bool) -> void:
 	_home_mode = enabled
 	if not enabled and camera != null:
 		camera.look_at_from_position(_camera_base_pos, _camera_look_target, Vector3.UP)
+
+func set_level_backdrop(level_num: int) -> void:
+	var idx := posmod(level_num - 1, BACKDROPS.size())
+	if idx == _current_backdrop_idx:
+		return
+	_current_backdrop_idx = idx
+	var bd: Dictionary = BACKDROPS[idx]
+
+	var tex := AssetLoader.load_texture([str(bd["file"]), "desert_vista_backdrop.jpg"], "textures")
+	var sand_col: Color = bd["sand"]
+	var horizon_col: Color = bd["horizon"]
+	var sky_top: Color = bd["sky_top"]
+	var sky_mid: Color = sky_top.lerp(horizon_col, 0.35)
+	var shad_tint: Color = bd["shadow_tint"]
+
+	if _vista_mat != null:
+		if tex != null:
+			_vista_mat.set_shader_parameter("vista_tex", tex)
+		_vista_mat.set_shader_parameter("zenith_sky", sky_top)
+
+	if _sky_mat != null:
+		_sky_mat.set_shader_parameter("top_color", sky_top)
+		_sky_mat.set_shader_parameter("mid_color", sky_mid)
+		_sky_mat.set_shader_parameter("horizon_color", horizon_col)
+		_sky_mat.set_shader_parameter("ground_color", sand_col)
+
+	if _sand_mat != null:
+		_sand_mat.set_shader_parameter("sand_base", Color(sand_col.r * 0.78, sand_col.g * 0.72, sand_col.b * 0.68))
+		_sand_mat.set_shader_parameter("sand_warm", Color(sand_col.r * 0.70, sand_col.g * 0.64, sand_col.b * 0.58))
+		_sand_mat.set_shader_parameter("horizon_sand", sand_col)
+		_sand_mat.set_shader_parameter("shadow_tint", shad_tint)
+
+	if _sun_light != null:
+		_sun_light.light_color = bd["sun_color"]
+		_sun_light.light_energy = float(bd["sun_energy"])
+
+	if _world_env != null:
+		_world_env.ambient_light_color = bd["ambient"]
+		_world_env.ambient_light_energy = float(bd["ambient_energy"])
 
 func _process(delta: float) -> void:
 	if _home_mode and camera != null:
@@ -47,15 +243,14 @@ func _setup_sky_and_lighting() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 
-	# Matching sky-blue (#2E8EE6) zenith seamlessly continuing above the panoramic backdrop!
 	var sky := Sky.new()
 	var sky_shader := Shader.new()
 	sky_shader.code = """
 shader_type sky;
-uniform vec3 top_color : source_color = vec3(0.180, 0.557, 0.902); // #2E8EE6
-uniform vec3 mid_color : source_color = vec3(0.365, 0.686, 0.929);
-uniform vec3 horizon_color : source_color = vec3(0.953, 0.855, 0.663);
-uniform vec3 ground_color : source_color = vec3(0.886, 0.643, 0.325); // #E2A453
+uniform vec3 top_color : source_color = vec3(0.248, 0.652, 0.913);
+uniform vec3 mid_color : source_color = vec3(0.470, 0.680, 0.800);
+uniform vec3 horizon_color : source_color = vec3(0.909, 0.711, 0.537);
+uniform vec3 ground_color : source_color = vec3(0.911, 0.615, 0.291);
 
 void sky() {
 	vec3 d = normalize(EYEDIR);
@@ -72,42 +267,40 @@ void sky() {
 	COLOR = col;
 }
 """
-	var sky_mat := ShaderMaterial.new()
-	sky_mat.shader = sky_shader
-	sky.sky_material = sky_mat
+	_sky_mat = ShaderMaterial.new()
+	_sky_mat.shader = sky_shader
+	sky.sky_material = _sky_mat
 	env.sky = sky
 
-	# Clean warm ambient + balanced Filmic tonemapping for crisp comic-3D cel-shading
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.68, 0.64, 0.58)
-	env.ambient_light_energy = 0.18
+	env.ambient_light_color = Color(0.70, 0.64, 0.56)
+	env.ambient_light_energy = 0.22
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 0.96
 	env.tonemap_white = 2.4
 	env.glow_enabled = false
 	env.fog_enabled = false
 
+	_world_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 
-	# Warm golden key sunlight casting crisp comic shadows
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.95, 0.85)
-	sun.light_energy = 1.05
-	sun.shadow_enabled = true
-	sun.shadow_bias = 0.04
-	sun.shadow_blur = 1.1
-	sun.rotation_degrees = Vector3(-38.0, 34.0, 0.0)
-	add_child(sun)
+	_sun_light = DirectionalLight3D.new()
+	_sun_light.light_color = Color(1.0, 0.95, 0.85)
+	_sun_light.light_energy = 1.05
+	_sun_light.shadow_enabled = true
+	_sun_light.shadow_bias = 0.04
+	_sun_light.shadow_blur = 1.1
+	_sun_light.rotation_degrees = Vector3(-38.0, 34.0, 0.0)
+	add_child(_sun_light)
 
-	# Subtle sky fill so shadowed faces keep readable warm-umber tones
-	var fill := DirectionalLight3D.new()
-	fill.light_color = Color(0.62, 0.78, 0.96)
-	fill.light_energy = 0.12
-	fill.shadow_enabled = false
-	fill.rotation_degrees = Vector3(-24.0, -135.0, 0.0)
-	add_child(fill)
+	_fill_light = DirectionalLight3D.new()
+	_fill_light.light_color = Color(0.62, 0.78, 0.96)
+	_fill_light.light_energy = 0.14
+	_fill_light.shadow_enabled = false
+	_fill_light.rotation_degrees = Vector3(-24.0, -135.0, 0.0)
+	add_child(_fill_light)
 
 func _setup_camera() -> void:
 	camera = Camera3D.new()
@@ -133,106 +326,35 @@ func _setup_ground() -> void:
 	col.position = Vector3(0.0, -1.0, 0.0)
 	ground.add_child(col)
 
-	# Smooth, warm, low-contrast golden sand (#E2A453) with subtle wind-grain and Z/distance fade-to-horizon!
+	# Alpha-feathered foreground sand plane that dissolves smoothly into the painted backdrop
 	var mesh_inst := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(180.0, 140.0)
-	plane.subdivide_width = 8
-	plane.subdivide_depth = 8
+	plane.size = Vector2(110.0, 72.0)
+	plane.subdivide_width = 12
+	plane.subdivide_depth = 16
 	mesh_inst.mesh = plane
-	mesh_inst.position = Vector3(0.0, 0.0, -12.0)
+	mesh_inst.position = Vector3(0.0, 0.0, 6.0) # covers z = -30 .. +42
 
-	var sand_shader := Shader.new()
-	sand_shader.code = """
-shader_type spatial;
-render_mode cull_back, depth_draw_opaque;
-
-uniform vec3 sand_base : source_color = vec3(0.820, 0.520, 0.230);     // Warm golden desert sand
-uniform vec3 sand_warm : source_color = vec3(0.760, 0.470, 0.195);
-uniform vec3 horizon_sand : source_color = vec3(0.852, 0.549, 0.250);  // Seamless match to backdrop bottom edge!
-
-varying vec3 v_wpos;
-
-float hash21(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
-}
-
-float noise2d(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float a = hash21(i);
-	float b = hash21(i + vec2(1.0, 0.0));
-	float c = hash21(i + vec2(0.0, 1.0));
-	float d = hash21(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-void vertex() {
-	v_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-
-void fragment() {
-	// Ultra-subtle fine wind-grain (NO loud stripes!)
-	float grain_fine = noise2d(v_wpos.xz * 1.35);
-	float grain_soft = noise2d(vec2(v_wpos.x * 0.12, v_wpos.z * 0.36));
-	float n = mix(grain_soft, grain_fine, 0.35);
-	vec3 col = mix(sand_warm, sand_base, 0.35 + n * 0.55);
-
-	float z_fade = smoothstep(8.0, 44.0, -v_wpos.z);
-	float r_fade = smoothstep(22.0, 56.0, length(v_wpos.xz));
-	float h_blend = clamp(max(z_fade, r_fade * 0.85), 0.0, 1.0);
-	col = mix(col, horizon_sand, h_blend);
-
-	ALBEDO = col;
-	ROUGHNESS = 0.98;
-	METALLIC = 0.0;
-	SPECULAR = 0.0;
-}
-
-void light() {
-	// Pure irradiance (Godot multiplies ALBEDO * DIFFUSE_LIGHT automatically!)
-	float ndl = max(dot(NORMAL, LIGHT), 0.0);
-	float lit = ndl * ATTENUATION;
-	float band = smoothstep(0.06, 0.24, lit);
-	float z_fade = smoothstep(14.0, 44.0, -v_wpos.z);
-	vec3 shad_irrad = vec3(0.32, 0.22, 0.15);
-	vec3 lit_irrad  = vec3(0.62, 0.58, 0.54);
-	vec3 irrad = mix(shad_irrad, lit_irrad, mix(band, 1.0, z_fade * 0.9));
-	DIFFUSE_LIGHT += irrad * LIGHT_COLOR * 0.44;
-}
-"""
-	var sand_mat := ShaderMaterial.new()
-	sand_mat.shader = sand_shader
-	mesh_inst.material_override = sand_mat
+	var sand_shader := ResourceLoader.load("res://assets/shaders/sand_ground.gdshader") as Shader
+	_sand_mat = ShaderMaterial.new()
+	_sand_mat.shader = sand_shader
+	mesh_inst.material_override = _sand_mat
 	ground.add_child(mesh_inst)
 	add_child(ground)
 
-	# Natural irregular stone-rimmed desert bluff plateau under the ribat (stylized toon + ink outline!)
-	var bluff := AssetLoader.instantiate_model(["desert_bluff"], 0.88)
-	if bluff != null:
-		bluff.position = Vector3(0.0, -0.04, 0.0)
-		bluff.scale *= Vector3(1.12, 0.82, 1.12)
-		AssetLoader.apply_stylized_toon_to_node(bluff, 0.026)
-		add_child(bluff)
+	# Seamless alpha-feathered desert sand directly under the ribat (no yellow bluff disk!)
 
 func _setup_panoramic_vista() -> void:
-	# Large curved unshaded panoramic backdrop cylinder/arc positioned cleanly behind the arena!
-	var tex := AssetLoader.load_texture(["desert_vista_backdrop.jpg", "desert_vista_backdrop"], "textures")
-	if tex == null:
-		push_warning("DesertEnvironment: desert_vista_backdrop.jpg not found!")
-		return
-
-	var radius := 68.0
+	# Curved unshaded panoramic backdrop positioned lower so its painted desert floor
+	# extends seamlessly behind and below the far alpha-feathered edge of the 3D sand plane!
+	var radius := 66.0
 	var center_z := 10.0
-	var y_bottom := -12.0
-	var y_top := 42.0
-	var height := y_top - y_bottom # 54.0m
-	# 16:9 aspect ratio (1.778) -> arc_len = 54.0 * 1.778 = 96.0m -> span = 1.412 rad (~81 deg)
+	var y_bottom := -19.5
+	var y_top := 36.5
+	var height := y_top - y_bottom # 56.0m
+	# 16:9 aspect ratio (1.778) -> arc_len = 56.0 * 1.778 = 99.5m -> span = 1.508 rad (~86 deg)
 	var arc_span := (height * (16.0 / 9.0)) / radius
-	var segs := 40
+	var segs := 44
 
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -256,12 +378,10 @@ func _setup_panoramic_vista() -> void:
 		var n0 := Vector3(-sin(a0), 0.0, cos(a0))
 		var n1 := Vector3(-sin(a1), 0.0, cos(a1))
 
-		# Triangle 1 (inward facing toward camera at +Z)
 		st.set_normal(n0); st.set_uv(Vector2(u0, 1.0)); st.add_vertex(bl)
 		st.set_normal(n1); st.set_uv(Vector2(u1, 1.0)); st.add_vertex(br)
 		st.set_normal(n1); st.set_uv(Vector2(u1, 0.0)); st.add_vertex(tr)
 
-		# Triangle 2
 		st.set_normal(n0); st.set_uv(Vector2(u0, 1.0)); st.add_vertex(bl)
 		st.set_normal(n1); st.set_uv(Vector2(u1, 0.0)); st.add_vertex(tr)
 		st.set_normal(n0); st.set_uv(Vector2(u0, 0.0)); st.add_vertex(tl)
@@ -278,25 +398,23 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
 
 uniform sampler2D vista_tex : source_color, filter_linear_mipmap, repeat_disable;
-uniform vec3 zenith_sky : source_color = vec3(0.180, 0.557, 0.902); // #2E8EE6
+uniform vec3 zenith_sky : source_color = vec3(0.248, 0.652, 0.913);
 
 void fragment() {
 	vec2 uv = clamp(UV, vec2(0.002), vec2(0.998));
 	vec3 col = texture(vista_tex, uv).rgb;
-	// Smoothly feather top 6% into exact zenith sky blue so no seam ever shows
+	// Smoothly feather top 6% into exact zenith sky color so no seam ever shows
 	float top_feather = smoothstep(0.06, 0.0, uv.y);
 	col = mix(col, zenith_sky, top_feather);
 	ALBEDO = col;
 }
 """
-	var vmat := ShaderMaterial.new()
-	vmat.shader = vista_shader
-	vmat.set_shader_parameter("vista_tex", tex)
-	mi.material_override = vmat
+	_vista_mat = ShaderMaterial.new()
+	_vista_mat.shader = vista_shader
+	mi.material_override = _vista_mat
 	add_child(mi)
 
 func _setup_foreground_rocks() -> void:
-	# Stylized comic-3D sandstone rocks around the foreground perimeter of the fortress base
 	var boulder_specs := [
 		[Vector3(-9.2, -0.10,  4.4), 1.30,  15.0],
 		[Vector3( 9.5, -0.10,  4.0), 1.40, -28.0],

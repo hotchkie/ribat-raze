@@ -458,7 +458,7 @@ func show_victory(level_num: int, dinar_earned: int, aqeeq_earned: int, shots_le
 	if is_replay:
 		title.text = "REPLAY VICTORY · 33% REWARD"
 	else:
-		title.text = "RIBAT RAZED!" if boss_data.is_empty() else "BOSS CAPTURED!"
+		title.text = "RIBAT RAIDED!" if boss_data.is_empty() else "BOSS CAPTURED!"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 46)
 	title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.26))
@@ -634,7 +634,7 @@ func _build_tutorial_overlay() -> void:
 	hdr.add_child(hlbl)
 
 	var sub := Label.new()
-	sub.text = "WELCOME TO RIBAT RAZE — LEVEL 1 BRIEFING"
+	sub.text = "WELCOME TO RIBAT RAID — LEVEL 1 BRIEFING"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 22)
 	sub.add_theme_color_override("font_color", Color(0.36, 0.22, 0.10))

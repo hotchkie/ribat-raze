@@ -103,7 +103,7 @@ func _build() -> void:
 	_shock.visible = false
 	_stage.add_child(_shock)
 
-	_logo = _sprite("ribat_raze_logo", Vector2(920, 480))
+	_logo = _sprite("ribat_raid_logo", Vector2(920, 480))
 	_logo.position = Vector2(80, 1180)
 	_logo.pivot_offset = Vector2(460, 240)
 	_logo.visible = false
