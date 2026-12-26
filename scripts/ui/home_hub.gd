@@ -668,6 +668,11 @@ func _build_campaign_map_home() -> void:
 			rs.set_border_width_all(7)
 			rs.set_corner_radius_all(82)
 			ring.add_theme_stylebox_override("panel", rs)
+			# Keep the selected highlight ring + active pin in the foreground above later islands
+			ring.z_as_relative = false
+			ring.z_index = 20
+			pin.z_as_relative = false
+			pin.z_index = 21
 			node_btn.add_child(ring)
 			node_btn.move_child(ring, pin.get_index())
 

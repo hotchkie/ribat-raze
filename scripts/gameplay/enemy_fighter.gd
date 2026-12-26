@@ -67,6 +67,7 @@ var _patrol_min_x: float = 0.0
 var _patrol_max_x: float = 0.0
 var _patrol_speed: float = 1.45
 var _climb_phase: float = 0.0
+var _look_timer: float = 1.8
 var _active_ladder: FortressBlock = null
 var _climb_target_y: float = 0.0
 var _climb_dest_x: float = 0.0
@@ -110,7 +111,7 @@ func setup(floor_pos: Vector3, color_hex: String, boss: bool = false, model_over
 	knockdown_threshold = 9.0 if boss else 6.5
 	turban_color = Color.html(color_hex)
 	_support_check_timer = randf_range(0.0, 0.05)
-	_patrol_speed = 1.18 if boss else 1.48
+	_patrol_speed = randf_range(0.78, 0.95) if boss else randf_range(0.85, 1.05)
 
 	_height = 2.52 if boss else 2.14
 	position = Vector3(floor_pos.x, floor_pos.y + _height * 0.5, floor_pos.z)
@@ -190,14 +191,14 @@ func _setup_sprite_visual() -> void:
 
 func _enter_initial_pre_attack_state() -> void:
 	var roll := randf()
-	if roll < 0.42:
-		_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(5.8, 7.2), true, randf_range(1.2, 2.8))
-	elif roll < 0.65:
-		_set_action(AnimState.SHOOT, ROW_SHOOT, 9.5, true, randf_range(0.7, 1.4))
-	elif roll < 0.85:
-		_set_action(AnimState.PATROL_RUN, ROW_RUN, 10.5, true, randf_range(1.4, 2.6))
+	if roll < 0.74:
+		_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(4.5, 5.0), true, randf_range(2.5, 5.5))
+	elif roll < 0.86:
+		_set_action(AnimState.SHOOT, ROW_SHOOT, 8.0, true, randf_range(0.7, 1.3))
+	elif roll < 0.97:
+		_set_action(AnimState.PATROL_RUN, ROW_RUN, 7.6, true, randf_range(1.2, 2.2))
 	else:
-		_set_action(AnimState.JUMP, ROW_JUMP, 7.5, false, 0.65)
+		_set_action(AnimState.JUMP, ROW_JUMP, 7.0, false, 0.65)
 	# Randomize starting frame phase so fighters aren't synchronized
 	var max_f := ROW_FRAME_COUNTS[_anim_row]
 	_anim_frame = randi() % maxi(1, max_f)
@@ -349,7 +350,8 @@ func _start_ladder_climb(info: Dictionary) -> void:
 	_climb_target_y = float(info["target_y"])
 	_climb_dest_x = float(info["dest_x"])
 	_climb_dest_z = float(info["dest_z"])
-	global_position.z = blk.global_position.z + 0.08
+	# Stand cleanly on the camera-facing side of the ladder so rails/rungs never slice through the climber
+	global_position.z = blk.global_position.z + blk.block_size.z * 0.5 + 0.24
 	_set_action(AnimState.CLIMB, ROW_CLIMB, 7.8, true, 6.0)
 
 func _knockdown_physics(target_state: AnimState) -> void:
@@ -545,33 +547,35 @@ func _finish_get_up() -> void:
 func _pick_next_random_pre_attack_action() -> void:
 	var can_patrol := (_patrol_max_x - _patrol_min_x) >= 0.70
 	var r := randf()
-	if r < 0.30:
-		# Idle / Breathing
-		if randf() < 0.45:
-			_facing_dir = -_facing_dir
-		_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(5.8, 7.2), true, randf_range(1.4, 3.0))
-	elif r < 0.60 and can_patrol:
-		# Run / Walk Patrol across safe platform span
+	if r < 0.68:
+		# Calm watchful idle / breathing, with an occasional look-around (turn in place, no running)
+		_look_timer = randf_range(1.1, 2.6)
+		_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(4.5, 5.0), true, randf_range(2.5, 5.5))
+	elif r < 0.85 and can_patrol:
+		# Short, slower stroll to reposition
 		if global_position.x <= _patrol_min_x + 0.18:
 			_facing_dir = 1.0
 		elif global_position.x >= _patrol_max_x - 0.18:
 			_facing_dir = -1.0
 		elif randf() < 0.5:
 			_facing_dir = -_facing_dir
-		_set_action(AnimState.PATROL_RUN, ROW_RUN, randf_range(10.0, 11.8), true, randf_range(1.2, 2.5))
-	elif r < 0.80:
-		# Shooting / Attacking burst (muzzle flash + shell casings)
+		_patrol_speed = randf_range(0.78, 0.95) if is_boss else randf_range(0.85, 1.05)
+		_set_action(AnimState.PATROL_RUN, ROW_RUN, randf_range(7.2, 8.0), true, randf_range(1.2, 2.2))
+	elif r < 0.95:
+		# Occasional shooting burst
 		if randf() < 0.4:
 			_facing_dir = -_facing_dir
-		_set_action(AnimState.SHOOT, ROW_SHOOT, randf_range(9.0, 11.0), true, randf_range(0.75, 1.45))
+		_set_action(AnimState.SHOOT, ROW_SHOOT, randf_range(8.0, 9.5), true, randf_range(0.75, 1.35))
 	else:
-		# If standing right at a real ladder endpoint, occasionally climb up/down to the other platform
+		# Rare accents: climb only at a real ladder endpoint (cooldown prevents chain-climbing), else a small hop
 		var ladder_info := _find_reachable_ladder()
-		if bool(ladder_info.get("valid", false)) and randf() < 0.55:
+		if bool(ladder_info.get("valid", false)) and randf() < 0.28:
 			_start_ladder_climb(ladder_info)
+		elif randf() < 0.55:
+			_set_action(AnimState.JUMP, ROW_JUMP, 7.0, false, 0.65)
 		else:
-			# Jumping / Falling hop in place (NEVER climb in open air!)
-			_set_action(AnimState.JUMP, ROW_JUMP, 7.2, false, 0.65)
+			_look_timer = randf_range(1.1, 2.6)
+			_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(4.5, 5.0), true, randf_range(2.5, 5.5))
 
 func _advance_sprite_animation(delta: float) -> void:
 	if _sprite == null or _anim_fps <= 0.0:
@@ -621,9 +625,18 @@ func _process(delta: float) -> void:
 			_knockdown_start_y = global_position.y
 			_release_ladder()
 			_patrol_bounds_ready = false
-			_climb_cooldown = randf_range(5.5, 9.5)
-			_set_action(AnimState.PATROL_RUN, ROW_RUN, 10.5, true, randf_range(1.3, 2.4))
+			_climb_cooldown = randf_range(8.0, 14.0)
+			_look_timer = randf_range(1.1, 2.6)
+			_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(4.5, 5.0), true, randf_range(2.5, 4.5))
 		return
+	elif _state == AnimState.ALIVE_IDLE:
+		# Occasional calm look-around: turn to face the other way after a pause, without moving
+		_look_timer -= delta
+		if _look_timer <= 0.0:
+			_look_timer = randf_range(1.6, 3.4)
+			if randf() < 0.55:
+				_facing_dir = -_facing_dir
+				_apply_facing()
 	elif _state == AnimState.PATROL_RUN:
 		var span := _patrol_max_x - _patrol_min_x
 		if span >= 0.70:
@@ -641,12 +654,12 @@ func _process(delta: float) -> void:
 			if _ladder_scan_timer >= 0.35:
 				_ladder_scan_timer = 0.0
 				var linfo := _find_reachable_ladder()
-				if bool(linfo.get("valid", false)) and randf() < 0.35:
+				if bool(linfo.get("valid", false)) and randf() < 0.26:
 					_start_ladder_climb(linfo)
 					return
 		else:
 			# Narrow perch: switch to idle or shoot instead of running in place
-			_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, 6.5, true, randf_range(1.2, 2.2))
+			_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, randf_range(4.5, 5.0), true, randf_range(2.5, 4.5))
 
 	_action_timer -= delta
 	if _action_timer <= 0.0:
