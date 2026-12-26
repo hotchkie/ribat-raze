@@ -1,0 +1,136 @@
+RIBAT RAZE
+Game Design Document
+A Strategic Physics Demolition Game
+
+Game Icon Concept
+
+1. Game Overview
+Ribat Raze is a hypercasual physics demolition game inspired by limited-shot base destruction titles. Players
+aim specialized weapons at fortified desert ribats (fortresses) to trigger chain-reaction collapses that eliminate
+stylized combatant figures. Unlike pure aim-and-shoot games, Ribat Raze emphasizes loadout strategy,
+material matching, and efficiency rewards.
+The aesthetic features cartoonish combatants inspired by stylized Taliban and Hamas aesthetics (turbans,
+vests, beards) on progressive fortifications. Bosses are stylized historic Muslim military leaders. Defeats award
+collectible “Most Wanted” style playing cards in the spirit of early-2000s GWOT decks.
+
+2. Core Gameplay Loop
+1. Select loadout of weapons and shot counts from unlocked arsenal.
+2. Observe the ribat structure and material composition.
+3. Aim and fire limited shots at weak points, supports, and clustered figures.
+4. Trigger physics-based collapses and chain reactions.
+5. Clear all figures or reduce structural integrity to zero.
+6. Receive Dinar scaled by difficulty and unused shots/weapons.
+7. Upgrade weapons or prepare for the next level.
+
+Sample Ribat Structure Concept (side-view gameplay style)
+
+3. Level Structure (300 Levels)
+300 levels grouped into 30 chapters of 10 levels. Difficulty scales through denser layouts, more figures, stronger
+materials, and complex supports. Every 10th level is a Boss stage.
+
+Progression Tiers:
+• Levels 1–50: Mudbrick, adobe, and wood compounds
+• Levels 51–150: Stone fortresses and basic concrete
+• Levels 151–300: Reinforced concrete, steel plating, multi-layer bunkers
+
+4. Weapons and Strategy
+Weapons have base damage, blast radius, and material affinity multipliers. Matching weapons to materials is
+key for efficient clears and high unused-ammo bonuses. Wrong loadouts make levels significantly harder.
+Weapon
+
+Best Against
+
+Weak Against
+
+Special
+
+Standard Shell
+
+Wood / Mudbrick
+
+Steel
+
+Balanced starter
+
+HE Explosive
+
+Wood / Adobe
+
+Metal
+
+High radius
+
+Armor-Piercing
+
+Concrete / Stone / Steel
+
+Wood
+
+Penetration
+
+Incendiary
+
+Wood / Organic
+
+Concrete
+
+Lingering damage
+
+Bunker Buster
+
+Reinforced Concrete
+
+—
+
+Late unlock
+
+Cluster
+
+Clustered figures
+
+Single targets
+
+Area denial
+
+Weapon Selection UI Concept
+
+Upgrades are purchased with Dinar or granted via Boss Weapon Cards. Higher unused weapons on clear =
+higher Dinar multiplier.
+
+5. Economy
+Dinar (Soft Currency): Earned on level clear. Base amount scales with difficulty. Multiplier increases with
+unused shots/weapons remaining (encourages efficiency).
+
+Aqeeqs (Premium Gems): Deep red/maroon gems. Slow earn rate from Boss defeats (1–5). Purchasable in
+store. Used for lives, premium upgrades, and continues.
+Boss Rewards: Weapon Card (unlock or free upgrade) + Dinar + small Aqeeq amount.
+
+6. Lives System
+• Players start with 3 lives.
+• Failed level consumes 1 life.
+• Each depleted life regenerates in 30 minutes (timer starts on failure).
+• When all 3 lives are gone, purchase refills with Aqeeqs.
+
+7. Most Wanted Cards
+Defeating a Boss awards a collectible playing card in early-2000s GWOT Most Wanted style. Cards feature
+stylized portraits of historic Muslim military figures with titles, ranks, and “Defeated” stamps. Purely collectible
+flavor.
+
+Sample Boss Card Concept (Ace of Spades style)
+
+8. Store
+The store sells:
+• Aqeeq packs (small / medium / large)
+• Instant life refills or timed boosts
+• Weapon upgrade tokens
+
+• Optional cosmetic card backs
+
+9. Key Differences from Source Formula
+Multi-weapon loadouts with material affinities, pre-level strategic selection, lives/Aqeeq economy,
+efficiency-based rewards, progressive material hardness, and collectible Most Wanted cards. Core satisfaction
+of aim + physics collapse is preserved while adding meaningful strategy.
+
+End of Game Design Document — Ribat Raze
+
+

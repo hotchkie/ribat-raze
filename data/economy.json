@@ -1,0 +1,113 @@
+{
+  "lives": {
+    "max_lives": 3,
+    "regen_minutes": 30,
+    "refill_cost_aqeeq": 5
+  },
+  "dinar_formula": "Base * DifficultyFactor * (1 + 0.2 * UnusedShotRatio)",
+  "starting_dinar": 1200,
+  "starting_aqeeq": 15,
+  "upgrade_damage_per_level": 0.15,
+  "upgrade_cost_growth": 1.5,
+  "max_weapon_level": 10,
+  "store_items": [
+    {
+      "id": "aqeeq_small",
+      "name": "Small Aqeeq Pouch",
+      "type": "aqeeq",
+      "amount": 25,
+      "price_usd": "$1.99",
+      "dinar_cost": 0
+    },
+    {
+      "id": "aqeeq_medium",
+      "name": "Medium Aqeeq Chest",
+      "type": "aqeeq",
+      "amount": 80,
+      "price_usd": "$4.99",
+      "dinar_cost": 0
+    },
+    {
+      "id": "aqeeq_large",
+      "name": "Royal Aqeeq Vault",
+      "type": "aqeeq",
+      "amount": 250,
+      "price_usd": "$12.99",
+      "dinar_cost": 0
+    },
+    {
+      "id": "life_refill",
+      "name": "Instant Life Refill (3 Lives)",
+      "type": "lives",
+      "amount": 3,
+      "aqeeq_cost": 5
+    },
+    {
+      "id": "upgrade_token",
+      "name": "Weapon Upgrade Token",
+      "type": "token",
+      "amount": 1,
+      "aqeeq_cost": 8
+    },
+    {
+      "id": "dinar_crate",
+      "name": "War Chest (5,000 Dinar)",
+      "type": "dinar",
+      "amount": 5000,
+      "aqeeq_cost": 10
+    },
+    {
+      "id": "card_back_gold",
+      "name": "Gilded Most Wanted Card Back",
+      "type": "cosmetic",
+      "aqeeq_cost": 15
+    }
+  ],
+  "missions": [
+    {
+      "id": "m_clear_1",
+      "title": "First Demolition",
+      "desc": "Destroy your first Desert Ribat fortress",
+      "target": 1,
+      "metric": "levels_cleared",
+      "reward_dinar": 300,
+      "reward_aqeeq": 1
+    },
+    {
+      "id": "m_fighters_10",
+      "title": "Clear the Garrison",
+      "desc": "Eliminate 10 enemy fighters",
+      "target": 10,
+      "metric": "fighters_eliminated",
+      "reward_dinar": 450,
+      "reward_aqeeq": 1
+    },
+    {
+      "id": "m_blocks_50",
+      "title": "Rubble Maker",
+      "desc": "Destroy 50 fortress blocks",
+      "target": 50,
+      "metric": "blocks_destroyed",
+      "reward_dinar": 500,
+      "reward_aqeeq": 1
+    },
+    {
+      "id": "m_boss_1",
+      "title": "Most Wanted",
+      "desc": "Defeat your first Fortress Boss (Level 10)",
+      "target": 1,
+      "metric": "bosses_defeated",
+      "reward_dinar": 1000,
+      "reward_aqeeq": 3
+    },
+    {
+      "id": "m_upgrade_1",
+      "title": "Heavy Ordnance",
+      "desc": "Upgrade any weapon shell",
+      "target": 1,
+      "metric": "upgrades_bought",
+      "reward_dinar": 400,
+      "reward_aqeeq": 1
+    }
+  ]
+}

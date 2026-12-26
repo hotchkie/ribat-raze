@@ -1,0 +1,115 @@
+{
+  "mudbrick": {
+    "name": "Mudbrick",
+    "hp": 130,
+    "mass": 2.4,
+    "friction": 0.85,
+    "bounce": 0.04,
+    "color": "#C68642",
+    "armor": 0,
+    "tier": 1
+  },
+  "adobe": {
+    "name": "Adobe",
+    "hp": 165,
+    "mass": 2.8,
+    "friction": 0.85,
+    "bounce": 0.04,
+    "color": "#D9A066",
+    "armor": 0,
+    "tier": 1
+  },
+  "wood": {
+    "name": "Wood",
+    "hp": 95,
+    "mass": 1.3,
+    "friction": 0.78,
+    "bounce": 0.07,
+    "color": "#6B4423",
+    "armor": 0,
+    "tier": 1
+  },
+  "sandbag": {
+    "name": "Sandbag",
+    "hp": 110,
+    "mass": 1.9,
+    "friction": 0.95,
+    "bounce": 0.02,
+    "color": "#BFA26F",
+    "armor": 0,
+    "tier": 1
+  },
+  "stone": {
+    "name": "Stone",
+    "hp": 240,
+    "mass": 3.9,
+    "friction": 0.88,
+    "bounce": 0.04,
+    "color": "#8B857C",
+    "armor": 15,
+    "tier": 2
+  },
+  "concrete": {
+    "name": "Concrete",
+    "hp": 330,
+    "mass": 4.6,
+    "friction": 0.86,
+    "bounce": 0.03,
+    "color": "#9EA3A8",
+    "armor": 25,
+    "tier": 2
+  },
+  "reinforced": {
+    "name": "Reinforced Concrete",
+    "hp": 460,
+    "mass": 5.6,
+    "friction": 0.88,
+    "bounce": 0.03,
+    "color": "#6E757C",
+    "armor": 40,
+    "tier": 3
+  },
+  "steel": {
+    "name": "Steel Plating",
+    "hp": 540,
+    "mass": 6.5,
+    "friction": 0.72,
+    "bounce": 0.07,
+    "color": "#4A5568",
+    "armor": 60,
+    "tier": 3
+  },
+  "bunker": {
+    "name": "Bunker Wall",
+    "hp": 660,
+    "mass": 7.5,
+    "friction": 0.9,
+    "bounce": 0.02,
+    "color": "#464D47",
+    "armor": 75,
+    "tier": 3
+  },
+  "crate": {
+    "name": "Supply Crate",
+    "hp": 65,
+    "mass": 0.9,
+    "friction": 0.75,
+    "bounce": 0.1,
+    "color": "#8C5A2B",
+    "armor": 0,
+    "tier": 1
+  },
+  "barrel": {
+    "name": "Fuel Barrel",
+    "hp": 50,
+    "mass": 1.1,
+    "friction": 0.7,
+    "bounce": 0.1,
+    "color": "#B8332A",
+    "armor": 0,
+    "tier": 1,
+    "explosive": true,
+    "blast_radius": 2.3,
+    "blast_damage": 120
+  }
+}

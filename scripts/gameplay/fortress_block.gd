@@ -1,0 +1,306 @@
+class_name FortressBlock
+extends RigidBody3D
+
+signal block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool)
+signal block_damaged(amount: float)
+signal block_chipped(pos: Vector3, color: Color)
+
+var material_id: String = "mudbrick"
+var model_alias: String = ""
+var max_hp: float = 130.0
+var hp: float = 130.0
+var block_size: Vector3 = Vector3(1.2, 1.2, 1.2)
+var base_color: Color = Color(0.78, 0.52, 0.26)
+var is_explosive: bool = false
+var is_pillar: bool = false
+var is_weakened: bool = false
+var armor_stripped: bool = false
+
+var _initial_pos: Vector3 = Vector3.ZERO
+var _is_collapsed: bool = false
+var _fade_started: bool = false
+var _fade_wait_timer: float = -1.0
+var _ground_tumble_time: float = 0.0
+var _support_check_timer: float = 0.0
+
+var _dot_dps: float = 0.0
+var _dot_timer: float = 0.0
+var _visual_node: Node3D
+var _mesh_materials: Array[StandardMaterial3D] = []
+var _destroyed: bool = false
+
+func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, custom_model: String = "", rot_y_deg: float = 0.0) -> void:
+	material_id = mat_id
+	model_alias = custom_model
+	block_size = sz
+	is_pillar = pillar
+	position = pos
+	rotation_degrees.y = rot_y_deg
+	_initial_pos = pos
+	_support_check_timer = randf_range(0.0, 0.15)
+
+	var mdata := GameData.get_material(mat_id)
+	max_hp = float(mdata.get("hp", 130.0))
+	if custom_model == "pedestal_heavy":
+		max_hp *= 1.45
+	elif custom_model == "heavy_beam":
+		max_hp *= 1.65
+	elif custom_model == "scaffold_xbrace":
+		max_hp = 85.0
+	elif custom_model == "timber_kneebrace":
+		max_hp = 72.0
+	elif custom_model == "mudbrick_merlon":
+		max_hp = 58.0
+	elif custom_model == "wooden_ladder" or custom_model == "timber_railing":
+		max_hp = 36.0
+	elif custom_model == "sandbag_wall" or mat_id == "sandbag":
+		max_hp = 68.0
+	elif custom_model == "supply_crate" or mat_id == "crate":
+		max_hp = 45.0
+	elif custom_model == "wood_barrel" or mat_id == "barrel":
+		max_hp = 40.0
+	hp = max_hp
+	mass = max(0.7, float(mdata.get("mass", 2.4)) * (sz.x * sz.y * sz.z) * 0.35)
+	base_color = Color.html(str(mdata.get("color", "#C68642")))
+	is_explosive = bool(mdata.get("explosive", false))
+
+	var pmat := PhysicsMaterial.new()
+	pmat.friction = float(mdata.get("friction", 0.85))
+	pmat.bounce = float(mdata.get("bounce", 0.04))
+	physics_material_override = pmat
+
+	axis_lock_linear_z = false
+	axis_lock_angular_x = false
+	axis_lock_angular_y = false
+	linear_damp = 0.25
+	angular_damp = 0.32
+	can_sleep = true
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = true
+
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = sz * 0.985
+	col.shape = box
+	add_child(col)
+
+	var glb: Node3D = null
+	if custom_model != "":
+		glb = AssetLoader.instantiate_model_fit_box([custom_model], sz)
+	elif mat_id == "barrel":
+		glb = AssetLoader.instantiate_model_fit_box(["wood_barrel", "barrel_wood"], sz)
+	elif mat_id == "crate":
+		glb = AssetLoader.instantiate_model_fit_box(["supply_crate", "crate_wood"], sz)
+	elif mat_id == "sandbag":
+		glb = AssetLoader.instantiate_model_fit_box(["sandbag_wall"], sz)
+	elif mat_id == "mudbrick":
+		glb = AssetLoader.instantiate_model_fit_box(["block_mudbrick"], sz)
+	elif mat_id == "adobe":
+		glb = AssetLoader.instantiate_model_fit_box(["block_adobe"], sz)
+	elif mat_id == "wood":
+		glb = AssetLoader.instantiate_model_fit_box(["beam_wood"], sz)
+
+	if glb != null:
+		_visual_node = glb
+		add_child(_visual_node)
+		_collect_and_clone_materials(_visual_node)
+	else:
+		var mi := MeshInstance3D.new()
+		if mat_id == "barrel":
+			var cm := CylinderMesh.new()
+			cm.top_radius = min(sz.x, sz.z) * 0.46
+			cm.bottom_radius = cm.top_radius
+			cm.height = sz.y
+			mi.mesh = cm
+		else:
+			var bm := BoxMesh.new()
+			bm.size = sz
+			mi.mesh = bm
+		var shared_mat := AssetLoader.get_block_material(mat_id, base_color)
+		var dup_mat := shared_mat.duplicate() as StandardMaterial3D
+		mi.material_override = dup_mat
+		_mesh_materials.append(dup_mat)
+		_visual_node = mi
+		add_child(_visual_node)
+
+	add_to_group("fortress_blocks")
+	contact_monitor = true
+	max_contacts_reported = 4
+
+func _collect_and_clone_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node
+		if mi.mesh != null:
+			for s in range(mi.mesh.get_surface_count()):
+				var mat := mi.get_active_material(s)
+				if mat is StandardMaterial3D:
+					var dup := mat.duplicate() as StandardMaterial3D
+					mi.set_surface_override_material(s, dup)
+					_mesh_materials.append(dup)
+	for child in node.get_children():
+		_collect_and_clone_materials(child)
+
+func wake_physics() -> void:
+	if freeze and not _fade_started:
+		freeze = false
+		sleeping = false
+
+func is_collapsed() -> bool:
+	return _is_collapsed
+
+func _has_support_below() -> bool:
+	var bottom_y := global_position.y - block_size.y * 0.5
+	if bottom_y <= 0.25:
+		return true
+	var space := get_world_3d().direct_space_state
+	var hx := block_size.x * 0.40
+	var hz := block_size.z * 0.40
+	var offsets := [
+		Vector3(0, 0, 0),
+		Vector3(hx, 0, hz),
+		Vector3(-hx, 0, hz),
+		Vector3(hx, 0, -hz),
+		Vector3(-hx, 0, -hz),
+	]
+	var exclude := [get_rid()]
+	for off in offsets:
+		var from := Vector3(global_position.x + off.x, bottom_y + 0.12, global_position.z + off.z)
+		var to := Vector3(global_position.x + off.x, bottom_y - 0.45, global_position.z + off.z)
+		var q := PhysicsRayQueryParameters3D.create(from, to)
+		q.exclude = exclude
+		q.collide_with_bodies = true
+		q.collide_with_areas = false
+		var hit := space.intersect_ray(q)
+		if not hit.is_empty():
+			var col_obj = hit.get("collider")
+			if col_obj is StaticBody3D:
+				return true
+			if col_obj is FortressBlock and col_obj.freeze:
+				return true
+	return false
+
+func _physics_process(delta: float) -> void:
+	if _destroyed or _fade_started:
+		return
+
+	if _dot_timer > 0.0:
+		_dot_timer -= delta
+		take_damage(_dot_dps * delta, "fire", 1.0, false)
+		if _destroyed:
+			return
+
+	# Periodic support check so upper blocks NEVER float in mid-air after supports collapse!
+	if freeze:
+		_support_check_timer += delta
+		if _support_check_timer >= 0.15:
+			_support_check_timer = 0.0
+			if not _has_support_below():
+				wake_physics()
+				AudioManager.play_sfx("collapse_rumble", -8.0, 0.1, 350)
+		return
+
+	var drop := _initial_pos.y - global_position.y
+	var horiz := Vector2(global_position.x - _initial_pos.x, global_position.z - _initial_pos.z).length()
+	var up_dot := global_transform.basis.y.normalized().dot(Vector3.UP)
+	var tilted_3d := up_dot < cos(deg_to_rad(35.0))
+
+	if not _is_collapsed:
+		if drop >= 1.35 or tilted_3d or (horiz >= 1.5 and drop >= 0.45):
+			_is_collapsed = true
+			AudioManager.play_sfx("collapse_rumble", -7.0, 0.12, 320)
+
+	if _is_collapsed:
+		if _fade_wait_timer < 0.0:
+			var settled := linear_velocity.length() < 1.35 and angular_velocity.length() < 1.8
+			if global_position.y < 1.4:
+				_ground_tumble_time += delta
+			if settled or _ground_tumble_time >= 0.5:
+				_fade_wait_timer = 1.0
+		else:
+			_fade_wait_timer -= delta
+			if _fade_wait_timer <= 0.0:
+				_begin_collapse_fade()
+				return
+
+	if linear_velocity.length() > 9.0 and get_contact_count() > 0:
+		take_damage(linear_velocity.length() * 1.4 * delta * 8.0, "impact", 1.0, false)
+
+func _begin_collapse_fade() -> void:
+	if _fade_started or _destroyed:
+		return
+	_fade_started = true
+	collision_layer = 0
+	collision_mask = 0
+	freeze = true
+	if not _mesh_materials.is_empty():
+		var tw := create_tween()
+		tw.set_parallel(true)
+		for m in _mesh_materials:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			tw.tween_property(m, "albedo_color:a", 0.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.chain().tween_callback(queue_free)
+	else:
+		queue_free()
+
+func take_damage(raw_damage: float, weapon_id: String, affinity_mult: float = 1.0, wake_neighbors: bool = true) -> void:
+	if _destroyed or _fade_started:
+		return
+	var mult := affinity_mult
+	if is_weakened:
+		mult *= 1.5
+	if armor_stripped:
+		mult *= 1.35
+	var dmg := raw_damage * mult
+	hp -= dmg
+	block_damaged.emit(dmg)
+
+	if wake_neighbors:
+		wake_physics()
+
+	if hp <= 0.0:
+		_destroy()
+	else:
+		_update_damage_visual(dmg)
+
+func apply_dot(dps: float, duration: float, tint: Color) -> void:
+	_dot_dps = max(_dot_dps, dps)
+	_dot_timer = max(_dot_timer, duration)
+	for m in _mesh_materials:
+		m.emission_enabled = true
+		m.emission = tint
+		m.emission_energy_multiplier = 0.85
+
+func apply_weaken() -> void:
+	is_weakened = true
+	for m in _mesh_materials:
+		m.albedo_color = m.albedo_color.lerp(Color(0.65, 0.72, 0.78), 0.35)
+
+func apply_emp() -> void:
+	armor_stripped = true
+	for m in _mesh_materials:
+		m.emission_enabled = true
+		m.emission = Color(0.2, 0.78, 1.0)
+		m.emission_energy_multiplier = 0.65
+
+func _update_damage_visual(dmg: float) -> void:
+	var ratio := clampf(hp / max_hp, 0.0, 1.0)
+	var damage_frac := 1.0 - ratio
+	for m in _mesh_materials:
+		if m.albedo_texture != null:
+			m.albedo_color = Color.WHITE.lerp(Color(0.42, 0.28, 0.18), damage_frac * 0.80)
+		else:
+			m.albedo_color = base_color.darkened(damage_frac * 0.50)
+	if dmg >= 15.0:
+		block_chipped.emit(global_position, base_color)
+
+func _destroy() -> void:
+	if _destroyed:
+		return
+	_destroyed = true
+	var pos := global_position
+	if material_id == "wood" or model_alias == "scaffold_xbrace":
+		AudioManager.play_sfx("impact_wood", -2.0, 0.10, 60)
+	else:
+		AudioManager.play_sfx("impact_stone", -3.0, 0.10, 60)
+	block_destroyed.emit(self, pos, is_explosive)
+	queue_free()

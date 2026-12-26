@@ -1,0 +1,5782 @@
+[
+  {
+    "level": 1,
+    "chapter": 1,
+    "name": "Desert Ribat",
+    "archetype": "desert_ribat",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 4,
+    "nominal_figures": 4,
+    "shot_budget": 8,
+    "stronghold_hp": 1000,
+    "armor": 200,
+    "base_dinar": 100,
+    "difficulty_factor": 1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 2,
+    "chapter": 1,
+    "name": "Ribat Sector 1-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 4,
+    "nominal_figures": 4,
+    "shot_budget": 8,
+    "stronghold_hp": 1045,
+    "armor": 217,
+    "base_dinar": 100,
+    "difficulty_factor": 1.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 3,
+    "chapter": 1,
+    "name": "Ribat Sector 1-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 5,
+    "nominal_figures": 5,
+    "shot_budget": 9,
+    "stronghold_hp": 1090,
+    "armor": 233,
+    "base_dinar": 100,
+    "difficulty_factor": 1.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 4,
+    "chapter": 1,
+    "name": "Ribat Sector 1-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 5,
+    "nominal_figures": 5,
+    "shot_budget": 9,
+    "stronghold_hp": 1135,
+    "armor": 250,
+    "base_dinar": 100,
+    "difficulty_factor": 1.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 5,
+    "chapter": 1,
+    "name": "Ribat Sector 1-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 6,
+    "nominal_figures": 6,
+    "shot_budget": 10,
+    "stronghold_hp": 1180,
+    "armor": 267,
+    "base_dinar": 100,
+    "difficulty_factor": 1.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 6,
+    "chapter": 1,
+    "name": "Ribat Sector 1-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 6,
+    "nominal_figures": 6,
+    "shot_budget": 10,
+    "stronghold_hp": 1225,
+    "armor": 283,
+    "base_dinar": 100,
+    "difficulty_factor": 1.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 7,
+    "chapter": 1,
+    "name": "Ribat Sector 1-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 7,
+    "nominal_figures": 7,
+    "shot_budget": 11,
+    "stronghold_hp": 1270,
+    "armor": 300,
+    "base_dinar": 100,
+    "difficulty_factor": 1.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 8,
+    "chapter": 1,
+    "name": "Ribat Sector 1-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 7,
+    "nominal_figures": 7,
+    "shot_budget": 11,
+    "stronghold_hp": 1315,
+    "armor": 317,
+    "base_dinar": 100,
+    "difficulty_factor": 1.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 9,
+    "chapter": 1,
+    "name": "Ribat Sector 1-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 8,
+    "nominal_figures": 8,
+    "shot_budget": 12,
+    "stronghold_hp": 1360,
+    "armor": 333,
+    "base_dinar": 100,
+    "difficulty_factor": 1.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 10,
+    "chapter": 1,
+    "name": "Boss: Qasr al-Rimal",
+    "archetype": "boss_citadel",
+    "materials": [
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 1905,
+    "armor": 600,
+    "base_dinar": 100,
+    "difficulty_factor": 1.225,
+    "is_boss": true,
+    "boss_index": 0
+  },
+  {
+    "level": 11,
+    "chapter": 2,
+    "name": "Ribat Sector 2-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 6,
+    "nominal_figures": 6,
+    "shot_budget": 10,
+    "stronghold_hp": 1450,
+    "armor": 320,
+    "base_dinar": 150,
+    "difficulty_factor": 1.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 12,
+    "chapter": 2,
+    "name": "Ribat Sector 2-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 6,
+    "nominal_figures": 6,
+    "shot_budget": 10,
+    "stronghold_hp": 1495,
+    "armor": 337,
+    "base_dinar": 150,
+    "difficulty_factor": 1.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 13,
+    "chapter": 2,
+    "name": "Ribat Sector 2-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 7,
+    "nominal_figures": 7,
+    "shot_budget": 11,
+    "stronghold_hp": 1540,
+    "armor": 353,
+    "base_dinar": 150,
+    "difficulty_factor": 1.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 14,
+    "chapter": 2,
+    "name": "Ribat Sector 2-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 7,
+    "nominal_figures": 7,
+    "shot_budget": 11,
+    "stronghold_hp": 1585,
+    "armor": 370,
+    "base_dinar": 150,
+    "difficulty_factor": 1.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 15,
+    "chapter": 2,
+    "name": "Ribat Sector 2-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 8,
+    "nominal_figures": 8,
+    "shot_budget": 12,
+    "stronghold_hp": 1630,
+    "armor": 387,
+    "base_dinar": 150,
+    "difficulty_factor": 1.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 16,
+    "chapter": 2,
+    "name": "Ribat Sector 2-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 8,
+    "nominal_figures": 8,
+    "shot_budget": 12,
+    "stronghold_hp": 1675,
+    "armor": 403,
+    "base_dinar": 150,
+    "difficulty_factor": 1.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 17,
+    "chapter": 2,
+    "name": "Ribat Sector 2-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 1720,
+    "armor": 420,
+    "base_dinar": 150,
+    "difficulty_factor": 1.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 18,
+    "chapter": 2,
+    "name": "Ribat Sector 2-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 1765,
+    "armor": 437,
+    "base_dinar": 150,
+    "difficulty_factor": 1.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 19,
+    "chapter": 2,
+    "name": "Ribat Sector 2-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 1810,
+    "armor": 453,
+    "base_dinar": 150,
+    "difficulty_factor": 1.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 20,
+    "chapter": 2,
+    "name": "Boss: Ribat al-Saqr",
+    "archetype": "boss_citadel",
+    "materials": [
+      "adobe",
+      "wood"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 2355,
+    "armor": 720,
+    "base_dinar": 150,
+    "difficulty_factor": 1.475,
+    "is_boss": true,
+    "boss_index": 1
+  },
+  {
+    "level": 21,
+    "chapter": 3,
+    "name": "Ribat Sector 3-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 8,
+    "nominal_figures": 8,
+    "shot_budget": 12,
+    "stronghold_hp": 1900,
+    "armor": 480,
+    "base_dinar": 200,
+    "difficulty_factor": 1.5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 22,
+    "chapter": 3,
+    "name": "Ribat Sector 3-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 8,
+    "nominal_figures": 8,
+    "shot_budget": 12,
+    "stronghold_hp": 1945,
+    "armor": 485,
+    "base_dinar": 200,
+    "difficulty_factor": 1.525,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 23,
+    "chapter": 3,
+    "name": "Ribat Sector 3-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 8,
+    "nominal_figures": 8,
+    "shot_budget": 12,
+    "stronghold_hp": 1990,
+    "armor": 490,
+    "base_dinar": 200,
+    "difficulty_factor": 1.55,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 24,
+    "chapter": 3,
+    "name": "Ribat Sector 3-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 8,
+    "nominal_figures": 8,
+    "shot_budget": 12,
+    "stronghold_hp": 2035,
+    "armor": 496,
+    "base_dinar": 200,
+    "difficulty_factor": 1.575,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 25,
+    "chapter": 3,
+    "name": "Ribat Sector 3-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 2080,
+    "armor": 501,
+    "base_dinar": 200,
+    "difficulty_factor": 1.6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 26,
+    "chapter": 3,
+    "name": "Ribat Sector 3-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 2125,
+    "armor": 506,
+    "base_dinar": 200,
+    "difficulty_factor": 1.625,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 27,
+    "chapter": 3,
+    "name": "Ribat Sector 3-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 2170,
+    "armor": 511,
+    "base_dinar": 200,
+    "difficulty_factor": 1.65,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 28,
+    "chapter": 3,
+    "name": "Ribat Sector 3-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 2215,
+    "armor": 516,
+    "base_dinar": 200,
+    "difficulty_factor": 1.675,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 29,
+    "chapter": 3,
+    "name": "Ribat Sector 3-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 2260,
+    "armor": 521,
+    "base_dinar": 200,
+    "difficulty_factor": 1.7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 30,
+    "chapter": 3,
+    "name": "Boss: Burj al-Nar",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 2805,
+    "armor": 777,
+    "base_dinar": 200,
+    "difficulty_factor": 1.725,
+    "is_boss": true,
+    "boss_index": 2
+  },
+  {
+    "level": 31,
+    "chapter": 4,
+    "name": "Ribat Sector 4-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 9,
+    "nominal_figures": 9,
+    "shot_budget": 13,
+    "stronghold_hp": 2350,
+    "armor": 532,
+    "base_dinar": 200,
+    "difficulty_factor": 1.75,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 32,
+    "chapter": 4,
+    "name": "Ribat Sector 4-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2395,
+    "armor": 537,
+    "base_dinar": 200,
+    "difficulty_factor": 1.775,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 33,
+    "chapter": 4,
+    "name": "Ribat Sector 4-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2440,
+    "armor": 542,
+    "base_dinar": 200,
+    "difficulty_factor": 1.8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 34,
+    "chapter": 4,
+    "name": "Ribat Sector 4-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2485,
+    "armor": 547,
+    "base_dinar": 200,
+    "difficulty_factor": 1.825,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 35,
+    "chapter": 4,
+    "name": "Ribat Sector 4-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2530,
+    "armor": 552,
+    "base_dinar": 200,
+    "difficulty_factor": 1.85,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 36,
+    "chapter": 4,
+    "name": "Ribat Sector 4-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2575,
+    "armor": 558,
+    "base_dinar": 200,
+    "difficulty_factor": 1.875,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 37,
+    "chapter": 4,
+    "name": "Ribat Sector 4-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2620,
+    "armor": 563,
+    "base_dinar": 200,
+    "difficulty_factor": 1.9,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 38,
+    "chapter": 4,
+    "name": "Ribat Sector 4-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2665,
+    "armor": 568,
+    "base_dinar": 200,
+    "difficulty_factor": 1.925,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 39,
+    "chapter": 4,
+    "name": "Ribat Sector 4-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 2710,
+    "armor": 573,
+    "base_dinar": 200,
+    "difficulty_factor": 1.95,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 40,
+    "chapter": 4,
+    "name": "Boss: Hisn al-Hajar",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 3255,
+    "armor": 828,
+    "base_dinar": 200,
+    "difficulty_factor": 1.975,
+    "is_boss": true,
+    "boss_index": 3
+  },
+  {
+    "level": 41,
+    "chapter": 5,
+    "name": "Ribat Sector 5-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 2800,
+    "armor": 583,
+    "base_dinar": 200,
+    "difficulty_factor": 2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 42,
+    "chapter": 5,
+    "name": "Ribat Sector 5-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 2845,
+    "armor": 589,
+    "base_dinar": 200,
+    "difficulty_factor": 2.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 43,
+    "chapter": 5,
+    "name": "Ribat Sector 5-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 2890,
+    "armor": 594,
+    "base_dinar": 200,
+    "difficulty_factor": 2.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 44,
+    "chapter": 5,
+    "name": "Ribat Sector 5-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 2935,
+    "armor": 599,
+    "base_dinar": 200,
+    "difficulty_factor": 2.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 45,
+    "chapter": 5,
+    "name": "Ribat Sector 5-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 2980,
+    "armor": 604,
+    "base_dinar": 200,
+    "difficulty_factor": 2.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 46,
+    "chapter": 5,
+    "name": "Ribat Sector 5-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3025,
+    "armor": 609,
+    "base_dinar": 200,
+    "difficulty_factor": 2.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 47,
+    "chapter": 5,
+    "name": "Ribat Sector 5-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 3070,
+    "armor": 614,
+    "base_dinar": 200,
+    "difficulty_factor": 2.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 48,
+    "chapter": 5,
+    "name": "Ribat Sector 5-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 3115,
+    "armor": 620,
+    "base_dinar": 200,
+    "difficulty_factor": 2.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 49,
+    "chapter": 5,
+    "name": "Ribat Sector 5-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 3160,
+    "armor": 625,
+    "base_dinar": 200,
+    "difficulty_factor": 2.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 50,
+    "chapter": 5,
+    "name": "Boss: Qal'at al-Khandaq",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "mudbrick",
+      "wood"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 18,
+    "stronghold_hp": 3705,
+    "armor": 880,
+    "base_dinar": 200,
+    "difficulty_factor": 2.225,
+    "is_boss": true,
+    "boss_index": 4
+  },
+  {
+    "level": 51,
+    "chapter": 6,
+    "name": "Ribat Sector 6-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 3250,
+    "armor": 700,
+    "base_dinar": 300,
+    "difficulty_factor": 2.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 52,
+    "chapter": 6,
+    "name": "Ribat Sector 6-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 3295,
+    "armor": 703,
+    "base_dinar": 300,
+    "difficulty_factor": 2.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 53,
+    "chapter": 6,
+    "name": "Ribat Sector 6-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 3340,
+    "armor": 706,
+    "base_dinar": 300,
+    "difficulty_factor": 2.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 54,
+    "chapter": 6,
+    "name": "Ribat Sector 6-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 3385,
+    "armor": 709,
+    "base_dinar": 300,
+    "difficulty_factor": 2.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 55,
+    "chapter": 6,
+    "name": "Ribat Sector 6-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 10,
+    "nominal_figures": 10,
+    "shot_budget": 14,
+    "stronghold_hp": 3430,
+    "armor": 712,
+    "base_dinar": 300,
+    "difficulty_factor": 2.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 56,
+    "chapter": 6,
+    "name": "Ribat Sector 6-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 14,
+    "stronghold_hp": 3475,
+    "armor": 715,
+    "base_dinar": 300,
+    "difficulty_factor": 2.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 57,
+    "chapter": 6,
+    "name": "Ribat Sector 6-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 14,
+    "stronghold_hp": 3520,
+    "armor": 718,
+    "base_dinar": 300,
+    "difficulty_factor": 2.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 58,
+    "chapter": 6,
+    "name": "Ribat Sector 6-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3565,
+    "armor": 721,
+    "base_dinar": 300,
+    "difficulty_factor": 2.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 59,
+    "chapter": 6,
+    "name": "Ribat Sector 6-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3610,
+    "armor": 724,
+    "base_dinar": 300,
+    "difficulty_factor": 2.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 60,
+    "chapter": 6,
+    "name": "Boss: Ribat al-Lahab",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 4155,
+    "armor": 978,
+    "base_dinar": 300,
+    "difficulty_factor": 2.475,
+    "is_boss": true,
+    "boss_index": 5
+  },
+  {
+    "level": 61,
+    "chapter": 7,
+    "name": "Ribat Sector 7-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3700,
+    "armor": 731,
+    "base_dinar": 300,
+    "difficulty_factor": 2.5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 62,
+    "chapter": 7,
+    "name": "Ribat Sector 7-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3745,
+    "armor": 734,
+    "base_dinar": 300,
+    "difficulty_factor": 2.525,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 63,
+    "chapter": 7,
+    "name": "Ribat Sector 7-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3790,
+    "armor": 737,
+    "base_dinar": 300,
+    "difficulty_factor": 2.55,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 64,
+    "chapter": 7,
+    "name": "Ribat Sector 7-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3835,
+    "armor": 740,
+    "base_dinar": 300,
+    "difficulty_factor": 2.575,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 65,
+    "chapter": 7,
+    "name": "Ribat Sector 7-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 11,
+    "nominal_figures": 11,
+    "shot_budget": 15,
+    "stronghold_hp": 3880,
+    "armor": 743,
+    "base_dinar": 300,
+    "difficulty_factor": 2.6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 66,
+    "chapter": 7,
+    "name": "Ribat Sector 7-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 15,
+    "stronghold_hp": 3925,
+    "armor": 746,
+    "base_dinar": 300,
+    "difficulty_factor": 2.625,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 67,
+    "chapter": 7,
+    "name": "Ribat Sector 7-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 15,
+    "stronghold_hp": 3970,
+    "armor": 749,
+    "base_dinar": 300,
+    "difficulty_factor": 2.65,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 68,
+    "chapter": 7,
+    "name": "Ribat Sector 7-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 15,
+    "stronghold_hp": 4015,
+    "armor": 752,
+    "base_dinar": 300,
+    "difficulty_factor": 2.675,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 69,
+    "chapter": 7,
+    "name": "Ribat Sector 7-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 15,
+    "stronghold_hp": 4060,
+    "armor": 755,
+    "base_dinar": 300,
+    "difficulty_factor": 2.7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 70,
+    "chapter": 7,
+    "name": "Boss: Al-Burj al-Kabir",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 18,
+    "stronghold_hp": 4605,
+    "armor": 1008,
+    "base_dinar": 300,
+    "difficulty_factor": 2.725,
+    "is_boss": true,
+    "boss_index": 6
+  },
+  {
+    "level": 71,
+    "chapter": 8,
+    "name": "Ribat Sector 8-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 4150,
+    "armor": 761,
+    "base_dinar": 300,
+    "difficulty_factor": 2.75,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 72,
+    "chapter": 8,
+    "name": "Ribat Sector 8-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 4195,
+    "armor": 764,
+    "base_dinar": 300,
+    "difficulty_factor": 2.775,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 73,
+    "chapter": 8,
+    "name": "Ribat Sector 8-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 4240,
+    "armor": 767,
+    "base_dinar": 300,
+    "difficulty_factor": 2.8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 74,
+    "chapter": 8,
+    "name": "Ribat Sector 8-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 4285,
+    "armor": 770,
+    "base_dinar": 300,
+    "difficulty_factor": 2.825,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 75,
+    "chapter": 8,
+    "name": "Ribat Sector 8-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 4330,
+    "armor": 773,
+    "base_dinar": 300,
+    "difficulty_factor": 2.85,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 76,
+    "chapter": 8,
+    "name": "Ribat Sector 8-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 16,
+    "stronghold_hp": 4375,
+    "armor": 777,
+    "base_dinar": 300,
+    "difficulty_factor": 2.875,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 77,
+    "chapter": 8,
+    "name": "Ribat Sector 8-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 16,
+    "stronghold_hp": 4420,
+    "armor": 780,
+    "base_dinar": 300,
+    "difficulty_factor": 2.9,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 78,
+    "chapter": 8,
+    "name": "Ribat Sector 8-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 16,
+    "stronghold_hp": 4465,
+    "armor": 783,
+    "base_dinar": 300,
+    "difficulty_factor": 2.925,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 79,
+    "chapter": 8,
+    "name": "Ribat Sector 8-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 16,
+    "stronghold_hp": 4510,
+    "armor": 786,
+    "base_dinar": 300,
+    "difficulty_factor": 2.95,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 80,
+    "chapter": 8,
+    "name": "Boss: Qasr al-A'la",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 5055,
+    "armor": 1039,
+    "base_dinar": 300,
+    "difficulty_factor": 2.975,
+    "is_boss": true,
+    "boss_index": 7
+  },
+  {
+    "level": 81,
+    "chapter": 9,
+    "name": "Ribat Sector 9-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 16,
+    "stronghold_hp": 4600,
+    "armor": 792,
+    "base_dinar": 300,
+    "difficulty_factor": 3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 82,
+    "chapter": 9,
+    "name": "Ribat Sector 9-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 4645,
+    "armor": 795,
+    "base_dinar": 300,
+    "difficulty_factor": 3.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 83,
+    "chapter": 9,
+    "name": "Ribat Sector 9-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 4690,
+    "armor": 798,
+    "base_dinar": 300,
+    "difficulty_factor": 3.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 84,
+    "chapter": 9,
+    "name": "Ribat Sector 9-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 4735,
+    "armor": 801,
+    "base_dinar": 300,
+    "difficulty_factor": 3.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 85,
+    "chapter": 9,
+    "name": "Ribat Sector 9-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 4780,
+    "armor": 804,
+    "base_dinar": 300,
+    "difficulty_factor": 3.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 86,
+    "chapter": 9,
+    "name": "Ribat Sector 9-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 4825,
+    "armor": 807,
+    "base_dinar": 300,
+    "difficulty_factor": 3.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 87,
+    "chapter": 9,
+    "name": "Ribat Sector 9-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 4870,
+    "armor": 810,
+    "base_dinar": 300,
+    "difficulty_factor": 3.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 88,
+    "chapter": 9,
+    "name": "Ribat Sector 9-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 4915,
+    "armor": 813,
+    "base_dinar": 300,
+    "difficulty_factor": 3.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 89,
+    "chapter": 9,
+    "name": "Ribat Sector 9-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 4960,
+    "armor": 816,
+    "base_dinar": 300,
+    "difficulty_factor": 3.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 90,
+    "chapter": 9,
+    "name": "Boss: Ribat al-Asifa",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 5505,
+    "armor": 1069,
+    "base_dinar": 300,
+    "difficulty_factor": 3.225,
+    "is_boss": true,
+    "boss_index": 8
+  },
+  {
+    "level": 91,
+    "chapter": 10,
+    "name": "Ribat Sector 10-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 5050,
+    "armor": 822,
+    "base_dinar": 300,
+    "difficulty_factor": 3.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 92,
+    "chapter": 10,
+    "name": "Ribat Sector 10-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 5095,
+    "armor": 826,
+    "base_dinar": 300,
+    "difficulty_factor": 3.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 93,
+    "chapter": 10,
+    "name": "Ribat Sector 10-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 5140,
+    "armor": 829,
+    "base_dinar": 300,
+    "difficulty_factor": 3.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 94,
+    "chapter": 10,
+    "name": "Ribat Sector 10-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 18,
+    "stronghold_hp": 5185,
+    "armor": 832,
+    "base_dinar": 300,
+    "difficulty_factor": 3.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 95,
+    "chapter": 10,
+    "name": "Ribat Sector 10-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 18,
+    "stronghold_hp": 5230,
+    "armor": 835,
+    "base_dinar": 300,
+    "difficulty_factor": 3.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 96,
+    "chapter": 10,
+    "name": "Ribat Sector 10-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 5275,
+    "armor": 838,
+    "base_dinar": 300,
+    "difficulty_factor": 3.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 97,
+    "chapter": 10,
+    "name": "Ribat Sector 10-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 5320,
+    "armor": 841,
+    "base_dinar": 300,
+    "difficulty_factor": 3.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 98,
+    "chapter": 10,
+    "name": "Ribat Sector 10-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 5365,
+    "armor": 844,
+    "base_dinar": 300,
+    "difficulty_factor": 3.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 99,
+    "chapter": 10,
+    "name": "Ribat Sector 10-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 5410,
+    "armor": 847,
+    "base_dinar": 300,
+    "difficulty_factor": 3.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 100,
+    "chapter": 10,
+    "name": "Boss: Citadel of the Sun",
+    "archetype": "boss_citadel",
+    "materials": [
+      "stone",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 5955,
+    "armor": 1100,
+    "base_dinar": 300,
+    "difficulty_factor": 3.475,
+    "is_boss": true,
+    "boss_index": 9
+  },
+  {
+    "level": 101,
+    "chapter": 11,
+    "name": "Ribat Sector 11-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 5500,
+    "armor": 1000,
+    "base_dinar": 400,
+    "difficulty_factor": 3.5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 102,
+    "chapter": 11,
+    "name": "Ribat Sector 11-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 5545,
+    "armor": 1003,
+    "base_dinar": 400,
+    "difficulty_factor": 3.525,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 103,
+    "chapter": 11,
+    "name": "Ribat Sector 11-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 5590,
+    "armor": 1006,
+    "base_dinar": 400,
+    "difficulty_factor": 3.55,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 104,
+    "chapter": 11,
+    "name": "Ribat Sector 11-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 5635,
+    "armor": 1009,
+    "base_dinar": 400,
+    "difficulty_factor": 3.575,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 105,
+    "chapter": 11,
+    "name": "Ribat Sector 11-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 12,
+    "shot_budget": 16,
+    "stronghold_hp": 5680,
+    "armor": 1012,
+    "base_dinar": 400,
+    "difficulty_factor": 3.6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 106,
+    "chapter": 11,
+    "name": "Ribat Sector 11-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 16,
+    "stronghold_hp": 5725,
+    "armor": 1015,
+    "base_dinar": 400,
+    "difficulty_factor": 3.625,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 107,
+    "chapter": 11,
+    "name": "Ribat Sector 11-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 16,
+    "stronghold_hp": 5770,
+    "armor": 1018,
+    "base_dinar": 400,
+    "difficulty_factor": 3.65,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 108,
+    "chapter": 11,
+    "name": "Ribat Sector 11-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 5815,
+    "armor": 1021,
+    "base_dinar": 400,
+    "difficulty_factor": 3.675,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 109,
+    "chapter": 11,
+    "name": "Ribat Sector 11-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 5860,
+    "armor": 1024,
+    "base_dinar": 400,
+    "difficulty_factor": 3.7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 110,
+    "chapter": 11,
+    "name": "Boss: Hisn al-Hadid",
+    "archetype": "boss_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 19,
+    "stronghold_hp": 6405,
+    "armor": 1278,
+    "base_dinar": 400,
+    "difficulty_factor": 3.725,
+    "is_boss": true,
+    "boss_index": 10
+  },
+  {
+    "level": 111,
+    "chapter": 12,
+    "name": "Ribat Sector 12-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 5950,
+    "armor": 1031,
+    "base_dinar": 400,
+    "difficulty_factor": 3.75,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 112,
+    "chapter": 12,
+    "name": "Ribat Sector 12-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 5995,
+    "armor": 1034,
+    "base_dinar": 400,
+    "difficulty_factor": 3.775,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 113,
+    "chapter": 12,
+    "name": "Ribat Sector 12-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 13,
+    "shot_budget": 17,
+    "stronghold_hp": 6040,
+    "armor": 1037,
+    "base_dinar": 400,
+    "difficulty_factor": 3.8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 114,
+    "chapter": 12,
+    "name": "Ribat Sector 12-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 6085,
+    "armor": 1040,
+    "base_dinar": 400,
+    "difficulty_factor": 3.825,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 115,
+    "chapter": 12,
+    "name": "Ribat Sector 12-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 6130,
+    "armor": 1043,
+    "base_dinar": 400,
+    "difficulty_factor": 3.85,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 116,
+    "chapter": 12,
+    "name": "Ribat Sector 12-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 6175,
+    "armor": 1046,
+    "base_dinar": 400,
+    "difficulty_factor": 3.875,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 117,
+    "chapter": 12,
+    "name": "Ribat Sector 12-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 6220,
+    "armor": 1049,
+    "base_dinar": 400,
+    "difficulty_factor": 3.9,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 118,
+    "chapter": 12,
+    "name": "Ribat Sector 12-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 6265,
+    "armor": 1052,
+    "base_dinar": 400,
+    "difficulty_factor": 3.925,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 119,
+    "chapter": 12,
+    "name": "Ribat Sector 12-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 17,
+    "stronghold_hp": 6310,
+    "armor": 1055,
+    "base_dinar": 400,
+    "difficulty_factor": 3.95,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 120,
+    "chapter": 12,
+    "name": "Boss: Qal'at al-Sakhra",
+    "archetype": "boss_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 20,
+    "stronghold_hp": 6855,
+    "armor": 1308,
+    "base_dinar": 400,
+    "difficulty_factor": 3.975,
+    "is_boss": true,
+    "boss_index": 11
+  },
+  {
+    "level": 121,
+    "chapter": 13,
+    "name": "Ribat Sector 13-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 14,
+    "shot_budget": 18,
+    "stronghold_hp": 6400,
+    "armor": 1061,
+    "base_dinar": 400,
+    "difficulty_factor": 4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 122,
+    "chapter": 13,
+    "name": "Ribat Sector 13-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6445,
+    "armor": 1064,
+    "base_dinar": 400,
+    "difficulty_factor": 4.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 123,
+    "chapter": 13,
+    "name": "Ribat Sector 13-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6490,
+    "armor": 1067,
+    "base_dinar": 400,
+    "difficulty_factor": 4.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 124,
+    "chapter": 13,
+    "name": "Ribat Sector 13-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6535,
+    "armor": 1070,
+    "base_dinar": 400,
+    "difficulty_factor": 4.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 125,
+    "chapter": 13,
+    "name": "Ribat Sector 13-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6580,
+    "armor": 1073,
+    "base_dinar": 400,
+    "difficulty_factor": 4.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 126,
+    "chapter": 13,
+    "name": "Ribat Sector 13-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6625,
+    "armor": 1077,
+    "base_dinar": 400,
+    "difficulty_factor": 4.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 127,
+    "chapter": 13,
+    "name": "Ribat Sector 13-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6670,
+    "armor": 1080,
+    "base_dinar": 400,
+    "difficulty_factor": 4.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 128,
+    "chapter": 13,
+    "name": "Ribat Sector 13-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6715,
+    "armor": 1083,
+    "base_dinar": 400,
+    "difficulty_factor": 4.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 129,
+    "chapter": 13,
+    "name": "Ribat Sector 13-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 6760,
+    "armor": 1086,
+    "base_dinar": 400,
+    "difficulty_factor": 4.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 130,
+    "chapter": 13,
+    "name": "Boss: Ribat al-Mursad",
+    "archetype": "boss_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 7305,
+    "armor": 1339,
+    "base_dinar": 400,
+    "difficulty_factor": 4.225,
+    "is_boss": true,
+    "boss_index": 12
+  },
+  {
+    "level": 131,
+    "chapter": 14,
+    "name": "Ribat Sector 14-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 18,
+    "stronghold_hp": 6850,
+    "armor": 1092,
+    "base_dinar": 400,
+    "difficulty_factor": 4.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 132,
+    "chapter": 14,
+    "name": "Ribat Sector 14-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 6895,
+    "armor": 1095,
+    "base_dinar": 400,
+    "difficulty_factor": 4.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 133,
+    "chapter": 14,
+    "name": "Ribat Sector 14-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 6940,
+    "armor": 1098,
+    "base_dinar": 400,
+    "difficulty_factor": 4.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 134,
+    "chapter": 14,
+    "name": "Ribat Sector 14-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 6985,
+    "armor": 1101,
+    "base_dinar": 400,
+    "difficulty_factor": 4.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 135,
+    "chapter": 14,
+    "name": "Ribat Sector 14-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 7030,
+    "armor": 1104,
+    "base_dinar": 400,
+    "difficulty_factor": 4.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 136,
+    "chapter": 14,
+    "name": "Ribat Sector 14-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 7075,
+    "armor": 1107,
+    "base_dinar": 400,
+    "difficulty_factor": 4.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 137,
+    "chapter": 14,
+    "name": "Ribat Sector 14-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 7120,
+    "armor": 1110,
+    "base_dinar": 400,
+    "difficulty_factor": 4.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 138,
+    "chapter": 14,
+    "name": "Ribat Sector 14-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 19,
+    "stronghold_hp": 7165,
+    "armor": 1113,
+    "base_dinar": 400,
+    "difficulty_factor": 4.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 139,
+    "chapter": 14,
+    "name": "Ribat Sector 14-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 19,
+    "stronghold_hp": 7210,
+    "armor": 1116,
+    "base_dinar": 400,
+    "difficulty_factor": 4.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 140,
+    "chapter": 14,
+    "name": "Boss: Sadd al-Rimal",
+    "archetype": "boss_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 7755,
+    "armor": 1369,
+    "base_dinar": 400,
+    "difficulty_factor": 4.475,
+    "is_boss": true,
+    "boss_index": 13
+  },
+  {
+    "level": 141,
+    "chapter": 15,
+    "name": "Ribat Sector 15-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 19,
+    "stronghold_hp": 7300,
+    "armor": 1122,
+    "base_dinar": 400,
+    "difficulty_factor": 4.5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 142,
+    "chapter": 15,
+    "name": "Ribat Sector 15-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 19,
+    "stronghold_hp": 7345,
+    "armor": 1126,
+    "base_dinar": 400,
+    "difficulty_factor": 4.525,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 143,
+    "chapter": 15,
+    "name": "Ribat Sector 15-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 19,
+    "stronghold_hp": 7390,
+    "armor": 1129,
+    "base_dinar": 400,
+    "difficulty_factor": 4.55,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 144,
+    "chapter": 15,
+    "name": "Ribat Sector 15-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 7435,
+    "armor": 1132,
+    "base_dinar": 400,
+    "difficulty_factor": 4.575,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 145,
+    "chapter": 15,
+    "name": "Ribat Sector 15-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 7480,
+    "armor": 1135,
+    "base_dinar": 400,
+    "difficulty_factor": 4.6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 146,
+    "chapter": 15,
+    "name": "Ribat Sector 15-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 7525,
+    "armor": 1138,
+    "base_dinar": 400,
+    "difficulty_factor": 4.625,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 147,
+    "chapter": 15,
+    "name": "Ribat Sector 15-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 7570,
+    "armor": 1141,
+    "base_dinar": 400,
+    "difficulty_factor": 4.65,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 148,
+    "chapter": 15,
+    "name": "Ribat Sector 15-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 7615,
+    "armor": 1144,
+    "base_dinar": 400,
+    "difficulty_factor": 4.675,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 149,
+    "chapter": 15,
+    "name": "Ribat Sector 15-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 7660,
+    "armor": 1147,
+    "base_dinar": 400,
+    "difficulty_factor": 4.7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 150,
+    "chapter": 15,
+    "name": "Boss: Bunker of the Ridge",
+    "archetype": "boss_citadel",
+    "materials": [
+      "concrete",
+      "stone"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 8205,
+    "armor": 1400,
+    "base_dinar": 400,
+    "difficulty_factor": 4.725,
+    "is_boss": true,
+    "boss_index": 14
+  },
+  {
+    "level": 151,
+    "chapter": 16,
+    "name": "Ribat Sector 16-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 7750,
+    "armor": 1400,
+    "base_dinar": 550,
+    "difficulty_factor": 4.75,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 152,
+    "chapter": 16,
+    "name": "Ribat Sector 16-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 7795,
+    "armor": 1403,
+    "base_dinar": 550,
+    "difficulty_factor": 4.775,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 153,
+    "chapter": 16,
+    "name": "Ribat Sector 16-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 7840,
+    "armor": 1406,
+    "base_dinar": 550,
+    "difficulty_factor": 4.8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 154,
+    "chapter": 16,
+    "name": "Ribat Sector 16-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 15,
+    "shot_budget": 18,
+    "stronghold_hp": 7885,
+    "armor": 1409,
+    "base_dinar": 550,
+    "difficulty_factor": 4.825,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 155,
+    "chapter": 16,
+    "name": "Ribat Sector 16-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 18,
+    "stronghold_hp": 7930,
+    "armor": 1412,
+    "base_dinar": 550,
+    "difficulty_factor": 4.85,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 156,
+    "chapter": 16,
+    "name": "Ribat Sector 16-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 7975,
+    "armor": 1415,
+    "base_dinar": 550,
+    "difficulty_factor": 4.875,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 157,
+    "chapter": 16,
+    "name": "Ribat Sector 16-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 8020,
+    "armor": 1418,
+    "base_dinar": 550,
+    "difficulty_factor": 4.9,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 158,
+    "chapter": 16,
+    "name": "Ribat Sector 16-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 8065,
+    "armor": 1421,
+    "base_dinar": 550,
+    "difficulty_factor": 4.925,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 159,
+    "chapter": 16,
+    "name": "Ribat Sector 16-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 8110,
+    "armor": 1424,
+    "base_dinar": 550,
+    "difficulty_factor": 4.95,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 160,
+    "chapter": 16,
+    "name": "Boss: Dira al-Sahra",
+    "archetype": "boss_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 21,
+    "stronghold_hp": 8655,
+    "armor": 1678,
+    "base_dinar": 550,
+    "difficulty_factor": 4.975,
+    "is_boss": true,
+    "boss_index": 15
+  },
+  {
+    "level": 161,
+    "chapter": 17,
+    "name": "Ribat Sector 17-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 16,
+    "shot_budget": 19,
+    "stronghold_hp": 8200,
+    "armor": 1431,
+    "base_dinar": 550,
+    "difficulty_factor": 5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 162,
+    "chapter": 17,
+    "name": "Ribat Sector 17-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 19,
+    "stronghold_hp": 8245,
+    "armor": 1434,
+    "base_dinar": 550,
+    "difficulty_factor": 5.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 163,
+    "chapter": 17,
+    "name": "Ribat Sector 17-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 19,
+    "stronghold_hp": 8290,
+    "armor": 1437,
+    "base_dinar": 550,
+    "difficulty_factor": 5.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 164,
+    "chapter": 17,
+    "name": "Ribat Sector 17-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 8335,
+    "armor": 1440,
+    "base_dinar": 550,
+    "difficulty_factor": 5.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 165,
+    "chapter": 17,
+    "name": "Ribat Sector 17-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 8380,
+    "armor": 1443,
+    "base_dinar": 550,
+    "difficulty_factor": 5.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 166,
+    "chapter": 17,
+    "name": "Ribat Sector 17-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 8425,
+    "armor": 1446,
+    "base_dinar": 550,
+    "difficulty_factor": 5.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 167,
+    "chapter": 17,
+    "name": "Ribat Sector 17-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 8470,
+    "armor": 1449,
+    "base_dinar": 550,
+    "difficulty_factor": 5.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 168,
+    "chapter": 17,
+    "name": "Ribat Sector 17-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 17,
+    "shot_budget": 20,
+    "stronghold_hp": 8515,
+    "armor": 1452,
+    "base_dinar": 550,
+    "difficulty_factor": 5.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 169,
+    "chapter": 17,
+    "name": "Ribat Sector 17-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 8560,
+    "armor": 1455,
+    "base_dinar": 550,
+    "difficulty_factor": 5.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 170,
+    "chapter": 17,
+    "name": "Boss: Ribat al-Murabit",
+    "archetype": "boss_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 9105,
+    "armor": 1708,
+    "base_dinar": 550,
+    "difficulty_factor": 5.225,
+    "is_boss": true,
+    "boss_index": 16
+  },
+  {
+    "level": 171,
+    "chapter": 18,
+    "name": "Ribat Sector 18-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 8650,
+    "armor": 1461,
+    "base_dinar": 550,
+    "difficulty_factor": 5.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 172,
+    "chapter": 18,
+    "name": "Ribat Sector 18-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 21,
+    "stronghold_hp": 8695,
+    "armor": 1464,
+    "base_dinar": 550,
+    "difficulty_factor": 5.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 173,
+    "chapter": 18,
+    "name": "Ribat Sector 18-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 21,
+    "stronghold_hp": 8740,
+    "armor": 1467,
+    "base_dinar": 550,
+    "difficulty_factor": 5.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 174,
+    "chapter": 18,
+    "name": "Ribat Sector 18-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 21,
+    "stronghold_hp": 8785,
+    "armor": 1470,
+    "base_dinar": 550,
+    "difficulty_factor": 5.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 175,
+    "chapter": 18,
+    "name": "Ribat Sector 18-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 21,
+    "stronghold_hp": 8830,
+    "armor": 1473,
+    "base_dinar": 550,
+    "difficulty_factor": 5.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 176,
+    "chapter": 18,
+    "name": "Ribat Sector 18-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 8875,
+    "armor": 1477,
+    "base_dinar": 550,
+    "difficulty_factor": 5.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 177,
+    "chapter": 18,
+    "name": "Ribat Sector 18-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 8920,
+    "armor": 1480,
+    "base_dinar": 550,
+    "difficulty_factor": 5.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 178,
+    "chapter": 18,
+    "name": "Ribat Sector 18-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 8965,
+    "armor": 1483,
+    "base_dinar": 550,
+    "difficulty_factor": 5.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 179,
+    "chapter": 18,
+    "name": "Ribat Sector 18-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 9010,
+    "armor": 1486,
+    "base_dinar": 550,
+    "difficulty_factor": 5.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 180,
+    "chapter": 18,
+    "name": "Boss: Qasr al-Thaghr",
+    "archetype": "boss_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 24,
+    "stronghold_hp": 9555,
+    "armor": 1739,
+    "base_dinar": 550,
+    "difficulty_factor": 5.475,
+    "is_boss": true,
+    "boss_index": 17
+  },
+  {
+    "level": 181,
+    "chapter": 19,
+    "name": "Ribat Sector 19-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 22,
+    "stronghold_hp": 9100,
+    "armor": 1492,
+    "base_dinar": 550,
+    "difficulty_factor": 5.5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 182,
+    "chapter": 19,
+    "name": "Ribat Sector 19-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 22,
+    "stronghold_hp": 9145,
+    "armor": 1495,
+    "base_dinar": 550,
+    "difficulty_factor": 5.525,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 183,
+    "chapter": 19,
+    "name": "Ribat Sector 19-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 9190,
+    "armor": 1498,
+    "base_dinar": 550,
+    "difficulty_factor": 5.55,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 184,
+    "chapter": 19,
+    "name": "Ribat Sector 19-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 9235,
+    "armor": 1501,
+    "base_dinar": 550,
+    "difficulty_factor": 5.575,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 185,
+    "chapter": 19,
+    "name": "Ribat Sector 19-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 9280,
+    "armor": 1504,
+    "base_dinar": 550,
+    "difficulty_factor": 5.6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 186,
+    "chapter": 19,
+    "name": "Ribat Sector 19-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 9325,
+    "armor": 1507,
+    "base_dinar": 550,
+    "difficulty_factor": 5.625,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 187,
+    "chapter": 19,
+    "name": "Ribat Sector 19-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 9370,
+    "armor": 1510,
+    "base_dinar": 550,
+    "difficulty_factor": 5.65,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 188,
+    "chapter": 19,
+    "name": "Ribat Sector 19-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 23,
+    "stronghold_hp": 9415,
+    "armor": 1513,
+    "base_dinar": 550,
+    "difficulty_factor": 5.675,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 189,
+    "chapter": 19,
+    "name": "Ribat Sector 19-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 23,
+    "stronghold_hp": 9460,
+    "armor": 1516,
+    "base_dinar": 550,
+    "difficulty_factor": 5.7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 190,
+    "chapter": 19,
+    "name": "Boss: Al-Qahira Keep",
+    "archetype": "boss_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 25,
+    "stronghold_hp": 10005,
+    "armor": 1769,
+    "base_dinar": 550,
+    "difficulty_factor": 5.725,
+    "is_boss": true,
+    "boss_index": 18
+  },
+  {
+    "level": 191,
+    "chapter": 20,
+    "name": "Ribat Sector 20-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 9550,
+    "armor": 1522,
+    "base_dinar": 550,
+    "difficulty_factor": 5.75,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 192,
+    "chapter": 20,
+    "name": "Ribat Sector 20-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 9595,
+    "armor": 1526,
+    "base_dinar": 550,
+    "difficulty_factor": 5.775,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 193,
+    "chapter": 20,
+    "name": "Ribat Sector 20-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 9640,
+    "armor": 1529,
+    "base_dinar": 550,
+    "difficulty_factor": 5.8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 194,
+    "chapter": 20,
+    "name": "Ribat Sector 20-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 9685,
+    "armor": 1532,
+    "base_dinar": 550,
+    "difficulty_factor": 5.825,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 195,
+    "chapter": 20,
+    "name": "Ribat Sector 20-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 9730,
+    "armor": 1535,
+    "base_dinar": 550,
+    "difficulty_factor": 5.85,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 196,
+    "chapter": 20,
+    "name": "Ribat Sector 20-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 24,
+    "stronghold_hp": 9775,
+    "armor": 1538,
+    "base_dinar": 550,
+    "difficulty_factor": 5.875,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 197,
+    "chapter": 20,
+    "name": "Ribat Sector 20-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 9820,
+    "armor": 1541,
+    "base_dinar": 550,
+    "difficulty_factor": 5.9,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 198,
+    "chapter": 20,
+    "name": "Ribat Sector 20-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 9865,
+    "armor": 1544,
+    "base_dinar": 550,
+    "difficulty_factor": 5.925,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 199,
+    "chapter": 20,
+    "name": "Ribat Sector 20-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 9910,
+    "armor": 1547,
+    "base_dinar": 550,
+    "difficulty_factor": 5.95,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 200,
+    "chapter": 20,
+    "name": "Boss: Iron Citadel",
+    "archetype": "boss_citadel",
+    "materials": [
+      "reinforced",
+      "concrete"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 26,
+    "stronghold_hp": 10455,
+    "armor": 1800,
+    "base_dinar": 550,
+    "difficulty_factor": 5.975,
+    "is_boss": true,
+    "boss_index": 19
+  },
+  {
+    "level": 201,
+    "chapter": 21,
+    "name": "Ribat Sector 21-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 10000,
+    "armor": 1850,
+    "base_dinar": 700,
+    "difficulty_factor": 6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 202,
+    "chapter": 21,
+    "name": "Ribat Sector 21-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 10045,
+    "armor": 1853,
+    "base_dinar": 700,
+    "difficulty_factor": 6.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 203,
+    "chapter": 21,
+    "name": "Ribat Sector 21-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 10090,
+    "armor": 1856,
+    "base_dinar": 700,
+    "difficulty_factor": 6.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 204,
+    "chapter": 21,
+    "name": "Ribat Sector 21-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 18,
+    "shot_budget": 20,
+    "stronghold_hp": 10135,
+    "armor": 1859,
+    "base_dinar": 700,
+    "difficulty_factor": 6.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 205,
+    "chapter": 21,
+    "name": "Ribat Sector 21-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 20,
+    "stronghold_hp": 10180,
+    "armor": 1862,
+    "base_dinar": 700,
+    "difficulty_factor": 6.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 206,
+    "chapter": 21,
+    "name": "Ribat Sector 21-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 10225,
+    "armor": 1865,
+    "base_dinar": 700,
+    "difficulty_factor": 6.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 207,
+    "chapter": 21,
+    "name": "Ribat Sector 21-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 10270,
+    "armor": 1868,
+    "base_dinar": 700,
+    "difficulty_factor": 6.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 208,
+    "chapter": 21,
+    "name": "Ribat Sector 21-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 10315,
+    "armor": 1871,
+    "base_dinar": 700,
+    "difficulty_factor": 6.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 209,
+    "chapter": 21,
+    "name": "Ribat Sector 21-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 10360,
+    "armor": 1874,
+    "base_dinar": 700,
+    "difficulty_factor": 6.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 210,
+    "chapter": 21,
+    "name": "Boss: Hisn al-Fuladh",
+    "archetype": "boss_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 10905,
+    "armor": 2128,
+    "base_dinar": 700,
+    "difficulty_factor": 6.225,
+    "is_boss": true,
+    "boss_index": 20
+  },
+  {
+    "level": 211,
+    "chapter": 22,
+    "name": "Ribat Sector 22-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 19,
+    "shot_budget": 21,
+    "stronghold_hp": 10450,
+    "armor": 1881,
+    "base_dinar": 700,
+    "difficulty_factor": 6.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 212,
+    "chapter": 22,
+    "name": "Ribat Sector 22-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 21,
+    "stronghold_hp": 10495,
+    "armor": 1884,
+    "base_dinar": 700,
+    "difficulty_factor": 6.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 213,
+    "chapter": 22,
+    "name": "Ribat Sector 22-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 21,
+    "stronghold_hp": 10540,
+    "armor": 1887,
+    "base_dinar": 700,
+    "difficulty_factor": 6.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 214,
+    "chapter": 22,
+    "name": "Ribat Sector 22-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 10585,
+    "armor": 1890,
+    "base_dinar": 700,
+    "difficulty_factor": 6.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 215,
+    "chapter": 22,
+    "name": "Ribat Sector 22-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 10630,
+    "armor": 1893,
+    "base_dinar": 700,
+    "difficulty_factor": 6.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 216,
+    "chapter": 22,
+    "name": "Ribat Sector 22-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 10675,
+    "armor": 1896,
+    "base_dinar": 700,
+    "difficulty_factor": 6.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 217,
+    "chapter": 22,
+    "name": "Ribat Sector 22-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 10720,
+    "armor": 1899,
+    "base_dinar": 700,
+    "difficulty_factor": 6.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 218,
+    "chapter": 22,
+    "name": "Ribat Sector 22-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 10765,
+    "armor": 1902,
+    "base_dinar": 700,
+    "difficulty_factor": 6.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 219,
+    "chapter": 22,
+    "name": "Ribat Sector 22-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 22,
+    "stronghold_hp": 10810,
+    "armor": 1905,
+    "base_dinar": 700,
+    "difficulty_factor": 6.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 220,
+    "chapter": 22,
+    "name": "Boss: Coastal Ribat",
+    "archetype": "boss_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 11355,
+    "armor": 2158,
+    "base_dinar": 700,
+    "difficulty_factor": 6.475,
+    "is_boss": true,
+    "boss_index": 21
+  },
+  {
+    "level": 221,
+    "chapter": 23,
+    "name": "Ribat Sector 23-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 22,
+    "stronghold_hp": 10900,
+    "armor": 1911,
+    "base_dinar": 700,
+    "difficulty_factor": 6.5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 222,
+    "chapter": 23,
+    "name": "Ribat Sector 23-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 10945,
+    "armor": 1914,
+    "base_dinar": 700,
+    "difficulty_factor": 6.525,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 223,
+    "chapter": 23,
+    "name": "Ribat Sector 23-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 10990,
+    "armor": 1917,
+    "base_dinar": 700,
+    "difficulty_factor": 6.55,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 224,
+    "chapter": 23,
+    "name": "Ribat Sector 23-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 11035,
+    "armor": 1920,
+    "base_dinar": 700,
+    "difficulty_factor": 6.575,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 225,
+    "chapter": 23,
+    "name": "Ribat Sector 23-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 11080,
+    "armor": 1923,
+    "base_dinar": 700,
+    "difficulty_factor": 6.6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 226,
+    "chapter": 23,
+    "name": "Ribat Sector 23-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 23,
+    "stronghold_hp": 11125,
+    "armor": 1927,
+    "base_dinar": 700,
+    "difficulty_factor": 6.625,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 227,
+    "chapter": 23,
+    "name": "Ribat Sector 23-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 23,
+    "stronghold_hp": 11170,
+    "armor": 1930,
+    "base_dinar": 700,
+    "difficulty_factor": 6.65,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 228,
+    "chapter": 23,
+    "name": "Ribat Sector 23-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 23,
+    "stronghold_hp": 11215,
+    "armor": 1933,
+    "base_dinar": 700,
+    "difficulty_factor": 6.675,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 229,
+    "chapter": 23,
+    "name": "Ribat Sector 23-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 23,
+    "stronghold_hp": 11260,
+    "armor": 1936,
+    "base_dinar": 700,
+    "difficulty_factor": 6.7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 230,
+    "chapter": 23,
+    "name": "Boss: Battery of Dunes",
+    "archetype": "boss_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 26,
+    "stronghold_hp": 11805,
+    "armor": 2189,
+    "base_dinar": 700,
+    "difficulty_factor": 6.725,
+    "is_boss": true,
+    "boss_index": 22
+  },
+  {
+    "level": 231,
+    "chapter": 24,
+    "name": "Ribat Sector 24-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 11350,
+    "armor": 1942,
+    "base_dinar": 700,
+    "difficulty_factor": 6.75,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 232,
+    "chapter": 24,
+    "name": "Ribat Sector 24-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 11395,
+    "armor": 1945,
+    "base_dinar": 700,
+    "difficulty_factor": 6.775,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 233,
+    "chapter": 24,
+    "name": "Ribat Sector 24-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 11440,
+    "armor": 1948,
+    "base_dinar": 700,
+    "difficulty_factor": 6.8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 234,
+    "chapter": 24,
+    "name": "Ribat Sector 24-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 11485,
+    "armor": 1951,
+    "base_dinar": 700,
+    "difficulty_factor": 6.825,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 235,
+    "chapter": 24,
+    "name": "Ribat Sector 24-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 11530,
+    "armor": 1954,
+    "base_dinar": 700,
+    "difficulty_factor": 6.85,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 236,
+    "chapter": 24,
+    "name": "Ribat Sector 24-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 11575,
+    "armor": 1957,
+    "base_dinar": 700,
+    "difficulty_factor": 6.875,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 237,
+    "chapter": 24,
+    "name": "Ribat Sector 24-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 11620,
+    "armor": 1960,
+    "base_dinar": 700,
+    "difficulty_factor": 6.9,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 238,
+    "chapter": 24,
+    "name": "Ribat Sector 24-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 25,
+    "stronghold_hp": 11665,
+    "armor": 1963,
+    "base_dinar": 700,
+    "difficulty_factor": 6.925,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 239,
+    "chapter": 24,
+    "name": "Ribat Sector 24-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 25,
+    "stronghold_hp": 11710,
+    "armor": 1966,
+    "base_dinar": 700,
+    "difficulty_factor": 6.95,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 240,
+    "chapter": 24,
+    "name": "Boss: Vault of Sands",
+    "archetype": "boss_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 26,
+    "shot_budget": 27,
+    "stronghold_hp": 12255,
+    "armor": 2219,
+    "base_dinar": 700,
+    "difficulty_factor": 6.975,
+    "is_boss": true,
+    "boss_index": 23
+  },
+  {
+    "level": 241,
+    "chapter": 25,
+    "name": "Ribat Sector 25-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 11800,
+    "armor": 1972,
+    "base_dinar": 700,
+    "difficulty_factor": 7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 242,
+    "chapter": 25,
+    "name": "Ribat Sector 25-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 11845,
+    "armor": 1976,
+    "base_dinar": 700,
+    "difficulty_factor": 7.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 243,
+    "chapter": 25,
+    "name": "Ribat Sector 25-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 11890,
+    "armor": 1979,
+    "base_dinar": 700,
+    "difficulty_factor": 7.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 244,
+    "chapter": 25,
+    "name": "Ribat Sector 25-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 11935,
+    "armor": 1982,
+    "base_dinar": 700,
+    "difficulty_factor": 7.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 245,
+    "chapter": 25,
+    "name": "Ribat Sector 25-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 11980,
+    "armor": 1985,
+    "base_dinar": 700,
+    "difficulty_factor": 7.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 246,
+    "chapter": 25,
+    "name": "Ribat Sector 25-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 26,
+    "stronghold_hp": 12025,
+    "armor": 1988,
+    "base_dinar": 700,
+    "difficulty_factor": 7.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 247,
+    "chapter": 25,
+    "name": "Ribat Sector 25-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 25,
+    "shot_budget": 26,
+    "stronghold_hp": 12070,
+    "armor": 1991,
+    "base_dinar": 700,
+    "difficulty_factor": 7.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 248,
+    "chapter": 25,
+    "name": "Ribat Sector 25-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 25,
+    "shot_budget": 26,
+    "stronghold_hp": 12115,
+    "armor": 1994,
+    "base_dinar": 700,
+    "difficulty_factor": 7.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 249,
+    "chapter": 25,
+    "name": "Ribat Sector 25-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 25,
+    "shot_budget": 26,
+    "stronghold_hp": 12160,
+    "armor": 1997,
+    "base_dinar": 700,
+    "difficulty_factor": 7.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 250,
+    "chapter": 25,
+    "name": "Boss: Obsidian Fortress",
+    "archetype": "boss_citadel",
+    "materials": [
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 27,
+    "shot_budget": 28,
+    "stronghold_hp": 12705,
+    "armor": 2250,
+    "base_dinar": 700,
+    "difficulty_factor": 7.225,
+    "is_boss": true,
+    "boss_index": 24
+  },
+  {
+    "level": 251,
+    "chapter": 26,
+    "name": "Ribat Sector 26-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 12250,
+    "armor": 2400,
+    "base_dinar": 900,
+    "difficulty_factor": 7.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 252,
+    "chapter": 26,
+    "name": "Ribat Sector 26-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 12295,
+    "armor": 2403,
+    "base_dinar": 900,
+    "difficulty_factor": 7.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 253,
+    "chapter": 26,
+    "name": "Ribat Sector 26-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 20,
+    "shot_budget": 22,
+    "stronghold_hp": 12340,
+    "armor": 2406,
+    "base_dinar": 900,
+    "difficulty_factor": 7.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 254,
+    "chapter": 26,
+    "name": "Ribat Sector 26-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 22,
+    "stronghold_hp": 12385,
+    "armor": 2409,
+    "base_dinar": 900,
+    "difficulty_factor": 7.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 255,
+    "chapter": 26,
+    "name": "Ribat Sector 26-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 12430,
+    "armor": 2412,
+    "base_dinar": 900,
+    "difficulty_factor": 7.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 256,
+    "chapter": 26,
+    "name": "Ribat Sector 26-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 12475,
+    "armor": 2415,
+    "base_dinar": 900,
+    "difficulty_factor": 7.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 257,
+    "chapter": 26,
+    "name": "Ribat Sector 26-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 12520,
+    "armor": 2418,
+    "base_dinar": 900,
+    "difficulty_factor": 7.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 258,
+    "chapter": 26,
+    "name": "Ribat Sector 26-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 21,
+    "shot_budget": 23,
+    "stronghold_hp": 12565,
+    "armor": 2421,
+    "base_dinar": 900,
+    "difficulty_factor": 7.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 259,
+    "chapter": 26,
+    "name": "Ribat Sector 26-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 23,
+    "stronghold_hp": 12610,
+    "armor": 2424,
+    "base_dinar": 900,
+    "difficulty_factor": 7.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 260,
+    "chapter": 26,
+    "name": "Boss: Highland Ribat",
+    "archetype": "boss_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 13155,
+    "armor": 2678,
+    "base_dinar": 900,
+    "difficulty_factor": 7.475,
+    "is_boss": true,
+    "boss_index": 25
+  },
+  {
+    "level": 261,
+    "chapter": 27,
+    "name": "Ribat Sector 27-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 12700,
+    "armor": 2431,
+    "base_dinar": 900,
+    "difficulty_factor": 7.5,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 262,
+    "chapter": 27,
+    "name": "Ribat Sector 27-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 12745,
+    "armor": 2434,
+    "base_dinar": 900,
+    "difficulty_factor": 7.525,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 263,
+    "chapter": 27,
+    "name": "Ribat Sector 27-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 22,
+    "shot_budget": 24,
+    "stronghold_hp": 12790,
+    "armor": 2437,
+    "base_dinar": 900,
+    "difficulty_factor": 7.55,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 264,
+    "chapter": 27,
+    "name": "Ribat Sector 27-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 12835,
+    "armor": 2440,
+    "base_dinar": 900,
+    "difficulty_factor": 7.575,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 265,
+    "chapter": 27,
+    "name": "Ribat Sector 27-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 12880,
+    "armor": 2443,
+    "base_dinar": 900,
+    "difficulty_factor": 7.6,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 266,
+    "chapter": 27,
+    "name": "Ribat Sector 27-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 24,
+    "stronghold_hp": 12925,
+    "armor": 2446,
+    "base_dinar": 900,
+    "difficulty_factor": 7.625,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 267,
+    "chapter": 27,
+    "name": "Ribat Sector 27-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 25,
+    "stronghold_hp": 12970,
+    "armor": 2449,
+    "base_dinar": 900,
+    "difficulty_factor": 7.65,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 268,
+    "chapter": 27,
+    "name": "Ribat Sector 27-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 23,
+    "shot_budget": 25,
+    "stronghold_hp": 13015,
+    "armor": 2452,
+    "base_dinar": 900,
+    "difficulty_factor": 7.675,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 269,
+    "chapter": 27,
+    "name": "Ribat Sector 27-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 13060,
+    "armor": 2455,
+    "base_dinar": 900,
+    "difficulty_factor": 7.7,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 270,
+    "chapter": 27,
+    "name": "Boss: Red Sand Citadel",
+    "archetype": "boss_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 26,
+    "shot_budget": 27,
+    "stronghold_hp": 13605,
+    "armor": 2708,
+    "base_dinar": 900,
+    "difficulty_factor": 7.725,
+    "is_boss": true,
+    "boss_index": 26
+  },
+  {
+    "level": 271,
+    "chapter": 28,
+    "name": "Ribat Sector 28-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 13150,
+    "armor": 2461,
+    "base_dinar": 900,
+    "difficulty_factor": 7.75,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 272,
+    "chapter": 28,
+    "name": "Ribat Sector 28-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 25,
+    "stronghold_hp": 13195,
+    "armor": 2464,
+    "base_dinar": 900,
+    "difficulty_factor": 7.775,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 273,
+    "chapter": 28,
+    "name": "Ribat Sector 28-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 24,
+    "shot_budget": 26,
+    "stronghold_hp": 13240,
+    "armor": 2467,
+    "base_dinar": 900,
+    "difficulty_factor": 7.8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 274,
+    "chapter": 28,
+    "name": "Ribat Sector 28-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 25,
+    "shot_budget": 26,
+    "stronghold_hp": 13285,
+    "armor": 2470,
+    "base_dinar": 900,
+    "difficulty_factor": 7.825,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 275,
+    "chapter": 28,
+    "name": "Ribat Sector 28-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 25,
+    "shot_budget": 26,
+    "stronghold_hp": 13330,
+    "armor": 2473,
+    "base_dinar": 900,
+    "difficulty_factor": 7.85,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 276,
+    "chapter": 28,
+    "name": "Ribat Sector 28-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 25,
+    "shot_budget": 26,
+    "stronghold_hp": 13375,
+    "armor": 2477,
+    "base_dinar": 900,
+    "difficulty_factor": 7.875,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 277,
+    "chapter": 28,
+    "name": "Ribat Sector 28-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 25,
+    "shot_budget": 26,
+    "stronghold_hp": 13420,
+    "armor": 2480,
+    "base_dinar": 900,
+    "difficulty_factor": 7.9,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 278,
+    "chapter": 28,
+    "name": "Ribat Sector 28-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 26,
+    "shot_budget": 26,
+    "stronghold_hp": 13465,
+    "armor": 2483,
+    "base_dinar": 900,
+    "difficulty_factor": 7.925,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 279,
+    "chapter": 28,
+    "name": "Ribat Sector 28-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 26,
+    "shot_budget": 27,
+    "stronghold_hp": 13510,
+    "armor": 2486,
+    "base_dinar": 900,
+    "difficulty_factor": 7.95,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 280,
+    "chapter": 28,
+    "name": "Boss: Sunspire Bunker",
+    "archetype": "boss_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 28,
+    "shot_budget": 29,
+    "stronghold_hp": 14055,
+    "armor": 2739,
+    "base_dinar": 900,
+    "difficulty_factor": 7.975,
+    "is_boss": true,
+    "boss_index": 27
+  },
+  {
+    "level": 281,
+    "chapter": 29,
+    "name": "Ribat Sector 29-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 26,
+    "shot_budget": 27,
+    "stronghold_hp": 13600,
+    "armor": 2492,
+    "base_dinar": 900,
+    "difficulty_factor": 8,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 282,
+    "chapter": 29,
+    "name": "Ribat Sector 29-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 26,
+    "shot_budget": 27,
+    "stronghold_hp": 13645,
+    "armor": 2495,
+    "base_dinar": 900,
+    "difficulty_factor": 8.025,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 283,
+    "chapter": 29,
+    "name": "Ribat Sector 29-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 27,
+    "shot_budget": 27,
+    "stronghold_hp": 13690,
+    "armor": 2498,
+    "base_dinar": 900,
+    "difficulty_factor": 8.05,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 284,
+    "chapter": 29,
+    "name": "Ribat Sector 29-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 27,
+    "shot_budget": 27,
+    "stronghold_hp": 13735,
+    "armor": 2501,
+    "base_dinar": 900,
+    "difficulty_factor": 8.075,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 285,
+    "chapter": 29,
+    "name": "Ribat Sector 29-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 27,
+    "shot_budget": 28,
+    "stronghold_hp": 13780,
+    "armor": 2504,
+    "base_dinar": 900,
+    "difficulty_factor": 8.1,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 286,
+    "chapter": 29,
+    "name": "Ribat Sector 29-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 27,
+    "shot_budget": 28,
+    "stronghold_hp": 13825,
+    "armor": 2507,
+    "base_dinar": 900,
+    "difficulty_factor": 8.125,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 287,
+    "chapter": 29,
+    "name": "Ribat Sector 29-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 27,
+    "shot_budget": 28,
+    "stronghold_hp": 13870,
+    "armor": 2510,
+    "base_dinar": 900,
+    "difficulty_factor": 8.15,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 288,
+    "chapter": 29,
+    "name": "Ribat Sector 29-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 28,
+    "shot_budget": 28,
+    "stronghold_hp": 13915,
+    "armor": 2513,
+    "base_dinar": 900,
+    "difficulty_factor": 8.175,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 289,
+    "chapter": 29,
+    "name": "Ribat Sector 29-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 28,
+    "shot_budget": 28,
+    "stronghold_hp": 13960,
+    "armor": 2516,
+    "base_dinar": 900,
+    "difficulty_factor": 8.2,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 290,
+    "chapter": 29,
+    "name": "Boss: Khyber Bastion",
+    "archetype": "boss_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 30,
+    "shot_budget": 30,
+    "stronghold_hp": 14505,
+    "armor": 2769,
+    "base_dinar": 900,
+    "difficulty_factor": 8.225,
+    "is_boss": true,
+    "boss_index": 28
+  },
+  {
+    "level": 291,
+    "chapter": 30,
+    "name": "Ribat Sector 30-1",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 28,
+    "shot_budget": 29,
+    "stronghold_hp": 14050,
+    "armor": 2522,
+    "base_dinar": 900,
+    "difficulty_factor": 8.25,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 292,
+    "chapter": 30,
+    "name": "Ribat Sector 30-2",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 28,
+    "shot_budget": 29,
+    "stronghold_hp": 14095,
+    "armor": 2526,
+    "base_dinar": 900,
+    "difficulty_factor": 8.275,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 293,
+    "chapter": 30,
+    "name": "Ribat Sector 30-3",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 29,
+    "shot_budget": 29,
+    "stronghold_hp": 14140,
+    "armor": 2529,
+    "base_dinar": 900,
+    "difficulty_factor": 8.3,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 294,
+    "chapter": 30,
+    "name": "Ribat Sector 30-4",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 29,
+    "shot_budget": 29,
+    "stronghold_hp": 14185,
+    "armor": 2532,
+    "base_dinar": 900,
+    "difficulty_factor": 8.325,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 295,
+    "chapter": 30,
+    "name": "Ribat Sector 30-5",
+    "archetype": "bunker_courtyard",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 29,
+    "shot_budget": 29,
+    "stronghold_hp": 14230,
+    "armor": 2535,
+    "base_dinar": 900,
+    "difficulty_factor": 8.35,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 296,
+    "chapter": 30,
+    "name": "Ribat Sector 30-6",
+    "archetype": "desert_ribat",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 29,
+    "shot_budget": 29,
+    "stronghold_hp": 14275,
+    "armor": 2538,
+    "base_dinar": 900,
+    "difficulty_factor": 8.375,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 297,
+    "chapter": 30,
+    "name": "Ribat Sector 30-7",
+    "archetype": "twin_towers",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 29,
+    "shot_budget": 30,
+    "stronghold_hp": 14320,
+    "armor": 2541,
+    "base_dinar": 900,
+    "difficulty_factor": 8.4,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 298,
+    "chapter": 30,
+    "name": "Ribat Sector 30-8",
+    "archetype": "stepped_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 30,
+    "shot_budget": 30,
+    "stronghold_hp": 14365,
+    "armor": 2544,
+    "base_dinar": 900,
+    "difficulty_factor": 8.425,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 299,
+    "chapter": 30,
+    "name": "Ribat Sector 30-9",
+    "archetype": "watchtower_compound",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 30,
+    "shot_budget": 30,
+    "stronghold_hp": 14410,
+    "armor": 2547,
+    "base_dinar": 900,
+    "difficulty_factor": 8.45,
+    "is_boss": false,
+    "boss_index": -1
+  },
+  {
+    "level": 300,
+    "chapter": 30,
+    "name": "Boss: The Grand Ribat",
+    "archetype": "boss_citadel",
+    "materials": [
+      "bunker",
+      "steel",
+      "reinforced"
+    ],
+    "figures": 12,
+    "nominal_figures": 32,
+    "shot_budget": 32,
+    "stronghold_hp": 14955,
+    "armor": 2800,
+    "base_dinar": 900,
+    "difficulty_factor": 8.475,
+    "is_boss": true,
+    "boss_index": 29
+  }
+]

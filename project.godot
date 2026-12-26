@@ -1,0 +1,47 @@
+; Engine configuration file.
+; Generated for Ribat Raze v0.11.0 (Godot 4.4 Portrait 3D + Audio)
+
+config_version=5
+
+[application]
+
+config/name="Ribat Raze"
+config/description="3D Strategic Physics Demolition Game"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+config/icon="res://assets/ui/app_icon.png"
+
+[autoload]
+
+GameData="*res://scripts/autoload/game_data.gd"
+SaveManager="*res://scripts/autoload/save_manager.gd"
+AssetLoader="*res://scripts/autoload/asset_loader.gd"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/mode=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+3d/default_gravity=18.0
+3d/sleep_threshold_linear=0.22
+3d/sleep_threshold_angular=0.22
+3d/time_before_sleep=0.4
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.24, 0.52, 0.84, 1)
