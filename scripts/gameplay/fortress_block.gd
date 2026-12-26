@@ -26,7 +26,7 @@ var _support_check_timer: float = 0.0
 var _dot_dps: float = 0.0
 var _dot_timer: float = 0.0
 var _visual_node: Node3D
-var _mesh_materials: Array[StandardMaterial3D] = []
+var _mesh_materials: Array[ShaderMaterial] = []
 var _destroyed: bool = false
 
 func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, custom_model: String = "", rot_y_deg: float = 0.0) -> void:
@@ -100,10 +100,14 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 	elif mat_id == "wood":
 		glb = AssetLoader.instantiate_model_fit_box(["beam_wood"], sz)
 
+	var outline_w := 0.025
+	if custom_model == "wooden_ladder" or custom_model == "timber_railing":
+		outline_w = 0.018
+
 	if glb != null:
 		_visual_node = glb
 		add_child(_visual_node)
-		_collect_and_clone_materials(_visual_node)
+		_mesh_materials = AssetLoader.apply_stylized_toon_to_node(_visual_node, outline_w)
 	else:
 		var mi := MeshInstance3D.new()
 		if mat_id == "barrel":
@@ -117,28 +121,18 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 			bm.size = sz
 			mi.mesh = bm
 		var shared_mat := AssetLoader.get_block_material(mat_id, base_color)
-		var dup_mat := shared_mat.duplicate() as StandardMaterial3D
-		mi.material_override = dup_mat
-		_mesh_materials.append(dup_mat)
+		var toon_mat := AssetLoader.convert_material_to_toon(shared_mat, outline_w)
+		if toon_mat != null:
+			mi.material_override = toon_mat
+			_mesh_materials.append(toon_mat)
+		else:
+			mi.material_override = shared_mat.duplicate()
 		_visual_node = mi
 		add_child(_visual_node)
 
 	add_to_group("fortress_blocks")
 	contact_monitor = true
 	max_contacts_reported = 4
-
-func _collect_and_clone_materials(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mi: MeshInstance3D = node
-		if mi.mesh != null:
-			for s in range(mi.mesh.get_surface_count()):
-				var mat := mi.get_active_material(s)
-				if mat is StandardMaterial3D:
-					var dup := mat.duplicate() as StandardMaterial3D
-					mi.set_surface_override_material(s, dup)
-					_mesh_materials.append(dup)
-	for child in node.get_children():
-		_collect_and_clone_materials(child)
 
 func wake_physics() -> void:
 	if freeze and not _fade_started:
@@ -236,8 +230,8 @@ func _begin_collapse_fade() -> void:
 		var tw := create_tween()
 		tw.set_parallel(true)
 		for m in _mesh_materials:
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			tw.tween_property(m, "albedo_color:a", 0.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			AssetLoader.prepare_toon_material_for_fade(m)
+			tw.tween_property(m, "shader_parameter/alpha", 0.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.chain().tween_callback(queue_free)
 	else:
 		queue_free()
@@ -266,30 +260,31 @@ func apply_dot(dps: float, duration: float, tint: Color) -> void:
 	_dot_dps = max(_dot_dps, dps)
 	_dot_timer = max(_dot_timer, duration)
 	for m in _mesh_materials:
-		m.emission_enabled = true
-		m.emission = tint
-		m.emission_energy_multiplier = 0.85
+		m.set_shader_parameter("emission_color", tint)
+		m.set_shader_parameter("emission_energy", 0.85)
 
 func apply_weaken() -> void:
 	is_weakened = true
 	for m in _mesh_materials:
-		m.albedo_color = m.albedo_color.lerp(Color(0.65, 0.72, 0.78), 0.35)
+		var cur = m.get_shader_parameter("albedo_color")
+		var c: Color = cur if cur is Color else Color.WHITE
+		m.set_shader_parameter("albedo_color", c.lerp(Color(0.65, 0.72, 0.78), 0.35))
 
 func apply_emp() -> void:
 	armor_stripped = true
 	for m in _mesh_materials:
-		m.emission_enabled = true
-		m.emission = Color(0.2, 0.78, 1.0)
-		m.emission_energy_multiplier = 0.65
+		m.set_shader_parameter("emission_color", Color(0.2, 0.78, 1.0))
+		m.set_shader_parameter("emission_energy", 0.65)
 
 func _update_damage_visual(dmg: float) -> void:
 	var ratio := clampf(hp / max_hp, 0.0, 1.0)
 	var damage_frac := 1.0 - ratio
 	for m in _mesh_materials:
-		if m.albedo_texture != null:
-			m.albedo_color = Color.WHITE.lerp(Color(0.42, 0.28, 0.18), damage_frac * 0.80)
+		var use_tex := bool(m.get_shader_parameter("use_albedo_texture"))
+		if use_tex:
+			m.set_shader_parameter("albedo_color", Color.WHITE.lerp(Color(0.42, 0.28, 0.18), damage_frac * 0.80))
 		else:
-			m.albedo_color = base_color.darkened(damage_frac * 0.50)
+			m.set_shader_parameter("albedo_color", base_color.darkened(damage_frac * 0.50))
 	if dmg >= 15.0:
 		block_chipped.emit(global_position, base_color)
 

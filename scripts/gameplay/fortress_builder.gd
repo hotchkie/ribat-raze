@@ -200,6 +200,7 @@ static func _spawn_perimeter_agave(ctx: Dictionary) -> void:
 		if inst != null:
 			inst.position = Vector3(p.x + rng.randf_range(-0.35, 0.35), 0.0, p.z + rng.randf_range(-0.25, 0.25))
 			inst.rotation_degrees.y = rng.randf_range(0.0, 360.0)
+			AssetLoader.apply_stylized_toon_to_node(inst, 0.020)
 			parent.add_child(inst)
 
 static func _place_fighters(ctx: Dictionary, spots: Array[Vector3], count: int, boss_spot: Vector3 = Vector3.INF) -> void:
@@ -798,8 +799,3 @@ static func _build_elevated_rampart_battery(ctx: Dictionary, wall_mat: String, _
 	# Triple ladders & ground barrels
 	_spawn_ladder(ctx, -2.4, 0.0, 1.28, 2.9)
 	_spawn_ladder(ctx, 0.0, 0.0, 1.28, 2.9)
-	_spawn_ladder(ctx, 2.4, 0.0, 1.28, 2.9)
-	_spawn_barrel(ctx, -2.4, 0.0, -0.15)
-	_spawn_barrel(ctx, 2.4, 0.0, -0.15)
-	spots.append(Vector3(0.0, 0.0, 0.35))
-	_place_fighters(ctx, spots, clampi(fig_count, 5, 6))

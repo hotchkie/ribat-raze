@@ -1,21 +1,20 @@
 class_name HangingBanner
 extends RigidBody3D
 
-# Tracks its supporting FortressBlock so the banner NEVER floats in mid-air when the wall/lintel collapses!
-
 var attached_block: FortressBlock = null
 var _detached: bool = false
+var _ground_timer: float = 0.0
 var _fade_started: bool = false
 var _check_timer: float = 0.0
-var _ground_timer: float = 0.0
-var _mesh_materials: Array[StandardMaterial3D] = []
+var _mesh_materials: Array[ShaderMaterial] = []
 
-func setup(pos: Vector3, support_block: FortressBlock = null) -> void:
+func setup(pos: Vector3, host: FortressBlock) -> void:
+	attached_block = host
 	position = pos
-	attached_block = support_block
 	mass = 0.35
-	linear_damp = 0.3
-	angular_damp = 0.5
+	linear_damp = 0.4
+	angular_damp = 0.8
+	can_sleep = true
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
 
@@ -29,20 +28,7 @@ func setup(pos: Vector3, support_block: FortressBlock = null) -> void:
 	if bglb != null:
 		bglb.position.y = -0.75
 		add_child(bglb)
-		_collect_materials(bglb)
-
-func _collect_materials(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mi: MeshInstance3D = node
-		if mi.mesh != null:
-			for s in range(mi.mesh.get_surface_count()):
-				var mat := mi.get_active_material(s)
-				if mat is StandardMaterial3D:
-					var dup := mat.duplicate() as StandardMaterial3D
-					mi.set_surface_override_material(s, dup)
-					_mesh_materials.append(dup)
-	for child in node.get_children():
-		_collect_materials(child)
+		_mesh_materials = AssetLoader.apply_stylized_toon_to_node(bglb, 0.018)
 
 func detach_and_fall() -> void:
 	if _detached:
@@ -87,8 +73,8 @@ func _begin_fade() -> void:
 		var tw := create_tween()
 		tw.set_parallel(true)
 		for m in _mesh_materials:
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			tw.tween_property(m, "albedo_color:a", 0.0, 0.35)
+			AssetLoader.prepare_toon_material_for_fade(m)
+			tw.tween_property(m, "shader_parameter/alpha", 0.0, 0.35)
 		tw.chain().tween_callback(queue_free)
 	else:
 		queue_free()

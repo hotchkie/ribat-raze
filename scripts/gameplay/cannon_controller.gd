@@ -31,6 +31,7 @@ func _build_cannon() -> void:
 
 	var base_glb := AssetLoader.instantiate_model(["cannon_base"], 1.15)
 	if base_glb != null:
+		AssetLoader.apply_stylized_toon_to_node(base_glb, 0.016)
 		base_node.add_child(base_glb)
 
 	barrel_pivot = Node3D.new()
@@ -44,6 +45,7 @@ func _build_cannon() -> void:
 	if barrel_glb != null:
 		# Center barrel on trunnion pivot
 		barrel_glb.position = Vector3(0.0, -0.45, 0.0)
+		AssetLoader.apply_stylized_toon_to_node(barrel_glb, 0.016)
 		barrel_mesh_root.add_child(barrel_glb)
 
 	muzzle_point = Marker3D.new()

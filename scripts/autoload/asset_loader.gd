@@ -3,6 +3,9 @@ extends Node
 const MODEL_DIR := "res://assets/models/"
 const TEXTURE_DIR := "res://assets/textures/"
 const UI_DIR := "res://assets/ui/"
+const TOON_SHADER_PATH := "res://assets/shaders/stylized_toon.gdshader"
+const TOON_FADE_SHADER_PATH := "res://assets/shaders/stylized_toon_fade.gdshader"
+const INK_OUTLINE_SHADER_PATH := "res://assets/shaders/ink_outline.gdshader"
 
 const MATERIAL_TEXTURE_MAP := {
 	"mudbrick": ["mudbrick"],
@@ -23,6 +26,133 @@ const MATERIAL_TEXTURE_MAP := {
 var _scene_cache: Dictionary = {}
 var _texture_cache: Dictionary = {}
 var _material_cache: Dictionary = {}
+var _toon_shader: Shader = null
+var _toon_fade_shader: Shader = null
+var _ink_shader: Shader = null
+var _outline_mat_cache: Dictionary = {}
+
+func _get_toon_shader() -> Shader:
+	if _toon_shader == null and ResourceLoader.exists(TOON_SHADER_PATH):
+		_toon_shader = ResourceLoader.load(TOON_SHADER_PATH) as Shader
+	return _toon_shader
+
+func _get_toon_fade_shader() -> Shader:
+	if _toon_fade_shader == null and ResourceLoader.exists(TOON_FADE_SHADER_PATH):
+		_toon_fade_shader = ResourceLoader.load(TOON_FADE_SHADER_PATH) as Shader
+	return _toon_fade_shader
+
+func _get_ink_shader() -> Shader:
+	if _ink_shader == null and ResourceLoader.exists(INK_OUTLINE_SHADER_PATH):
+		_ink_shader = ResourceLoader.load(INK_OUTLINE_SHADER_PATH) as Shader
+	return _ink_shader
+
+func get_outline_material(outline_width: float = 0.024) -> ShaderMaterial:
+	var key := snappedf(outline_width, 0.001)
+	if _outline_mat_cache.has(key):
+		return _outline_mat_cache[key]
+	var sh := _get_ink_shader()
+	if sh == null:
+		return null
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("outline_color", Color(0.141, 0.082, 0.043, 1.0)) # #24150B dark umber
+	mat.set_shader_parameter("outline_width", outline_width)
+	mat.set_shader_parameter("distance_scale", 0.00075)
+	_outline_mat_cache[key] = mat
+	return mat
+
+func convert_material_to_toon(src_mat: Material, outline_width: float = 0.024) -> ShaderMaterial:
+	var sh := _get_toon_shader()
+	if sh == null:
+		return null
+	var tmat := ShaderMaterial.new()
+	tmat.shader = sh
+
+	var mat_name := src_mat.resource_name.to_lower() if src_mat != null else ""
+	var skip_outline := mat_name.contains("eyew") or mat_name.contains("pupil")
+
+	if src_mat is StandardMaterial3D:
+		var sm: StandardMaterial3D = src_mat
+		tmat.set_shader_parameter("albedo_color", sm.albedo_color)
+		if sm.albedo_texture != null:
+			tmat.set_shader_parameter("albedo_texture", sm.albedo_texture)
+			tmat.set_shader_parameter("use_albedo_texture", true)
+		else:
+			tmat.set_shader_parameter("use_albedo_texture", false)
+		if sm.normal_enabled and sm.normal_texture != null:
+			tmat.set_shader_parameter("normal_texture", sm.normal_texture)
+			tmat.set_shader_parameter("use_normal_texture", true)
+			tmat.set_shader_parameter("normal_strength", clampf(sm.normal_scale, 0.2, 1.4))
+		else:
+			tmat.set_shader_parameter("use_normal_texture", false)
+		tmat.set_shader_parameter("roughness_val", clampf(sm.roughness, 0.65, 1.0))
+		tmat.set_shader_parameter("uv1_scale", sm.uv1_scale)
+		tmat.set_shader_parameter("use_triplanar", sm.uv1_triplanar)
+	else:
+		tmat.set_shader_parameter("albedo_color", Color.WHITE)
+		tmat.set_shader_parameter("use_albedo_texture", false)
+		tmat.set_shader_parameter("use_normal_texture", false)
+
+	if outline_width > 0.001 and not skip_outline:
+		var omat := get_outline_material(outline_width)
+		if omat != null:
+			tmat.next_pass = omat
+
+	return tmat
+
+func apply_stylized_toon_to_node(node: Node, outline_width: float = 0.024) -> Array[ShaderMaterial]:
+	var mats: Array[ShaderMaterial] = []
+	_apply_toon_recursive(node, outline_width, mats)
+	return mats
+
+func _apply_toon_recursive(node: Node, outline_width: float, out_mats: Array[ShaderMaterial]) -> void:
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node
+		if mi.material_override != null:
+			if mi.material_override is ShaderMaterial:
+				out_mats.append(mi.material_override as ShaderMaterial)
+			else:
+				var tm := convert_material_to_toon(mi.material_override, outline_width)
+				if tm != null:
+					mi.material_override = tm
+					out_mats.append(tm)
+		elif mi.mesh != null:
+			for s in range(mi.mesh.get_surface_count()):
+				var active_mat := mi.get_active_material(s)
+				if active_mat is ShaderMaterial:
+					out_mats.append(active_mat as ShaderMaterial)
+				else:
+					var tm := convert_material_to_toon(active_mat, outline_width)
+					if tm != null:
+						mi.set_surface_override_material(s, tm)
+						out_mats.append(tm)
+	for child in node.get_children():
+		_apply_toon_recursive(child, outline_width, out_mats)
+
+func prepare_toon_material_for_fade(tmat: ShaderMaterial) -> void:
+	if tmat == null:
+		return
+	var fade_sh := _get_toon_fade_shader()
+	if fade_sh == null:
+		return
+	var col = tmat.get_shader_parameter("albedo_color")
+	var tex = tmat.get_shader_parameter("albedo_texture")
+	var use_tex = tmat.get_shader_parameter("use_albedo_texture")
+	var uv_sc = tmat.get_shader_parameter("uv1_scale")
+	var use_trip = tmat.get_shader_parameter("use_triplanar")
+	tmat.next_pass = null
+	tmat.shader = fade_sh
+	if col != null:
+		tmat.set_shader_parameter("albedo_color", col)
+	if tex != null:
+		tmat.set_shader_parameter("albedo_texture", tex)
+	if use_tex != null:
+		tmat.set_shader_parameter("use_albedo_texture", use_tex)
+	if uv_sc != null:
+		tmat.set_shader_parameter("uv1_scale", uv_sc)
+	if use_trip != null:
+		tmat.set_shader_parameter("use_triplanar", use_trip)
+	tmat.set_shader_parameter("alpha", 1.0)
 
 func instantiate_model(aliases: Array[String], target_height: float = 0.0) -> Node3D:
 	for alias in aliases:
@@ -88,17 +218,17 @@ func get_block_material(mat_id: String, base_color: Color) -> StandardMaterial3D
 		return _material_cache[mat_id]
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = base_color
-	mat.roughness = 0.84
-	mat.metallic = 0.05
+	mat.roughness = 0.88
+	mat.metallic = 0.0
 	if mat_id == "steel":
-		mat.metallic = 0.65
-		mat.roughness = 0.34
+		mat.metallic = 0.25
+		mat.roughness = 0.55
 	elif mat_id == "bunker" or mat_id == "reinforced":
-		mat.metallic = 0.2
-		mat.roughness = 0.72
+		mat.metallic = 0.1
+		mat.roughness = 0.78
 	elif mat_id == "barrel":
-		mat.metallic = 0.45
-		mat.roughness = 0.4
+		mat.metallic = 0.15
+		mat.roughness = 0.65
 
 	var tex_keys: Array = MATERIAL_TEXTURE_MAP.get(mat_id, [mat_id])
 	var albedo_aliases: Array[String] = []

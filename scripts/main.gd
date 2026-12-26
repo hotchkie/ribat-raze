@@ -440,16 +440,19 @@ func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, 
 		if not is_instance_valid(f):
 			continue
 		var dist := f.global_position.distance_to(pos)
-		if dist <= radius * 1.35:
-			f.wake_physics()
-			var ft := clampf(1.0 - (dist / maxf(0.1, radius * 1.35)), 0.0, 1.0)
-			var falloff := 0.25 + 0.75 * pow(ft, 1.4)
+		if dist <= radius * 1.25:
+			var ft := clampf(1.0 - (dist / maxf(0.1, radius * 1.25)), 0.0, 1.0)
+			var falloff := 0.18 + 0.82 * pow(ft, 1.65)
 			if special == "fire_dot" or special == "smoke_weaken":
 				f.apply_dot(26.0, 4.0)
-			f.take_damage(base_dmg * falloff * inf_mult)
-			if is_instance_valid(f) and not f.freeze:
-				var push_dir := (f.global_position - pos).normalized() + Vector3(0.0, 0.45, 0.0)
-				f.apply_central_impulse(push_dir.normalized() * 11.0 * falloff * impulse_mult)
+			var push_dir := (f.global_position - pos)
+			if push_dir.length_squared() < 0.01:
+				push_dir = impact_dir + Vector3(0.0, 0.4, 0.0)
+			else:
+				push_dir = push_dir.normalized() + Vector3(0.0, 0.35, 0.0)
+			var blast_imp := push_dir.normalized() * 10.5 * falloff * impulse_mult
+			var close_hit := dist <= maxf(0.95, radius * 0.55)
+			f.apply_blast(pos, base_dmg * falloff * inf_mult, blast_imp, close_hit)
 		elif dist <= 7.0:
 			f.trigger_panic()
 
@@ -483,11 +486,8 @@ func _on_block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool)
 					if lean_vec.length_squared() > 0.05:
 						var axis := Vector3.UP.cross(lean_vec.normalized())
 						b.apply_torque_impulse(axis * b.mass * 1.5)
-	for f in fighters:
-		if is_instance_valid(f):
-			var hdist := Vector2(f.global_position.x - pos.x, f.global_position.z - pos.z).length()
-			if hdist <= 3.2 and f.global_position.y >= pos.y - 0.5:
-				f.wake_physics()
+	# Fighters check their own floor support continuously in _physics_process:
+	# they only fall if the deck beneath THEM actually collapses or tilts past 28 deg!
 
 	if is_explosive:
 		var barrel_weapon := {
