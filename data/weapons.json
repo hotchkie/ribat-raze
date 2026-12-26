@@ -4,7 +4,7 @@
     "name": "Standard Shell",
     "damage": 95,
     "sheet_base_damage": 95,
-    "radius": 1.35,
+    "radius": 1.65,
     "speed": 34,
     "best_against": [
       "MUDBRICK",

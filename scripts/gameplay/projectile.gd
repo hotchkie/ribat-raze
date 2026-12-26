@@ -1,7 +1,7 @@
 class_name ShellProjectile
 extends Node3D
 
-signal detonated(pos: Vector3, weapon_data: Dictionary, base_damage: float, impact_dir: Vector3)
+signal detonated(pos: Vector3, weapon_data: Dictionary, base_damage: float, impact_dir: Vector3, direct_hit_body: Object)
 signal cluster_split_requested(pos: Vector3, vel: Vector3, weapon_data: Dictionary, base_damage: float)
 
 var weapon_data: Dictionary = {}
@@ -114,12 +114,12 @@ func _physics_process(delta: float) -> void:
 				_burrow_delay = 0.14
 				position = hit_pos
 				return
-		_explode(hit_pos)
+		_explode(hit_pos, collider)
 		return
 
 	position = next_pos
 	velocity = next_vel
 
-func _explode(pos: Vector3) -> void:
-	detonated.emit(pos, weapon_data, base_damage, velocity.normalized())
+func _explode(pos: Vector3, direct_hit_body: Object = null) -> void:
+	detonated.emit(pos, weapon_data, base_damage, velocity.normalized(), direct_hit_body)
 	queue_free()

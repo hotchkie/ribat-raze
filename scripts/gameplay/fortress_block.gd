@@ -44,11 +44,13 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 	if custom_model == "pedestal_heavy":
 		max_hp *= 1.45
 	elif custom_model == "heavy_beam":
-		max_hp *= 1.65
+		max_hp *= 1.40
 	elif custom_model == "scaffold_xbrace":
-		max_hp = 85.0
+		max_hp = 88.0
 	elif custom_model == "timber_kneebrace":
-		max_hp = 72.0
+		max_hp = 78.0
+	elif is_pillar and (mat_id == "mudbrick" or mat_id == "adobe"):
+		max_hp *= 1.55
 	elif custom_model == "mudbrick_merlon":
 		max_hp = 58.0
 	elif custom_model == "wooden_ladder" or custom_model == "timber_railing":
@@ -141,6 +143,16 @@ func wake_physics() -> void:
 
 func is_collapsed() -> bool:
 	return _is_collapsed
+
+func distance_to_surface(world_pos: Vector3) -> float:
+	var local := to_local(world_pos)
+	var half := block_size * 0.5
+	var clamped := Vector3(
+		clampf(local.x, -half.x, half.x),
+		clampf(local.y, -half.y, half.y),
+		clampf(local.z, -half.z, half.z)
+	)
+	return local.distance_to(clamped)
 
 func _has_support_below() -> bool:
 	var bottom_y := global_position.y - block_size.y * 0.5
@@ -239,7 +251,7 @@ func _begin_collapse_fade() -> void:
 	else:
 		queue_free()
 
-func take_damage(raw_damage: float, weapon_id: String, affinity_mult: float = 1.0, wake_neighbors: bool = true) -> void:
+func take_damage(raw_damage: float, weapon_id: String, affinity_mult: float = 1.0, wake_neighbors: bool = true, hit_pos: Vector3 = Vector3.INF) -> void:
 	if _destroyed or _fade_started:
 		return
 	var mult := affinity_mult
@@ -257,7 +269,7 @@ func take_damage(raw_damage: float, weapon_id: String, affinity_mult: float = 1.
 	if hp <= 0.0:
 		_destroy()
 	else:
-		_update_damage_visual(dmg)
+		_update_damage_visual(dmg, hit_pos)
 
 func apply_dot(dps: float, duration: float, tint: Color) -> void:
 	_dot_dps = max(_dot_dps, dps)
@@ -279,17 +291,19 @@ func apply_emp() -> void:
 		m.set_shader_parameter("emission_color", Color(0.2, 0.78, 1.0))
 		m.set_shader_parameter("emission_energy", 0.65)
 
-func _update_damage_visual(dmg: float) -> void:
+func _update_damage_visual(dmg: float, hit_pos: Vector3 = Vector3.INF) -> void:
 	var ratio := clampf(hp / max_hp, 0.0, 1.0)
-	var damage_frac := 1.0 - ratio
+	var damage_frac := clampf(1.0 - ratio, 0.0, 1.0)
 	for m in _mesh_materials:
+		m.set_shader_parameter("damage_amount", damage_frac)
 		var use_tex := bool(m.get_shader_parameter("use_albedo_texture"))
 		if use_tex:
-			m.set_shader_parameter("albedo_color", Color.WHITE.lerp(Color(0.42, 0.28, 0.18), damage_frac * 0.80))
+			m.set_shader_parameter("albedo_color", Color.WHITE.lerp(Color(0.55, 0.42, 0.30), damage_frac * 0.55))
 		else:
-			m.set_shader_parameter("albedo_color", base_color.darkened(damage_frac * 0.50))
-	if dmg >= 15.0:
-		block_chipped.emit(global_position, base_color)
+			m.set_shader_parameter("albedo_color", base_color.darkened(damage_frac * 0.38))
+	if dmg >= 8.0:
+		var chip_pos := hit_pos if hit_pos != Vector3.INF else global_position
+		block_chipped.emit(chip_pos, base_color)
 
 func _destroy() -> void:
 	if _destroyed:

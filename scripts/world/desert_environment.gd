@@ -338,6 +338,7 @@ func _setup_ground() -> void:
 	var sand_shader := ResourceLoader.load("res://assets/shaders/sand_ground.gdshader") as Shader
 	_sand_mat = ShaderMaterial.new()
 	_sand_mat.shader = sand_shader
+	_sand_mat.render_priority = -2
 	mesh_inst.material_override = _sand_mat
 	ground.add_child(mesh_inst)
 	add_child(ground)
@@ -411,6 +412,7 @@ void fragment() {
 """
 	_vista_mat = ShaderMaterial.new()
 	_vista_mat.shader = vista_shader
+	_vista_mat.render_priority = -3
 	mi.material_override = _vista_mat
 	add_child(mi)
 

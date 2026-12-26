@@ -67,6 +67,13 @@ var _patrol_min_x: float = 0.0
 var _patrol_max_x: float = 0.0
 var _patrol_speed: float = 1.45
 var _climb_phase: float = 0.0
+var _active_ladder: FortressBlock = null
+var _climb_target_y: float = 0.0
+var _climb_dest_x: float = 0.0
+var _climb_dest_z: float = 0.0
+var _climb_speed: float = 1.65
+var _climb_cooldown: float = 1.2
+var _ladder_scan_timer: float = 0.0
 
 # Combat & physics stability state
 var _panic_timer: float = 0.0
@@ -172,8 +179,8 @@ func _setup_sprite_visual() -> void:
 	_sprite.position = Vector3(0.0, _base_sprite_y, 0.0)
 
 	_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
-	_sprite.alpha_scissor_threshold = 0.35
+	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_sprite.alpha_scissor_threshold = 0.50
 	_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_sprite.shaded = false
 	_sprite.double_sided = true
@@ -282,7 +289,71 @@ func _on_body_entered(body: Node) -> void:
 func wake_physics() -> void:
 	_knockdown_physics(AnimState.FALLING)
 
+func _release_ladder() -> void:
+	if _active_ladder != null and is_instance_valid(_active_ladder):
+		_active_ladder.set_meta("in_use", false)
+	_active_ladder = null
+
+func _find_reachable_ladder() -> Dictionary:
+	if _climb_cooldown > 0.0 or not freeze or not is_inside_tree():
+		return {"valid": false}
+	var tree := get_tree()
+	if tree == null:
+		return {"valid": false}
+	var ladders := tree.get_nodes_in_group("ribat_ladders")
+	if ladders.is_empty():
+		return {"valid": false}
+	var foot_y := global_position.y - _height * 0.5
+	for node in ladders:
+		if not (node is FortressBlock) or not is_instance_valid(node):
+			continue
+		var blk: FortressBlock = node
+		if not blk.freeze or blk.is_collapsed():
+			continue
+		if bool(blk.get_meta("in_use", false)):
+			continue
+		var lx := blk.global_position.x
+		var lz := blk.global_position.z
+		if absf(global_position.x - lx) > 0.95 or absf(global_position.z - lz) > 1.85:
+			continue
+		var bot_y := float(blk.get_meta("ladder_bottom_y", blk.global_position.y - blk.block_size.y * 0.5))
+		var top_y := float(blk.get_meta("ladder_top_y", blk.global_position.y + blk.block_size.y * 0.5))
+		var dest_y := -999.0
+		if absf(foot_y - bot_y) <= 0.48:
+			dest_y = top_y
+		elif absf(foot_y - top_y) <= 0.48:
+			dest_y = bot_y
+		else:
+			continue
+		var dest_z := 0.40 if dest_y <= 0.25 else 0.0
+		var cand_offsets := [0.0, -0.65, 0.65, -1.15, 1.15]
+		for dx in cand_offsets:
+			var cx: float = lx + dx
+			var q := _query_floor_at_point(cx, dest_y, dest_z, 20.0)
+			if bool(q.get("valid", false)):
+				return {
+					"valid": true,
+					"ladder": blk,
+					"target_y": float(q.get("y", dest_y)),
+					"dest_x": cx,
+					"dest_z": dest_z,
+				}
+	return {"valid": false}
+
+func _start_ladder_climb(info: Dictionary) -> void:
+	var blk: FortressBlock = info["ladder"]
+	if blk == null or not is_instance_valid(blk):
+		return
+	_active_ladder = blk
+	_active_ladder.set_meta("in_use", true)
+	_climb_target_y = float(info["target_y"])
+	_climb_dest_x = float(info["dest_x"])
+	_climb_dest_z = float(info["dest_z"])
+	global_position.z = blk.global_position.z + 0.08
+	_set_action(AnimState.CLIMB, ROW_CLIMB, 7.8, true, 6.0)
+
 func _knockdown_physics(target_state: AnimState) -> void:
+	_release_ladder()
 	if _state == AnimState.DEAD:
 		return
 	if freeze:
@@ -493,12 +564,14 @@ func _pick_next_random_pre_attack_action() -> void:
 		if randf() < 0.4:
 			_facing_dir = -_facing_dir
 		_set_action(AnimState.SHOOT, ROW_SHOOT, randf_range(9.0, 11.0), true, randf_range(0.75, 1.45))
-	elif r < 0.92:
-		# Jumping / Falling hop in place
-		_set_action(AnimState.JUMP, ROW_JUMP, 7.2, false, 0.65)
 	else:
-		# Climbing Ladder cycle (back view vertical climb)
-		_set_action(AnimState.CLIMB, ROW_CLIMB, 7.5, true, randf_range(1.1, 1.9))
+		# If standing right at a real ladder endpoint, occasionally climb up/down to the other platform
+		var ladder_info := _find_reachable_ladder()
+		if bool(ladder_info.get("valid", false)) and randf() < 0.55:
+			_start_ladder_climb(ladder_info)
+		else:
+			# Jumping / Falling hop in place (NEVER climb in open air!)
+			_set_action(AnimState.JUMP, ROW_JUMP, 7.2, false, 0.65)
 
 func _advance_sprite_animation(delta: float) -> void:
 	if _sprite == null or _anim_fps <= 0.0:
@@ -530,8 +603,28 @@ func _process(delta: float) -> void:
 	if not freeze:
 		return
 
+	if _climb_cooldown > 0.0:
+		_climb_cooldown = maxf(0.0, _climb_cooldown - delta)
+
 	# Autonomous pre-attack behavior while standing on an intact ribat deck
-	if _state == AnimState.PATROL_RUN:
+	if _state == AnimState.CLIMB:
+		if _active_ladder == null or not is_instance_valid(_active_ladder) or not _active_ladder.freeze or _active_ladder.is_collapsed():
+			_release_ladder()
+			_knockdown_physics(AnimState.FALLING)
+			return
+		var target_center_y := _climb_target_y + _height * 0.5
+		global_position.x = move_toward(global_position.x, _active_ladder.global_position.x, 3.2 * delta)
+		global_position.y = move_toward(global_position.y, target_center_y, _climb_speed * delta)
+		if absf(global_position.y - target_center_y) <= 0.06:
+			global_position = Vector3(_climb_dest_x, target_center_y, _climb_dest_z)
+			_spawn_y = global_position.y
+			_knockdown_start_y = global_position.y
+			_release_ladder()
+			_patrol_bounds_ready = false
+			_climb_cooldown = randf_range(5.5, 9.5)
+			_set_action(AnimState.PATROL_RUN, ROW_RUN, 10.5, true, randf_range(1.3, 2.4))
+		return
+	elif _state == AnimState.PATROL_RUN:
 		var span := _patrol_max_x - _patrol_min_x
 		if span >= 0.70:
 			var next_x := global_position.x + _facing_dir * _patrol_speed * delta
@@ -544,12 +637,16 @@ func _process(delta: float) -> void:
 				_facing_dir = 1.0
 				_apply_facing()
 			global_position.x = next_x
+			_ladder_scan_timer += delta
+			if _ladder_scan_timer >= 0.35:
+				_ladder_scan_timer = 0.0
+				var linfo := _find_reachable_ladder()
+				if bool(linfo.get("valid", false)) and randf() < 0.35:
+					_start_ladder_climb(linfo)
+					return
 		else:
 			# Narrow perch: switch to idle or shoot instead of running in place
 			_set_action(AnimState.ALIVE_IDLE, ROW_IDLE, 6.5, true, randf_range(1.2, 2.2))
-	elif _state == AnimState.CLIMB and _sprite != null:
-		_climb_phase += delta * 4.5
-		_sprite.position.y = _base_sprite_y + absf(sin(_climb_phase)) * 0.16
 
 	_action_timer -= delta
 	if _action_timer <= 0.0:
@@ -565,6 +662,11 @@ func _physics_process(delta: float) -> void:
 			return
 
 	if freeze:
+		if _state == AnimState.CLIMB:
+			if _active_ladder == null or not is_instance_valid(_active_ladder) or not _active_ladder.freeze or _active_ladder.is_collapsed():
+				_release_ladder()
+				_knockdown_physics(AnimState.FALLING)
+			return
 		if not _patrol_bounds_ready:
 			_compute_safe_patrol_bounds()
 		_support_check_timer += delta
@@ -631,6 +733,7 @@ func apply_dot(dps: float, duration: float) -> void:
 	_dot_timer = max(_dot_timer, duration)
 
 func _die() -> void:
+	_release_ladder()
 	if _state == AnimState.DEAD:
 		return
 	_state = AnimState.DEAD

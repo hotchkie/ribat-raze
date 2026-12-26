@@ -384,7 +384,7 @@ func _on_cluster_split(pos: Vector3, vel: Vector3, wdata: Dictionary, base_dmg: 
 		var spread := Vector3(cos(ang) * 3.2, -randf_range(0.5, 1.8), sin(ang) * 2.2)
 		_spawn_projectile(pos, vel + spread, wdata, base_dmg * 0.44, true)
 
-func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, impact_dir: Vector3 = Vector3(0, 0, -1)) -> void:
+func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, impact_dir: Vector3 = Vector3(0, 0, -1), direct_hit_body: Object = null) -> void:
 	var radius := float(wdata.get("radius", 1.35))
 	var impulse_radius := radius * 2.5
 	var special := str(wdata.get("special", "balanced"))
@@ -408,16 +408,19 @@ func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, 
 	for b in blocks:
 		if not is_instance_valid(b):
 			continue
-		var dist := b.global_position.distance_to(pos)
-		var horiz_dist := Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length()
-		var in_upper_cone: bool = (horiz_dist <= impulse_radius * 1.2 and b.global_position.y >= pos.y - 0.5)
+		var surf_dist: float = b.distance_to_surface(pos)
+		var is_direct: bool = (direct_hit_body != null and b == direct_hit_body)
+		var horiz_dist := maxf(0.0, Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length() - maxf(b.block_size.x, b.block_size.z) * 0.5)
+		var in_upper_cone: bool = (horiz_dist <= impulse_radius * 1.25 and b.global_position.y >= pos.y - 0.5)
 
-		if dist <= impulse_radius or in_upper_cone:
+		if is_direct or surf_dist <= impulse_radius or in_upper_cone:
 			b.wake_physics()
 
-		if dist <= radius:
-			var t := clampf(1.0 - (dist / maxf(0.1, radius)), 0.0, 1.0)
-			var falloff := 0.22 + 0.78 * pow(t, 1.65)
+		if is_direct or surf_dist <= radius:
+			var falloff := 1.0
+			if not is_direct:
+				var t := clampf(1.0 - (surf_dist / maxf(0.1, radius)), 0.0, 1.0)
+				falloff = 0.25 + 0.75 * pow(t, 1.40)
 			var mult := float(aff.get(b.material_id, 1.0))
 			if special == "smoke_weaken":
 				b.apply_weaken()
@@ -427,19 +430,19 @@ func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, 
 				b.apply_dot(float(wdata.get("dot_dps", 32.0)), float(wdata.get("dot_duration", 4.5)), Color(1.0, 0.42, 0.08))
 			elif special == "thermite_melt":
 				b.apply_dot(float(wdata.get("dot_dps", 48.0)), float(wdata.get("dot_duration", 4.0)), Color(1.0, 0.85, 0.35))
-			b.take_damage(base_dmg * falloff, wid, mult, true)
+			b.take_damage(base_dmg * falloff, wid, mult, true, pos)
 
-		if is_instance_valid(b) and not b.freeze and dist <= impulse_radius:
-			var it := clampf(1.0 - (dist / maxf(0.1, impulse_radius)), 0.14, 1.0)
+		if is_instance_valid(b) and not b.freeze and (is_direct or surf_dist <= impulse_radius):
+			var it := 1.0 if is_direct else clampf(1.0 - (surf_dist / maxf(0.1, impulse_radius)), 0.18, 1.0)
 			var push_dir := (b.global_position - pos)
 			if push_dir.length_squared() < 0.01:
 				push_dir = impact_dir
 			else:
-				push_dir = (push_dir.normalized() + impact_dir * 0.5).normalized()
-			b.apply_central_impulse(push_dir * base_dmg * 0.17 * it * impulse_mult)
+				push_dir = (push_dir.normalized() + impact_dir * 0.55).normalized()
+			b.apply_central_impulse(push_dir * base_dmg * 0.22 * it * impulse_mult)
 			var torque_axis := push_dir.cross(Vector3.UP)
 			if torque_axis.length_squared() > 0.01:
-				b.apply_torque_impulse(torque_axis.normalized() * base_dmg * 0.09 * it * impulse_mult)
+				b.apply_torque_impulse(torque_axis.normalized() * base_dmg * 0.14 * it * impulse_mult)
 
 	var inf_mult := float(aff.get("infantry", 1.2))
 	for f in fighters:
@@ -484,14 +487,18 @@ func _on_block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool)
 
 	for b in blocks:
 		if is_instance_valid(b) and b != block:
-			var hdist := Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length()
-			if hdist <= 3.6 and b.global_position.y >= pos.y - 0.5:
+			var hdist := maxf(0.0, Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length() - maxf(b.block_size.x, b.block_size.z) * 0.5)
+			if hdist <= 3.8 and b.global_position.y >= pos.y - 0.6:
 				b.wake_physics()
-				if b.global_position.y > pos.y + 0.3:
+				if b.global_position.y > pos.y + 0.25:
 					var lean_vec := Vector3(pos.x - b.global_position.x, 0.0, pos.z - b.global_position.z)
-					if lean_vec.length_squared() > 0.05:
-						var axis := Vector3.UP.cross(lean_vec.normalized())
-						b.apply_torque_impulse(axis * b.mass * 1.5)
+					if lean_vec.length_squared() > 0.04:
+						var lean_dir := lean_vec.normalized()
+						var axis := Vector3.UP.cross(lean_dir)
+						b.apply_torque_impulse(axis * b.mass * 3.4)
+						b.apply_central_impulse(Vector3(lean_dir.x * 1.1, -1.2, lean_dir.z * 0.6) * b.mass)
+					else:
+						b.apply_central_impulse(Vector3(0.0, -1.6, 0.0) * b.mass)
 	# Fighters check their own floor support continuously in _physics_process:
 	# they only fall if the deck beneath THEM actually collapses or tilts past 28 deg!
 

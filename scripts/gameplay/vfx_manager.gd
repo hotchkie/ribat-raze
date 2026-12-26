@@ -94,11 +94,11 @@ func _spawn_particle_burst(pos: Vector3, radius: float, color: Color, style: Str
 		tw.chain().tween_callback(p.queue_free)
 
 func spawn_chip_chunks(pos: Vector3, mat_color: Color) -> void:
-	# Small masonry/wood chips flying off a damaged (not yet destroyed) block
-	for i in range(2):
+	# Chunky masonry/wood splinters flying off a damaged (not yet destroyed) block
+	for i in range(5):
 		var chip := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(randf_range(0.10, 0.18), randf_range(0.08, 0.16), randf_range(0.10, 0.18))
+		bm.size = Vector3(randf_range(0.14, 0.28), randf_range(0.11, 0.22), randf_range(0.14, 0.26))
 		chip.mesh = bm
 		var m := StandardMaterial3D.new()
 		m.albedo_color = mat_color.darkened(randf_range(0.05, 0.25))

@@ -185,7 +185,7 @@ static func _spawn_banner(ctx: Dictionary, pos: Vector3, support_block: Fortress
 	return hb
 
 static func _spawn_sandbag(ctx: Dictionary, x: float, floor_y: float, z: float, width: float = 1.55) -> FortressBlock:
-	return _spawn_block(ctx, "sandbag", Vector3(width, 0.72, 0.65), Vector3(x, floor_y + 0.36, z), false, "sandbag_wall")
+	return _spawn_block(ctx, "sandbag", Vector3(width, 0.56, 0.62), Vector3(x, floor_y + 0.28, z), false, "sandbag_wall")
 
 static func _spawn_crate(ctx: Dictionary, x: float, floor_y: float, z: float, sz: float = 0.76) -> FortressBlock:
 	return _spawn_block(ctx, "crate", Vector3(sz, sz, sz), Vector3(x, floor_y + sz * 0.5, z), false, "supply_crate")
@@ -194,13 +194,18 @@ static func _spawn_barrel(ctx: Dictionary, x: float, floor_y: float, z: float) -
 	return _spawn_block(ctx, "barrel", Vector3(0.68, 0.96, 0.68), Vector3(x, floor_y + 0.48, z), false, "wood_barrel")
 
 static func _spawn_ladder(ctx: Dictionary, x: float, floor_y: float, z: float, h: float = 2.45) -> FortressBlock:
-	return _spawn_block(ctx, "wood", Vector3(0.76, h, 0.28), Vector3(x, floor_y + h * 0.5, z), false, "wooden_ladder")
+	var b := _spawn_block(ctx, "wood", Vector3(0.76, h, 0.28), Vector3(x, floor_y + h * 0.5, z), false, "wooden_ladder")
+	b.add_to_group("ribat_ladders")
+	b.set_meta("ladder_bottom_y", floor_y)
+	b.set_meta("ladder_top_y", floor_y + h)
+	b.set_meta("in_use", false)
+	return b
 
 static func _spawn_railing(ctx: Dictionary, x: float, floor_y: float, z: float, width: float = 1.85) -> FortressBlock:
 	return _spawn_block(ctx, "wood", Vector3(width, 0.72, 0.22), Vector3(x, floor_y + 0.36, z), false, "timber_railing")
 
 static func _spawn_merlon(ctx: Dictionary, wall_mat: String, x: float, floor_y: float, z: float, width: float = 1.55) -> FortressBlock:
-	return _spawn_block(ctx, wall_mat, Vector3(width, 0.76, 0.52), Vector3(x, floor_y + 0.38, z), false, "mudbrick_merlon")
+	return _spawn_block(ctx, wall_mat, Vector3(width, 1.00, 0.56), Vector3(x, floor_y + 0.50, z), false, "mudbrick_merlon")
 
 static func _spawn_kneebrace(ctx: Dictionary, x: float, floor_y: float, z: float, h: float = 2.25, flip: bool = false) -> FortressBlock:
 	return _spawn_block(ctx, "wood", Vector3(1.25, h, 2.05), Vector3(x, floor_y + h * 0.5, z), true, "timber_kneebrace", 180.0 if flip else 0.0)
@@ -226,13 +231,48 @@ static func _spawn_perimeter_agave(ctx: Dictionary) -> void:
 			AssetLoader.apply_stylized_toon_to_node(inst, 0.020)
 			parent.add_child(inst)
 
+static func _clear_prop_clipping_for_spot(ctx: Dictionary, floor_pos: Vector3) -> void:
+	var fx := _mx(ctx, floor_pos.x)
+	var fy := floor_pos.y
+	var fz := floor_pos.z
+	var blocks_arr: Array = ctx["blocks"]
+	var to_remove: Array[FortressBlock] = []
+	for blk in blocks_arr:
+		if not is_instance_valid(blk):
+			continue
+		var is_prop: bool = blk.material_id in ["crate", "barrel", "sandbag"] or blk.model_alias in ["supply_crate", "wood_barrel", "sandbag_wall"]
+		if not is_prop:
+			continue
+		var blk_bot_y: float = blk.position.y - blk.block_size.y * 0.5
+		if absf(blk_bot_y - fy) > 0.65:
+			continue
+		var dx: float = blk.position.x - fx
+		var dz: float = blk.position.z - fz
+		var min_x: float = blk.block_size.x * 0.5 + 0.52
+		var min_z: float = blk.block_size.z * 0.5 + 0.52
+		if blk.material_id == "sandbag" or blk.model_alias == "sandbag_wall":
+			# Keep sandbags cleanly in front (waist-high), never intersecting the fighter
+			if absf(dx) < min_x and absf(dz) < 0.68:
+				blk.position.z = fz + 0.96
+		else:
+			# Crates/barrels must never intersect or directly bury a fighter from the camera's view
+			var overlapping: bool = (absf(dx) < min_x and absf(dz) < min_z)
+			var blocking_front: bool = (absf(dx) < (blk.block_size.x * 0.5 + 0.35) and dz >= -0.15 and dz <= 1.25)
+			if overlapping or blocking_front:
+				to_remove.append(blk)
+	for rblk in to_remove:
+		blocks_arr.erase(rblk)
+		rblk.queue_free()
+
 static func _place_fighters(ctx: Dictionary, spots: Array[Vector3], count: int, boss_spot: Vector3 = Vector3.INF) -> void:
 	var remaining := count
 	if boss_spot != Vector3.INF:
+		_clear_prop_clipping_for_spot(ctx, boss_spot)
 		_spawn_fighter(ctx, boss_spot, true, "#B62A24")
 		remaining = maxi(1, remaining - 1)
 	var limit: int = mini(remaining, spots.size())
 	for i in range(limit):
+		_clear_prop_clipping_for_spot(ctx, spots[i])
 		_spawn_fighter(ctx, spots[i], false)
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -252,25 +292,25 @@ static func _build_single_deck_gatehouse(ctx: Dictionary, wall_mat: String, _bea
 	var deck := _spawn_block(ctx, accent_mat, Vector3(7.4, 0.40, 2.2), Vector3(0.0, 2.55, 0.0), false, slab)
 	var deck_y := 2.75
 
-	# Battlement parapet merlons + wooden railing + skull banner
-	_spawn_merlon(ctx, wall_mat, -2.55, deck_y, 0.78, 1.5)
-	_spawn_merlon(ctx, wall_mat, 2.55, deck_y, 0.78, 1.5)
-	_spawn_railing(ctx, 0.0, deck_y, 0.88, 2.4)
+	# Battlement parapet merlons + center cover wall + skull banner (gives fighters real missile cover!)
+	_spawn_merlon(ctx, wall_mat, -2.45, deck_y, 0.80, 1.65)
+	_spawn_merlon(ctx, wall_mat, 0.0, deck_y, 0.82, 1.85)
+	_spawn_merlon(ctx, wall_mat, 2.45, deck_y, 0.80, 1.65)
 	_spawn_banner(ctx, Vector3(-1.85, 1.75, 1.02), deck)
 
-	# Wooden ladder leaning up to the deck + ground sandbags & crates
-	_spawn_ladder(ctx, -0.75, 0.0, 1.18, 2.55)
-	_spawn_sandbag(ctx, 0.25, 0.0, 1.35, 1.55)
-	_spawn_sandbag(ctx, -2.9, 0.0, 1.35, 1.35)
-	_spawn_crate(ctx, 2.95, 0.0, 0.95, 0.72)
-	_spawn_barrel(ctx, 0.0, 0.0, -0.15)
+	# Wooden ladder reaching the deck + cleanly placed ground sandbags & side props (no clipping!)
+	_spawn_ladder(ctx, -0.75, 0.0, 1.18, deck_y)
+	_spawn_sandbag(ctx, 0.20, 0.0, 1.48, 1.50)
+	_spawn_sandbag(ctx, -2.95, 0.0, 1.45, 1.30)
+	_spawn_crate(ctx, 3.25, 0.0, 1.10, 0.72)
+	_spawn_barrel(ctx, -3.25, 0.0, 0.95)
 
-	# 4-5 fighters cleanly grounded on the deck & behind ground sandbags
-	spots.append(Vector3(-1.85, deck_y, 0.0))
-	spots.append(Vector3(0.0, deck_y, -0.1))
-	spots.append(Vector3(1.85, deck_y, 0.0))
-	spots.append(Vector3(0.35, 0.0, 0.55))
-	spots.append(Vector3(-2.85, 0.0, 0.55))
+	# 4-5 fighters cleanly grounded on the deck behind parapets & under the arch behind waist-high sandbags
+	spots.append(Vector3(-1.85, deck_y, -0.05))
+	spots.append(Vector3(0.0, deck_y, -0.10))
+	spots.append(Vector3(1.85, deck_y, -0.05))
+	spots.append(Vector3(0.20, 0.0, 0.42))
+	spots.append(Vector3(-2.85, 0.0, 0.52))
 	_place_fighters(ctx, spots, clampi(fig_count, 3, 5))
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -293,18 +333,19 @@ static func _build_l_corner_watchtower(ctx: Dictionary, wall_mat: String, _beam_
 	_spawn_kneebrace(ctx, 0.25, 0.0, 0.0, 2.4, false)
 	_spawn_block(ctx, wall_mat, Vector3(1.5, 2.4, 2.0), Vector3(3.05, 1.2, 0.0), true)
 	_spawn_block(ctx, accent_mat, Vector3(4.4, 0.36, 2.3), Vector3(1.65, 2.58, 0.0), false, slab)
-	_spawn_railing(ctx, 1.5, 2.76, 0.95, 2.6)
-	_spawn_sandbag(ctx, 2.75, 2.76, 0.72, 1.35)
-	spots.append(Vector3(1.3, 2.76, 0.0))
-	spots.append(Vector3(2.8, 2.76, -0.1))
+	_spawn_merlon(ctx, wall_mat, 1.35, 2.76, 0.84, 2.05)
+	_spawn_sandbag(ctx, 2.90, 2.76, 0.82, 1.35)
+	spots.append(Vector3(1.30, 2.76, -0.05))
+	spots.append(Vector3(2.85, 2.76, -0.10))
 
-	# Connecting wooden ladder + supply corner (crates + explosive barrel)
-	_spawn_ladder(ctx, -0.55, 0.0, 1.22, 2.6)
-	_spawn_crate(ctx, 0.95, 0.0, 0.65, 0.78)
-	_spawn_crate(ctx, 1.78, 0.0, 0.65, 0.72)
-	_spawn_barrel(ctx, 1.35, 0.0, -0.25)
+	# Connecting wooden ladder reaching deck + clean archway fighter with side supply props
+	_spawn_ladder(ctx, -0.55, 0.0, 1.22, 2.76)
+	_spawn_crate(ctx, 4.15, 0.0, 0.85, 0.74)
+	_spawn_crate(ctx, -3.75, 0.0, 1.05, 0.72)
+	_spawn_barrel(ctx, 0.55, 0.0, 0.30)
+	_spawn_sandbag(ctx, 1.65, 0.0, 1.48, 1.50)
 	_spawn_sandbag(ctx, -2.2, 0.0, 1.55, 1.55)
-	spots.append(Vector3(1.35, 0.0, 0.25))
+	spots.append(Vector3(1.65, 0.0, 0.42))
 	spots.append(Vector3(-0.35, 2.76, 0.0))
 	_place_fighters(ctx, spots, clampi(fig_count, 4, 5))
 
