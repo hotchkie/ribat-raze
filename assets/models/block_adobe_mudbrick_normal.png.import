@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bhrc2byh1w2fl"
+path="res://.godot/imported/block_adobe_mudbrick_normal.png-15e266d211ba6afaee7a5d050bc2329e.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "744bfabb31ec168a55c006674cc4806e"
+}
+
+[deps]
+
+source_file="res://assets/models/block_adobe_mudbrick_normal.png"
+dest_files=["res://.godot/imported/block_adobe_mudbrick_normal.png-15e266d211ba6afaee7a5d050bc2329e.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

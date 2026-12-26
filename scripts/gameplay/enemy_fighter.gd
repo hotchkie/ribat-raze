@@ -21,7 +21,7 @@ var _support_check_timer: float = 0.0
 var _dot_dps: float = 0.0
 var _dot_timer: float = 0.0
 var _spawn_y: float = 0.0
-var _height: float = 1.62
+var _height: float = 2.08
 
 func setup(floor_pos: Vector3, color_hex: String, boss: bool = false) -> void:
 	is_boss = boss
@@ -31,7 +31,7 @@ func setup(floor_pos: Vector3, color_hex: String, boss: bool = false) -> void:
 	_taunt_timer = randf_range(3.5, 8.0)
 	_support_check_timer = randf_range(0.0, 0.06)
 
-	_height = 1.92 if boss else 1.62
+	_height = 2.45 if boss else 2.08
 	position = Vector3(floor_pos.x, floor_pos.y + _height * 0.5, floor_pos.z)
 	_spawn_y = position.y
 
@@ -47,7 +47,7 @@ func setup(floor_pos: Vector3, color_hex: String, boss: bool = false) -> void:
 
 	var col := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 0.36 if boss else 0.30
+	cap.radius = 0.42 if boss else 0.35
 	cap.height = _height
 	col.shape = cap
 	add_child(col)
