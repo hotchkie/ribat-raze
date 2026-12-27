@@ -17,6 +17,7 @@ var _has_split: bool = false
 var _age: float = 0.0
 var _hit_ids: Dictionary = {}
 var _visual: Node3D
+var _burrow_target: Object = null
 
 func setup(start_pos: Vector3, launch_vel: Vector3, wdata: Dictionary, dmg: float, bomblet: bool = false) -> void:
 	position = start_pos
@@ -66,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		_burrow_delay -= delta
 		position += velocity * delta * 0.22
 		if _burrow_delay <= 0.0:
-			_explode(position)
+			_explode(position, _burrow_target if is_instance_valid(_burrow_target) else null)
 		return
 
 	# Cluster shell splits mid-flight approaching the fortress
@@ -101,7 +102,7 @@ func _physics_process(delta: float) -> void:
 				_pierce_left -= 1
 				var aff: Dictionary = weapon_data.get("affinity", {})
 				var mult := float(aff.get(collider.material_id, 1.0))
-				collider.take_damage(base_damage * 0.9, str(weapon_data.get("id", "ap")), mult, true)
+				collider.take_damage(base_damage * 0.9, str(weapon_data.get("id", "ap")), mult, false)
 				position = hit_pos + velocity.normalized() * 0.45
 				velocity = next_vel * 0.86
 				return
@@ -109,8 +110,9 @@ func _physics_process(delta: float) -> void:
 				_pierce_left -= 1
 				var aff2: Dictionary = weapon_data.get("affinity", {})
 				var mult2 := float(aff2.get(collider.material_id, 1.5))
-				collider.take_damage(base_damage * 0.6, "bunker_buster", mult2, true)
+				collider.take_damage(base_damage * 0.6, "bunker_buster", mult2, false)
 				_burrowing = true
+				_burrow_target = collider
 				_burrow_delay = 0.14
 				position = hit_pos
 				return

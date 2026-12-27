@@ -260,25 +260,19 @@ func trigger_panic() -> void:
 	_panic_timer = 0.72
 	_set_action(AnimState.PANIC, ROW_JUMP, 10.0, true, 0.72)
 
-func apply_blast(blast_pos: Vector3, blast_dmg: float, impulse_vec: Vector3, close_range: bool = false) -> void:
+func apply_blast(_blast_pos: Vector3, _blast_dmg: float, _impulse_vec: Vector3, _close_range: bool = false) -> void:
 	if _state == AnimState.DEAD:
 		return
-	hp -= blast_dmg
-	if hp <= 0.0:
-		_knockdown_physics(AnimState.FALLING)
-		apply_central_impulse(impulse_vec)
-		_die()
-		return
+	# Blast waves only startle fighters. They never deal damage or knock a
+	# fighter off an intact deck.
+	trigger_panic()
 
-	var imp_mag := impulse_vec.length()
-	if close_range or imp_mag >= knockdown_threshold:
-		_knockdown_physics(AnimState.STAGGERED)
-		apply_central_impulse(impulse_vec)
-		var torque_axis := impulse_vec.cross(Vector3.UP)
-		if torque_axis.length_squared() > 0.01:
-			apply_torque_impulse(torque_axis.normalized() * clampf(imp_mag * 0.25, 0.8, 3.2))
-	else:
-		trigger_panic()
+func direct_hit() -> void:
+	if _state == AnimState.DEAD:
+		return
+	hp = 0.0
+	_knockdown_physics(AnimState.FALLING)
+	_die()
 
 func _on_body_entered(body: Node) -> void:
 	if _state == AnimState.DEAD or _state == AnimState.RECOVERING:
@@ -323,7 +317,7 @@ func _block_bottom_at(blk: FortressBlock, px: float, pz: float) -> float:
 	for ax in range(3):
 		var oa: float = o[ax]
 		var da: float = d[ax]
-		var ha: float = h[ax] * 0.985
+		var ha: float = h[ax]
 		if absf(da) < 0.00001:
 			if oa < -ha or oa > ha:
 				return INF
@@ -769,11 +763,6 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _state == AnimState.DEAD or _state == AnimState.RECOVERING:
 		return
-	if _dot_timer > 0.0:
-		_dot_timer -= delta
-		take_damage(_dot_dps * delta, false)
-		if _state == AnimState.DEAD:
-			return
 
 	if freeze:
 		if _state == AnimState.CLIMB:
@@ -864,9 +853,10 @@ func take_damage(amount: float, knock_down: bool = false) -> void:
 	if knock_down:
 		_knockdown_physics(AnimState.STAGGERED)
 
-func apply_dot(dps: float, duration: float) -> void:
-	_dot_dps = max(_dot_dps, dps)
-	_dot_timer = max(_dot_timer, duration)
+func apply_dot(_dps: float, _duration: float) -> void:
+	# Incendiary and smoke effects damage structures, not fighters.
+	_dot_dps = 0.0
+	_dot_timer = 0.0
 
 func _die() -> void:
 	_release_ladder()

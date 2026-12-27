@@ -7,7 +7,7 @@
   "dinar_formula": "Base * DifficultyFactor * (1 + 0.2 * UnusedShotRatio)",
   "starting_dinar": 1200,
   "starting_aqeeq": 15,
-  "upgrade_damage_per_level": 0.15,
+  "upgrade_damage_per_level": 0.20,
   "upgrade_cost_growth": 1.5,
   "max_weapon_level": 10,
   "store_items": [

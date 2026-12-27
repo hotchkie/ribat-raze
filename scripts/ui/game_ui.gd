@@ -513,6 +513,16 @@ func show_victory(level_num: int, dinar_earned: int, aqeeq_earned: int, shots_le
 		ul.add_theme_color_override("font_color", Color(1.0, 0.90, 0.36))
 		_result_vbox.add_child(ul)
 
+	if is_replay:
+		var replay_done := Button.new()
+		replay_done.name = "ReplayedToday"
+		replay_done.text = "Replayed Today — resets at midnight"
+		replay_done.disabled = true
+		replay_done.custom_minimum_size = Vector2(0, 64)
+		replay_done.add_theme_font_size_override("font_size", 24)
+		replay_done.add_theme_stylebox_override("disabled", _make_panel_style(Color(0.16, 0.17, 0.20), Color(0.40, 0.36, 0.28), 16, 2))
+		_result_vbox.add_child(replay_done)
+
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)

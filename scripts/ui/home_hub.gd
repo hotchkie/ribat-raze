@@ -89,6 +89,7 @@ class CampaignTrailControl extends Control:
 
 var _active_tab: String = "home"
 var _selected_level: int = 1
+var _map_replay_day: String = ""
 var _map_node_count: int = 0
 var _map_dragged: bool = false
 var _map_press_pos: Vector2 = Vector2.ZERO
@@ -190,6 +191,15 @@ func _process(delta: float) -> void:
 	if _regen_timer >= 1.0:
 		_regen_timer = fmod(_regen_timer, 1.0)
 		_refresh_top_bar()
+		if _active_tab == "home":
+			SaveManager.sync_daily_replays()
+			if _map_replay_day != SaveManager.daily_replays_day:
+				_map_replay_day = SaveManager.daily_replays_day
+				if _map_scroll != null and is_instance_valid(_map_scroll):
+					_saved_map_scroll = _map_scroll.scroll_vertical
+					_keep_map_scroll = true
+				SaveManager.save_game(false)
+				_rebuild_active_page()
 		if _active_tab == "shop":
 			if SaveManager.sync_daily_missions():
 				SaveManager.save_game(false)
@@ -720,6 +730,8 @@ func _rebuild_active_page() -> void:
 # TAB 3 (CENTER): HOME — SCROLLABLE WINDING DESERT CAMPAIGN MAP!
 # ==============================================================================
 func _build_campaign_map_home() -> void:
+	SaveManager.sync_daily_replays()
+	_map_replay_day = SaveManager.daily_replays_day
 	var highest: int = clampi(int(SaveManager.data.get("highest_level", 1)), 1, 300)
 	_selected_level = clampi(_selected_level, 1, highest)
 	var max_shown: int = mini(300, maxi(highest + 8, 12))
@@ -810,6 +822,16 @@ func _build_campaign_map_home() -> void:
 			if _map_dragged or not can_play:
 				return
 			AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
+			if not SaveManager.can_replay_level(target_lv):
+				if _selected_level != target_lv:
+					if _map_scroll != null and is_instance_valid(_map_scroll):
+						_saved_map_scroll = _map_scroll.scroll_vertical
+						_keep_map_scroll = true
+					_selected_level = target_lv
+					level_preview_changed.emit(_selected_level)
+					_rebuild_active_page()
+				notify_replay_limit(target_lv)
+				return
 			if _selected_level == target_lv:
 				_launch_selected_level()
 			else:
@@ -820,6 +842,7 @@ func _build_campaign_map_home() -> void:
 				level_preview_changed.emit(_selected_level)
 				_rebuild_active_page()
 		)
+		node_btn.name = "LevelNode%d" % lv_i
 		canvas.add_child(node_btn)
 		# v0.15.4: preceding (lower-numbered) levels always draw in front of the higher-numbered
 		# levels above them, so a lower island/pin is never hidden behind the next castle up.
@@ -880,6 +903,21 @@ func _build_campaign_map_home() -> void:
 			pin.z_index = 2
 			node_btn.add_child(ring)
 			node_btn.move_child(ring, pin.get_index())
+
+		if not SaveManager.can_replay_level(lv_i):
+			isl.modulate = Color(0.62, 0.62, 0.66, 1.0)
+			pin.modulate = Color(0.62, 0.62, 0.66, 1.0)
+			node_btn.tooltip_text = "Level %d already replayed today — resets at midnight" % lv_i
+			var replay_lbl := _outlined_label("Replayed Today", 23, Color(1.0, 0.88, 0.65), OUTLINE_DARK, 6)
+			replay_lbl.name = "ReplayedToday"
+			replay_lbl.position = Vector2(20.0, 174.0)
+			replay_lbl.size = Vector2(240.0, 34.0)
+			replay_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			replay_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			replay_lbl.add_theme_stylebox_override("normal", _style(Color(0.12, 0.10, 0.08, 0.88), Color(0.75, 0.60, 0.32), 10, 2, 6, 2, 2))
+			replay_lbl.position = Vector2(45.0, 145.0)
+			replay_lbl.size = Vector2(190.0, 34.0)
+			node_btn.add_child(replay_lbl)
 
 		if completed:
 			var star := _outlined_label("★", 28, Color(1.0, 0.90, 0.28), OUTLINE_DARK, 5)
@@ -943,7 +981,7 @@ func _build_campaign_map_home() -> void:
 	_play_btn.offset_right = 250
 	_play_btn.offset_top = -290
 	_play_btn.offset_bottom = -182
-	var replaying := _selected_level < highest
+	var replaying := SaveManager.is_replay_level(_selected_level)
 	if replaying:
 		_play_btn.text = "Replay Level %d\n33%% Reward" % _selected_level
 		_play_btn.add_theme_font_size_override("font_size", 36)
@@ -963,6 +1001,12 @@ func _build_campaign_map_home() -> void:
 		Color(0.62, 0.16, 0.10) if is_sel_boss else Color(0.16, 0.58, 0.10),
 		28, 5
 	))
+	if not SaveManager.can_replay_level(_selected_level):
+		_play_btn.text = "Replayed Today\nResets at midnight"
+		_play_btn.add_theme_font_size_override("font_size", 32)
+		_play_btn.disabled = true
+		_play_btn.add_theme_stylebox_override("disabled", _glossy_btn_style(Color(0.30, 0.29, 0.28), Color(0.16, 0.15, 0.14), 28, 5))
+		_play_btn.add_theme_color_override("font_disabled_color", Color(0.88, 0.84, 0.76))
 	_play_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", -2.0, 0.04, 30)
 		_launch_selected_level()
@@ -1022,7 +1066,17 @@ func notify_no_lives() -> void:
 	_show_toast("No lives left! Refill in Shop or wait for regen.")
 	switch_tab("shop")
 
+func notify_replay_limit(level_num: int) -> void:
+	_show_toast("Level %d already replayed today — resets at midnight" % level_num)
+	if _toast_label != null:
+		_toast_label.offset_top = -470
+		_toast_label.offset_bottom = -410
+	_toast_timer = 3.0
+
 func _launch_selected_level() -> void:
+	if not SaveManager.can_replay_level(_selected_level):
+		notify_replay_limit(_selected_level)
+		return
 	if int(SaveManager.data.get("lives", 3)) <= 0:
 		_show_toast("No lives left! Refill in Shop or wait for regen.")
 		switch_tab("shop")
@@ -1865,7 +1919,7 @@ func _refresh_weapon_detail() -> void:
 		max_btn.disabled = true
 		upgrade.add_child(max_btn)
 	else:
-		var next_dmg := int(round(float(w.get("damage", 95)) * (1.0 + lvl * 0.15)))
+		var next_dmg := int(round(float(w.get("damage", 95)) * (1.0 + lvl * 0.20)))
 		var preview := HBoxContainer.new()
 		preview.add_theme_constant_override("separation", 12)
 		upgrade.add_child(preview)

@@ -180,7 +180,19 @@ func _build_preview_fortress(level_num: int) -> void:
 	blocks = built["blocks"]
 	fighters = built["fighters"]
 
+func _block_unavailable_replay(level_num: int) -> bool:
+	if SaveManager.can_replay_level(level_num):
+		return false
+	if app_state != AppState.HOME:
+		ui.hide_result()
+		enter_home()
+	if home_hub != null:
+		home_hub.notify_replay_limit(level_num)
+	return true
+
 func start_gameplay(level_num: int) -> void:
+	if _block_unavailable_replay(level_num):
+		return
 	SaveManager.update_life_regen()
 	if int(SaveManager.data.get("lives", 3)) <= 0:
 		enter_home()
@@ -193,6 +205,8 @@ func start_gameplay(level_num: int) -> void:
 	_show_loading(level_num)
 
 func _begin_gameplay(level_num: int) -> void:
+	if _block_unavailable_replay(level_num):
+		return
 	app_state = AppState.PLAYING
 	SaveManager.sync_weapon_recharges(GameData.weapons_by_id)
 	AudioManager.set_music_state("battle")
@@ -207,6 +221,8 @@ func _begin_gameplay(level_num: int) -> void:
 	load_level(level_num)
 
 func load_level(level_num: int) -> void:
+	if _block_unavailable_replay(clampi(level_num, 1, 300)):
+		return
 	current_level_num = clampi(level_num, 1, 300)
 	if env != null:
 		env.set_level_backdrop(current_level_num)
@@ -443,17 +459,38 @@ func _on_cluster_split(pos: Vector3, vel: Vector3, wdata: Dictionary, base_dmg: 
 		var spread := Vector3(cos(ang) * 3.2, -randf_range(0.5, 1.8), sin(ang) * 2.2)
 		_spawn_projectile(pos, vel + spread, wdata, base_dmg * 0.44, true)
 
+func _blocks_touch(a: FortressBlock, b: FortressBlock) -> bool:
+	var aa := AABB(-a.block_size * 0.5, a.block_size)
+	var bb := AABB(-b.block_size * 0.5, b.block_size)
+	aa = a.global_transform * aa
+	bb = b.global_transform * bb
+	var d := Vector3.ZERO
+	for k in range(3):
+		d[k] = maxf(0.0, maxf(bb.position[k] - aa.end[k], aa.position[k] - bb.end[k]))
+	return d.length() <= 0.06
+
+func _refresh_structure() -> void:
+	# Bottom-up propagation releases only pieces whose supports were removed.
+	var ordered: Array = []
+	for b in blocks:
+		if is_instance_valid(b) and not b.is_removed() and b.freeze:
+			ordered.append(b)
+	ordered.sort_custom(func(a, b): return a._initial_pos.y < b._initial_pos.y)
+	for _pass in range(2):
+		for b in ordered:
+			if is_instance_valid(b) and b.freeze:
+				b.check_structural_support()
+
 func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, impact_dir: Vector3 = Vector3(0, 0, -1), direct_hit_body: Object = null) -> void:
-	var radius := float(wdata.get("radius", 1.35))
-	var impulse_radius := radius * 2.5
+	var radius := float(wdata.get("radius", 0.65))
 	var special := str(wdata.get("special", "balanced"))
 	var wid := str(wdata.get("id", "standard"))
 	var accent := Color.html(str(wdata.get("accent_color", "#FF6B1A")))
 	var vfx_style := "smoke" if special == "smoke_weaken" else ("emp" if special == "emp_shock" else "standard")
 
-	vfx.spawn_explosion(pos, radius, accent, vfx_style)
-	env.add_camera_shake(clampf(radius * 0.24, 0.22, 0.78))
-	if radius >= 2.0 or wid == "barrel_blast":
+	vfx.spawn_explosion(pos, maxf(radius, 0.85), accent, vfx_style)
+	env.add_camera_shake(clampf(radius * 0.24, 0.12, 0.40))
+	if radius >= 1.2 or wid == "barrel_blast":
 		AudioManager.play_sfx("explosion_heavy", -1.0, 0.08, 60)
 	else:
 		AudioManager.play_sfx("explosion_small", -2.0, 0.10, 60)
@@ -462,68 +499,82 @@ func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, 
 		armor = max(0.0, armor - base_dmg * 1.4)
 
 	var aff: Dictionary = wdata.get("affinity", {})
-	var impulse_mult := float(wdata.get("impulse_multiplier", 1.35))
+	var impulse_mult := float(wdata.get("impulse_multiplier", 1.0))
+	var target: FortressBlock = null
+	if direct_hit_body != null and is_instance_valid(direct_hit_body):
+		if direct_hit_body is FortressBlock:
+			target = direct_hit_body as FortressBlock
+		elif direct_hit_body is EnemyFighter:
+			(direct_hit_body as EnemyFighter).direct_hit()
 
+	# A direct hit on a fighter or a delayed/barrel blast affects only the nearest
+	# structural piece at full strength.
+	if target == null and direct_hit_body == null:
+		var nearest := radius
+		for b in blocks:
+			if is_instance_valid(b) and not b.is_removed():
+				var d: float = b.distance_to_surface(pos)
+				if d <= nearest:
+					nearest = d
+					target = b
+
+	var broad := wid in ["he", "barrel_blast", "cluster", "smoke", "flash", "emp"]
+	var neighbor_fraction := 0.45 if broad else 0.25
 	for b in blocks:
-		if not is_instance_valid(b):
+		if not is_instance_valid(b) or b.is_removed():
 			continue
+		var is_direct: bool = target != null and b == target
 		var surf_dist: float = b.distance_to_surface(pos)
-		var is_direct: bool = (direct_hit_body != null and b == direct_hit_body)
-		var horiz_dist := maxf(0.0, Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length() - maxf(b.block_size.x, b.block_size.z) * 0.5)
-		var in_upper_cone: bool = (horiz_dist <= impulse_radius * 1.25 and b.global_position.y >= pos.y - 0.5)
+		var affected := is_direct
+		if not affected:
+			if target != null:
+				affected = _blocks_touch(target, b)
+				# Wide specialist shells retain a little extra reach, still local.
+				if not affected and broad and surf_dist <= radius * 0.65:
+					affected = true
+			else:
+				affected = surf_dist <= minf(radius, 0.55)
+		if not affected:
+			continue
 
-		if is_direct or surf_dist <= impulse_radius or in_upper_cone:
-			b.wake_physics()
+		var falloff := 1.0 if is_direct else neighbor_fraction
+		var mult := float(aff.get(b.material_id, 1.0))
+		if special == "smoke_weaken":
+			b.apply_weaken()
+		elif special == "emp_shock":
+			b.apply_emp()
+		elif special == "fire_dot":
+			b.apply_dot(float(wdata.get("dot_dps", 32.0)) * falloff, float(wdata.get("dot_duration", 4.5)), Color(1.0, 0.42, 0.08))
+		elif special == "thermite_melt":
+			b.apply_dot(float(wdata.get("dot_dps", 48.0)) * falloff, float(wdata.get("dot_duration", 4.0)), Color(1.0, 0.85, 0.35))
 
-		if is_direct or surf_dist <= radius:
-			var falloff := 1.0
-			if not is_direct:
-				var t := clampf(1.0 - (surf_dist / maxf(0.1, radius)), 0.0, 1.0)
-				falloff = 0.25 + 0.75 * pow(t, 1.40)
-			var mult := float(aff.get(b.material_id, 1.0))
-			if special == "smoke_weaken":
-				b.apply_weaken()
-			elif special == "emp_shock":
-				b.apply_emp()
-			elif special == "fire_dot":
-				b.apply_dot(float(wdata.get("dot_dps", 32.0)), float(wdata.get("dot_duration", 4.5)), Color(1.0, 0.42, 0.08))
-			elif special == "thermite_melt":
-				b.apply_dot(float(wdata.get("dot_dps", 48.0)), float(wdata.get("dot_duration", 4.0)), Color(1.0, 0.85, 0.35))
-			b.take_damage(base_dmg * falloff, wid, mult, true, pos)
+		var damage := base_dmg * falloff
+		# Standard and other focused shells chip adjacent load-bearing pieces;
+		# removing those pieces still requires aiming at them.
+		if not is_direct and not broad and b.material_id not in ["glass", "crate"]:
+			var effective := damage * mult * (1.5 if b.is_weakened else 1.0) * (1.35 if b.armor_stripped else 1.0)
+			if effective >= b.hp:
+				damage = maxf(0.0, b.hp - 1.0) / maxf(0.001, mult * (1.5 if b.is_weakened else 1.0) * (1.35 if b.armor_stripped else 1.0))
+		b.take_damage(damage, wid, mult, false, pos)
 
-		if is_instance_valid(b) and not b.freeze and (is_direct or surf_dist <= impulse_radius):
-			var it := 1.0 if is_direct else clampf(1.0 - (surf_dist / maxf(0.1, impulse_radius)), 0.18, 1.0)
-			var push_dir := (b.global_position - pos)
+		# Only already-loose debris receives a small blast impulse. Intact,
+		# supported masonry stays fixed until its supports are removed.
+		if is_instance_valid(b) and not b.is_removed() and not b.freeze:
+			var push_dir := b.global_position - pos
 			if push_dir.length_squared() < 0.01:
 				push_dir = impact_dir
-			else:
-				push_dir = (push_dir.normalized() + impact_dir * 0.55).normalized()
-			b.apply_central_impulse(push_dir * base_dmg * 0.22 * it * impulse_mult)
-			var torque_axis := push_dir.cross(Vector3.UP)
-			if torque_axis.length_squared() > 0.01:
-				b.apply_torque_impulse(torque_axis.normalized() * base_dmg * 0.14 * it * impulse_mult)
+			b.apply_central_impulse(push_dir.normalized() * b.mass * 0.65 * impulse_mult * falloff)
 
-	var inf_mult := float(aff.get("infantry", 1.2))
 	for f in fighters:
-		if not is_instance_valid(f):
+		if not is_instance_valid(f) or not f.is_alive():
 			continue
-		var dist := f.global_position.distance_to(pos)
-		if dist <= radius * 1.25:
-			var ft := clampf(1.0 - (dist / maxf(0.1, radius * 1.25)), 0.0, 1.0)
-			var falloff := 0.18 + 0.82 * pow(ft, 1.65)
-			if special == "fire_dot" or special == "smoke_weaken":
-				f.apply_dot(26.0, 4.0)
-			var push_dir := (f.global_position - pos)
-			if push_dir.length_squared() < 0.01:
-				push_dir = impact_dir + Vector3(0.0, 0.4, 0.0)
-			else:
-				push_dir = push_dir.normalized() + Vector3(0.0, 0.35, 0.0)
-			var blast_imp := push_dir.normalized() * 10.5 * falloff * impulse_mult
-			var close_hit := dist <= maxf(0.95, radius * 0.55)
-			f.apply_blast(pos, base_dmg * falloff * inf_mult, blast_imp, close_hit)
+		var dist: float = f.global_position.distance_to(pos)
+		if dist <= maxf(radius, 0.8):
+			f.apply_blast(pos, 0.0, Vector3.ZERO, false)
 		elif dist <= 7.0:
 			f.trigger_panic()
 
+	_refresh_structure()
 	_refresh_hud()
 
 func _on_block_chipped(pos: Vector3, color: Color) -> void:
@@ -543,29 +594,17 @@ func _on_block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool)
 	vfx.spawn_rubble(pos, block.base_color)
 	SaveManager.add_stat("blocks_destroyed", 1)
 
-	for b in blocks:
-		if is_instance_valid(b) and b != block:
-			var hdist := maxf(0.0, Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length() - maxf(b.block_size.x, b.block_size.z) * 0.5)
-			if hdist <= 3.8 and b.global_position.y >= pos.y - 0.6:
-				b.wake_physics()
-				if b.global_position.y > pos.y + 0.25:
-					var lean_vec := Vector3(pos.x - b.global_position.x, 0.0, pos.z - b.global_position.z)
-					if lean_vec.length_squared() > 0.04:
-						var lean_dir := lean_vec.normalized()
-						var axis := Vector3.UP.cross(lean_dir)
-						b.apply_torque_impulse(axis * b.mass * 3.4)
-						b.apply_central_impulse(Vector3(lean_dir.x * 1.1, -1.2, lean_dir.z * 0.6) * b.mass)
-					else:
-						b.apply_central_impulse(Vector3(0.0, -1.6, 0.0) * b.mass)
-	# Fighters check their own floor support continuously in _physics_process:
-	# they only fall if the deck beneath THEM actually collapses or tilts past 28 deg!
+	block.collision_layer = 0
+	block.collision_mask = 0
+	_refresh_structure()
+	# Fighters fall only when the surface beneath them is actually lost.
 
 	if is_explosive:
 		var barrel_weapon := {
 			"id": "barrel_blast",
-			"radius": 2.3,
+			"radius": 1.15,
 			"special": "high_radius",
-			"impulse_multiplier": 1.6,
+			"impulse_multiplier": 1.0,
 			"accent_color": "#FF5500",
 			"affinity": {"mudbrick": 1.5, "adobe": 1.5, "wood": 1.9, "infantry": 1.7}
 		}
@@ -603,6 +642,8 @@ func _refresh_hud() -> void:
 
 func _trigger_victory() -> void:
 	if _level_ended:
+		return
+	if _block_unavailable_replay(current_level_num):
 		return
 	_level_ended = true
 	ui.close_recharge_prompt()

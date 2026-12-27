@@ -233,6 +233,7 @@ static func build_level(parent: Node3D, level_data: Dictionary, on_block_destroy
 		_build_flank_bastion(ctx, -1.0, int(spec.get("flank_left", 0)), primary, accent)
 		_build_flank_bastion(ctx, 1.0, int(spec.get("flank_right", 0)), primary, accent)
 	_apply_material_tier_visuals(lv, blocks)
+	_finalize_structure(ctx, lv)
 
 	# Ground the fortress perimeter with purely visual desert agave tufts & clay pots
 	_spawn_perimeter_agave(ctx)
@@ -1265,7 +1266,7 @@ static func _spawn_window_wall(ctx: Dictionary, mat: String, x: float, floor_y: 
 	var tier: int = int(ctx.get("tier", 0))
 	if tier >= 3:
 		# Shuttered / translucent desert glass pane filling the window
-		var pane := _spawn_block(ctx, "glass", Vector3(win_w * 0.96, mid_h * 0.96, 0.08), Vector3(x, floor_y + sill_h + mid_h * 0.5, z + depth * 0.5 - 0.05), false)
+		var pane := _spawn_block(ctx, "glass", Vector3(win_w, mid_h, 0.08), Vector3(x, floor_y + sill_h + mid_h * 0.5, z + depth * 0.5 - 0.05), false)
 		pane.set_meta("decorative_pane", true)
 
 static func _spawn_iron_gate(ctx: Dictionary, x: float, floor_y: float, width: float, height: float, z: float) -> FortressBlock:
@@ -1740,6 +1741,11 @@ static func shot_budget_for(lv: int, figs: int, bp: String, boss: bool) -> int:
 		budget = clampi(budget, 7, 11)
 	else:
 		budget = clampi(budget, 5, 8)
+	# Later fortified pieces take repeated hits; give a modest allowance while
+	# keeping weapon upgrades valuable.
+	var tier := ribat_tier_index(lv)
+	if tier >= 2:
+		budget += mini(4, tier)
 	return budget
 
 
@@ -2211,3 +2217,272 @@ static func _build_boss_citadel_spec(ctx: Dictionary, wall_mat: String, accent_m
 	spots.append(Vector3(0.0, 0.0, 0.85))
 	_place_fighters(ctx, spots, clampi(fig_count, 5, 9), boss_spot)
 
+
+
+# Final pass: every visual matches its collider, and the completed fortress records
+# which pieces actually carry each block.
+static func _finalize_structure(ctx: Dictionary, lv: int) -> void:
+	var blocks: Array = ctx["blocks"]
+	var parent: Node3D = ctx["parent"]
+	var live: Array = []
+	for b in blocks:
+		if is_instance_valid(b) and not b.is_queued_for_deletion():
+			live.append(b)
+
+	# Close any accidental small placement gaps without moving authored openings.
+	live.sort_custom(func(a, b): return a.position.y - a.block_size.y * 0.5 < b.position.y - b.block_size.y * 0.5)
+	for i in range(live.size()):
+		var b: FortressBlock = live[i]
+		var a := b.initial_bounds()
+		if a.position.y > 0.001 and a.position.y <= 0.12:
+			b.position.y -= a.position.y
+			b._initial_pos = b.position
+		elif a.position.y > 0.12:
+			var best_gap := INF
+			for j in range(i):
+				var o: FortressBlock = live[j]
+				var ob := o.initial_bounds()
+				var ox := minf(a.end.x, ob.end.x) - maxf(a.position.x, ob.position.x)
+				var oz := minf(a.end.z, ob.end.z) - maxf(a.position.z, ob.position.z)
+				if ox > 0.03 and oz > 0.03:
+					var gap := a.position.y - ob.end.y
+					if gap >= -0.005 and gap < best_gap:
+						best_gap = gap
+			if best_gap > 0.001 and best_gap <= 0.12:
+				b.position.y -= best_gap
+				b._initial_pos = b.position
+		b._initial_pos = b.position
+		b.fit_visual_to_collider()
+		_apply_level_durability(b, lv)
+
+	var bounds: Array = []
+	for b in live:
+		bounds.append(b.initial_bounds())
+	for i in range(live.size()):
+		live[i].register_structure(live, bounds, i)
+
+	for c in parent.get_children():
+		if c is HangingBanner:
+			_attach_banner(c, live, bounds)
+	for f in ctx["fighters"]:
+		if is_instance_valid(f):
+			_settle_fighter_spawn(f, live, bounds, ctx["fighters"])
+
+
+static func _apply_level_durability(b: FortressBlock, lv: int) -> void:
+	if b.material_id in ["crate", "barrel", "sandbag", "glass"] or b.model_alias in ["wooden_ladder", "timber_railing"]:
+		return
+	var tier := ribat_tier_index(lv)
+	if lv <= 10:
+		# Early supports come out cleanly when struck directly; the puzzle is
+		# choosing which pieces to remove.
+		var standard := GameData.get_weapon("standard")
+		var aff: Dictionary = standard.get("affinity", {})
+		var dmg := float(standard.get("damage", 95)) * float(aff.get(b.material_id, 1.0))
+		if b.is_pillar or b.model_alias in ["scaffold_xbrace", "timber_kneebrace"]:
+			var hits := 1
+			if b.model_alias in ["pedestal_heavy", "heavy_beam"]:
+				hits = 2
+			elif lv >= 6 and b.material_id in ["mudbrick", "adobe"] and b.block_size.x >= 1.8:
+				hits = 2
+			b.max_hp = dmg * (float(hits) - 0.1)
+		elif b.model_alias != "mudbrick_merlon":
+			b.max_hp = minf(b.max_hp, dmg * 1.5)
+	else:
+		# Progressive fortification applies to every structural piece, including
+		# scaffolds whose model-specific HP was previously fixed.
+		var tier_hp := [130.0, 210.0, 245.0, 280.0, 310.0, 345.0, 380.0]
+		var target: float = tier_hp[tier]
+		if lv > 160:
+			target += 40.0 * clampf(float(lv - 160) / 140.0, 0.0, 1.0)
+		if b.material_id in ["wood", "thatch"]:
+			target *= 0.78
+		elif b.material_id in ["steel", "iron"]:
+			target *= 1.08
+		if b.model_alias in ["pedestal_heavy", "heavy_beam"]:
+			target *= 1.15
+		elif b.model_alias == "mudbrick_merlon":
+			target *= 0.55
+		elif not b.is_pillar:
+			target *= 0.85
+		b.max_hp = target
+	b.hp = b.max_hp
+
+
+static func _box_separation(a: AABB, b: AABB) -> float:
+	var d := Vector3.ZERO
+	for k in range(3):
+		d[k] = maxf(0.0, maxf(b.position[k] - a.end[k], a.position[k] - b.end[k]))
+	return d.length()
+
+static func _attach_banner(bn: HangingBanner, blocks: Array, bounds: Array) -> void:
+	var visual := AABB()
+	var found := false
+	for c in bn.get_children():
+		if c is Node3D:
+			var acc: Array = []
+			_collect_banner_bounds(c, (c as Node3D).transform, acc)
+			for bb in acc:
+				visual = bb if not found else visual.merge(bb)
+				found = true
+	if not found:
+		return
+	var world := AABB(bn.position + visual.position, visual.size)
+	var best := -1
+	var best_score := INF
+	for i in range(blocks.size()):
+		var b: FortressBlock = blocks[i]
+		if b.material_id in ["crate", "barrel", "sandbag", "glass"] or b.model_alias in ["wooden_ladder", "timber_railing"]:
+			continue
+		var ob: AABB = bounds[i]
+		var score := _box_separation(world, ob)
+		# Prefer the upper part of the banner to meet a wall or deck.
+		var top := Vector3(world.get_center().x, world.end.y - 0.08, world.position.z)
+		var clamped := Vector3(clampf(top.x, ob.position.x, ob.end.x), clampf(top.y, ob.position.y, ob.end.y), clampf(top.z, ob.position.z, ob.end.z))
+		score += top.distance_to(clamped) * 0.35
+		if b == bn.attached_block:
+			score -= 0.15
+		if score < best_score:
+			best_score = score
+			best = i
+	if best < 0:
+		return
+	var host: FortressBlock = blocks[best]
+	var hb: AABB = bounds[best]
+	var shift := Vector3.ZERO
+	# Bring the banner into contact, keeping it in front of the supporting face.
+	if world.get_center().x < hb.position.x + 0.12:
+		shift.x = hb.position.x + 0.12 - world.get_center().x
+	elif world.get_center().x > hb.end.x - 0.12:
+		shift.x = hb.end.x - 0.12 - world.get_center().x
+	if world.end.y < hb.position.y + 0.12:
+		shift.y = hb.position.y + 0.12 - world.end.y
+	elif world.position.y > hb.end.y - 0.12:
+		shift.y = hb.end.y - 0.12 - world.position.y
+	shift.z = hb.end.z - world.position.z - 0.005
+	# If the banner is already mounted across its host, avoid unnecessary sideways moves.
+	var overlap_x := minf(world.end.x, hb.end.x) - maxf(world.position.x, hb.position.x)
+	if overlap_x >= minf(0.25, hb.size.x * 0.5):
+		shift.x = 0.0
+	bn.position += shift
+	bn.attached_block = host
+
+static func _collect_banner_bounds(n: Node, xf: Transform3D, acc: Array) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		acc.append(xf * (n as MeshInstance3D).mesh.get_aabb())
+	for c in n.get_children():
+		var t := xf
+		if c is Node3D:
+			t = xf * (c as Node3D).transform
+		_collect_banner_bounds(c, t, acc)
+
+
+static func _fighter_floor(x: float, foot: float, z: float, blocks: Array, bounds: Array) -> float:
+	var best := -INF
+	if absf(foot) <= 0.12:
+		best = 0.0
+	for i in range(blocks.size()):
+		var b: AABB = bounds[i]
+		if x >= b.position.x + 0.04 and x <= b.end.x - 0.04 and z >= b.position.z + 0.04 and z <= b.end.z - 0.04:
+			if absf(b.end.y - foot) <= 0.12:
+				if best == -INF or absf(b.end.y - foot) < absf(best - foot):
+					best = b.end.y
+	return best
+
+static func _fighter_clip_score(x: float, foot: float, z: float, h: float, blocks: Array, bounds: Array) -> float:
+	var score := 0.0
+	var r := 0.20
+	for i in range(blocks.size()):
+		var blk: FortressBlock = blocks[i]
+		var b: AABB = bounds[i]
+		var ox := minf(b.end.x, x + r) - maxf(b.position.x, x - r)
+		var oz := minf(b.end.z, z + r) - maxf(b.position.z, z - r)
+		var oy := minf(b.end.y, foot + h) - maxf(b.position.y, foot + 0.04)
+		if ox <= 0.015 or oz <= 0.015 or oy <= 0.04:
+			continue
+		# Open timber frames intentionally conceal fighters standing inside them.
+		if blk.model_alias in ["scaffold_xbrace", "timber_kneebrace"] and b.position.y <= foot + 0.15:
+			continue
+		if blk.model_alias in ["wooden_ladder", "timber_railing"]:
+			continue
+		score += ox * oz * oy
+	return score
+
+static func _settle_fighter_spawn(f: EnemyFighter, blocks: Array, bounds: Array, all_fighters: Array) -> void:
+	var h := f._height
+	var x := f.position.x
+	var z := f.position.z
+	var foot := f.position.y - h * 0.5
+	var floor_y := _fighter_floor(x, foot, z, blocks, bounds)
+	var original_score := _fighter_clip_score(x, foot if floor_y == -INF else floor_y, z, h, blocks, bounds)
+	if floor_y != -INF and original_score <= 0.0001:
+		f.position.y = floor_y + h * 0.5
+		f._spawn_y = f.position.y
+		f._knockdown_start_y = f.position.y
+		return
+
+	var best_pos := Vector3(x, foot, z)
+	var best_cost := INF
+	var found := false
+	for radius_step in range(0, 13):
+		var radius := float(radius_step) * 0.20
+		var count := 1 if radius_step == 0 else 16
+		for k in range(count):
+			var ang := TAU * float(k) / float(count)
+			var cx := x + cos(ang) * radius
+			var cz := z + sin(ang) * radius
+			var cy := _fighter_floor(cx, foot, cz, blocks, bounds)
+			if cy == -INF:
+				continue
+			if _fighter_clip_score(cx, cy, cz, h, blocks, bounds) > 0.0001:
+				continue
+			var cost := radius
+			for other in all_fighters:
+				if other != f and is_instance_valid(other):
+					var op: Vector3 = other.position
+					if absf((op.y - other._height * 0.5) - cy) < 0.5 and Vector2(op.x - cx, op.z - cz).length() < 0.45:
+						cost += 1.5
+			if cost < best_cost:
+				best_cost = cost
+				best_pos = Vector3(cx, cy, cz)
+				found = true
+		if found and radius >= best_cost:
+			break
+	if not found:
+		# The original floor may be completely occupied by a later structural
+		# feature. Use the nearest clear surface elsewhere in this ribat.
+		var surfaces: Array = [AABB(Vector3(-5.0, -0.1, -1.0), Vector3(10.0, 0.1, 2.5))]
+		surfaces.append_array(bounds)
+		for idx in range(surfaces.size()):
+			if idx > 0:
+				var blk: FortressBlock = blocks[idx - 1]
+				if blk.model_alias in ["wooden_ladder", "timber_railing", "mudbrick_merlon"] or blk.material_id in ["glass", "barrel"]:
+					continue
+			var sb: AABB = surfaces[idx]
+			for ix in range(5):
+				for iz in range(3):
+					var cx := lerpf(sb.position.x + 0.15, sb.end.x - 0.15, float(ix) / 4.0)
+					var cz := lerpf(sb.position.z + 0.15, sb.end.z - 0.15, float(iz) / 2.0)
+					var cy := sb.end.y
+					var candidate := Vector3(cx, cy, cz)
+					var cost := candidate.distance_to(Vector3(x, foot, z))
+					for other in all_fighters:
+						if other != f and is_instance_valid(other):
+							var op: Vector3 = other.position
+							if absf((op.y - other._height * 0.5) - cy) < 0.5 and Vector2(op.x - cx, op.z - cz).length() < 0.45:
+								cost += 1.5
+					if cost >= best_cost:
+						continue
+					if _fighter_clip_score(cx, cy, cz, h, blocks, bounds) > 0.0001:
+						continue
+					best_cost = cost
+					best_pos = candidate
+					found = true
+	if found:
+		f.position = Vector3(best_pos.x, best_pos.y + h * 0.5, best_pos.z)
+		f._patrol_min_x = f.position.x
+		f._patrol_max_x = f.position.x
+	elif floor_y != -INF:
+		f.position.y = floor_y + h * 0.5
+	f._spawn_y = f.position.y
+	f._knockdown_start_y = f.position.y

@@ -7,6 +7,20 @@ const MAX_LIVES := 3
 const LIFE_REGEN_SECONDS := 1800 # 30 minutes
 
 var data: Dictionary = {}
+var debug_local_date_override: String = ""
+
+var daily_replays_day: String:
+	get:
+		return str(data.get("daily_replays_day", ""))
+	set(value):
+		data["daily_replays_day"] = value
+
+var daily_replayed_levels: Array:
+	get:
+		var value = data.get("daily_replayed_levels", [])
+		return value if value is Array else []
+	set(value):
+		data["daily_replayed_levels"] = value
 
 func _ready() -> void:
 	load_save()
@@ -32,6 +46,8 @@ func _default_save() -> Dictionary:
 		"defeated_bosses": [],
 		"claimed_missions": [],
 		"daily_missions": {"date": "", "progress": {}, "claimed": [], "bonus_claimed": false},
+		"daily_replays_day": "",
+		"daily_replayed_levels": [],
 		"stats": {
 			"levels_cleared": 0,
 			"fighters_eliminated": 0,
@@ -80,6 +96,7 @@ func load_save() -> void:
 	data["weapon_levels"] = wl
 	sync_weapon_recharges(GameData.weapons_by_id)
 	sync_daily_missions()
+	sync_daily_replays()
 	# Never allow a locked weapon to remain selected
 	var sel := str(data.get("selected_weapon", "standard"))
 	if not is_weapon_unlocked(sel):
@@ -290,7 +307,7 @@ func get_weapon_damage(weapon_id: String) -> float:
 	var w := GameData.get_weapon(weapon_id)
 	var base: float = float(w.get("damage", 95))
 	var lvl: int = get_weapon_level(weapon_id)
-	return base * (1.0 + (lvl - 1) * 0.15)
+	return base * (1.0 + (lvl - 1) * 0.20)
 
 func get_upgrade_cost(weapon_id: String) -> int:
 	var w := GameData.get_weapon(weapon_id)
@@ -341,8 +358,44 @@ func add_stat(stat_key: String, amount: int) -> void:
 # ==============================================================================
 # DAILY MISSIONS (RESET AT LOCAL MIDNIGHT)
 # ==============================================================================
+func get_local_day() -> String:
+	if debug_local_date_override != "":
+		return debug_local_date_override
+	return Time.get_date_string_from_system()
+
+func sync_daily_replays() -> bool:
+	var today := get_local_day()
+	var stored := daily_replays_day
+	if stored == "" or today > stored:
+		daily_replays_day = today
+		daily_replayed_levels = []
+		return true
+	if not (data.get("daily_replayed_levels", null) is Array):
+		daily_replayed_levels = []
+	return false
+
+func has_replayed_level_today(level_num: int) -> bool:
+	sync_daily_replays()
+	for lv in daily_replayed_levels:
+		if int(lv) == level_num:
+			return true
+	return false
+
+func can_replay_level(level_num: int) -> bool:
+	if not is_replay_level(level_num):
+		return true
+	return not has_replayed_level_today(level_num)
+
+func mark_level_replayed_today(level_num: int) -> void:
+	if not is_replay_level(level_num) or has_replayed_level_today(level_num):
+		return
+	var replayed: Array = daily_replayed_levels.duplicate()
+	replayed.append(level_num)
+	daily_replayed_levels = replayed
+	save_game(false)
+
 func sync_daily_missions() -> bool:
-	var today := Time.get_date_string_from_system()
+	var today := get_local_day()
 	var existing = data.get("daily_missions", {})
 	if typeof(existing) != TYPE_DICTIONARY:
 		existing = {}
@@ -434,6 +487,8 @@ func is_replay_level(level_num: int) -> bool:
 	return false
 
 func record_level_clear(level_num: int, dinar_earned: int, aqeeq_earned: int, boss_level: int = -1) -> Array:
+	if not can_replay_level(level_num):
+		return []
 	var prev_highest: int = int(data.get("highest_level", 1))
 	var replay := is_replay_level(level_num)
 	# Caller passes the full first-clear amounts. Replay pays 33% of those.
@@ -455,6 +510,9 @@ func record_level_clear(level_num: int, dinar_earned: int, aqeeq_earned: int, bo
 				data["defeated_bosses"] = defeated
 			add_stat("bosses_defeated", 1)
 	if replay:
+		var replayed: Array = daily_replayed_levels.duplicate()
+		replayed.append(level_num)
+		daily_replayed_levels = replayed
 		_add_daily_mission_progress("levels_cleared", 1)
 		if boss_level > 0:
 			_add_daily_mission_progress("bosses_defeated", 1)

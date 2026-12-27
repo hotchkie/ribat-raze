@@ -109,7 +109,7 @@
     "armor": 0,
     "tier": 1,
     "explosive": true,
-    "blast_radius": 2.3,
+    "blast_radius": 1.15,
     "blast_damage": 120
   },
   "thatch": {

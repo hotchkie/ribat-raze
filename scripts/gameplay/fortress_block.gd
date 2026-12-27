@@ -28,6 +28,14 @@ var _dot_timer: float = 0.0
 var _visual_node: Node3D
 var _mesh_materials: Array[ShaderMaterial] = []
 var _destroyed: bool = false
+var _structural_graph: bool = false
+var _supports_below: Array = []
+var _lateral_left: Array = []
+var _lateral_right: Array = []
+var _initial_support_area: float = 0.0
+var _initial_balanced: bool = true
+var _initial_support_min: float = 0.0
+var _initial_support_max: float = 0.0
 
 func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, custom_model: String = "", rot_y_deg: float = 0.0) -> void:
 	material_id = mat_id
@@ -67,8 +75,8 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 	is_explosive = bool(mdata.get("explosive", false))
 
 	var pmat := PhysicsMaterial.new()
-	pmat.friction = float(mdata.get("friction", 0.85))
-	pmat.bounce = float(mdata.get("bounce", 0.04))
+	pmat.friction = maxf(1.0, float(mdata.get("friction", 0.85)))
+	pmat.bounce = 0.0
 	physics_material_override = pmat
 
 	axis_lock_linear_z = false
@@ -82,7 +90,7 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 
 	var col := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = sz * 0.985
+	box.size = sz
 	col.shape = box
 	add_child(col)
 
@@ -132,6 +140,7 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 		_visual_node = mi
 		add_child(_visual_node)
 
+	fit_visual_to_collider()
 	add_to_group("fortress_blocks")
 	contact_monitor = true
 	max_contacts_reported = 4
@@ -232,13 +241,7 @@ func _physics_process(delta: float) -> void:
 		_support_check_timer += delta
 		if _support_check_timer >= 0.15:
 			_support_check_timer = 0.0
-			if has_meta("anchored"):
-				var host = get_meta("anchor_host") if has_meta("anchor_host") else null
-				if has_meta("anchor_host") and (host == null or not is_instance_valid(host) or not (host as FortressBlock).freeze or (host as FortressBlock).is_collapsed()):
-					remove_meta("anchored")
-			if not has_meta("anchored") and not _has_support_below() and not (has_meta("lintel") and _has_lateral_support()):
-				wake_physics()
-				AudioManager.play_sfx("collapse_rumble", -8.0, 0.1, 350)
+			check_structural_support()
 		return
 
 	var drop := _initial_pos.y - global_position.y
@@ -296,9 +299,8 @@ func take_damage(raw_damage: float, weapon_id: String, affinity_mult: float = 1.
 	hp -= dmg
 	block_damaged.emit(dmg)
 
-	if wake_neighbors:
-		wake_physics()
-
+	# Chipping a supported piece never releases it. Only removal or loss of
+	# load-bearing support starts a collapse.
 	if hp <= 0.0:
 		_destroy()
 	else:
@@ -363,8 +365,172 @@ func apply_vertical_stretch(s: float) -> void:
 			bs.size = Vector3(bs.size.x, bs.size.y * s, bs.size.z)
 	if _visual_node != null:
 		_visual_node.scale.y *= s
+		_visual_node.position.y *= s
+		fit_visual_to_collider()
 	if has_meta("ladder_bottom_y"):
 		set_meta("ladder_bottom_y", float(get_meta("ladder_bottom_y")) * s)
 		set_meta("ladder_top_y", float(get_meta("ladder_top_y")) * s)
 	var mdata := GameData.get_material(material_id)
 	mass = max(0.7, float(mdata.get("mass", 2.4)) * (block_size.x * block_size.y * block_size.z) * 0.35)
+
+
+func is_removed() -> bool:
+	return _destroyed or _fade_started or is_queued_for_deletion()
+
+func _collect_visual(n: Node, xf: Transform3D, acc: Array) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		var bb: AABB = xf * (n as MeshInstance3D).mesh.get_aabb()
+		if acc.is_empty():
+			acc.append(bb)
+		else:
+			acc[0] = (acc[0] as AABB).merge(bb)
+	for c in n.get_children():
+		var child_xf := xf
+		if c is Node3D:
+			child_xf = xf * (c as Node3D).transform
+		_collect_visual(c, child_xf, acc)
+
+func get_visual_bounds() -> AABB:
+	var acc: Array = []
+	if _visual_node != null:
+		_collect_visual(_visual_node, _visual_node.transform, acc)
+	return acc[0] if not acc.is_empty() else AABB()
+
+func fit_visual_to_collider() -> void:
+	for c in get_children():
+		if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+			(c as CollisionShape3D).position = Vector3.ZERO
+			((c as CollisionShape3D).shape as BoxShape3D).size = block_size
+	if _visual_node == null:
+		return
+	var bb := get_visual_bounds()
+	if bb.size.x <= 0.00001 or bb.size.y <= 0.00001 or bb.size.z <= 0.00001:
+		return
+	var factor := block_size / bb.size
+	var correction := Transform3D(Basis.from_scale(factor), -bb.get_center() * factor)
+	_visual_node.transform = correction * _visual_node.transform
+
+func resize_block(new_size: Vector3) -> void:
+	block_size = new_size
+	fit_visual_to_collider()
+
+func initial_bounds() -> AABB:
+	var c := absf(cos(rotation.y))
+	var sn := absf(sin(rotation.y))
+	var e := Vector3(c * block_size.x + sn * block_size.z, block_size.y, sn * block_size.x + c * block_size.z)
+	return AABB(position - e * 0.5, e)
+
+func register_structure(all_blocks: Array, bounds: Array, index: int) -> void:
+	_structural_graph = true
+	_supports_below.clear()
+	_lateral_left.clear()
+	_lateral_right.clear()
+	var a: AABB = bounds[index]
+	for j in range(all_blocks.size()):
+		if j == index:
+			continue
+		var o: FortressBlock = all_blocks[j]
+		var b: AABB = bounds[j]
+		var ox := minf(a.end.x, b.end.x) - maxf(a.position.x, b.position.x)
+		var oz := minf(a.end.z, b.end.z) - maxf(a.position.z, b.position.z)
+		var oy := minf(a.end.y, b.end.y) - maxf(a.position.y, b.position.y)
+		if ox > 0.03 and oz > 0.03 and absf(a.position.y - b.end.y) <= 0.03 and not o.has_meta("decorative_pane"):
+			_supports_below.append({"block": o, "min": maxf(a.position.x, b.position.x), "max": minf(a.end.x, b.end.x), "area": ox * oz})
+		if oy > 0.05 and oz > 0.02 and not o.has_meta("decorative_pane"):
+			if absf(a.position.x - b.end.x) <= 0.04:
+				_lateral_left.append(o)
+			elif absf(b.position.x - a.end.x) <= 0.04:
+				_lateral_right.append(o)
+	_initial_support_area = 0.0
+	_initial_support_min = INF
+	_initial_support_max = -INF
+	for sup in _supports_below:
+		_initial_support_area += float(sup["area"])
+		_initial_support_min = minf(_initial_support_min, float(sup["min"]))
+		_initial_support_max = maxf(_initial_support_max, float(sup["max"]))
+	var margin := maxf(0.10, block_size.x * 0.035)
+	_initial_balanced = position.x >= _initial_support_min - margin and position.x <= _initial_support_max + margin
+
+static func _standing(o) -> bool:
+	if o == null or not is_instance_valid(o):
+		return false
+	return o is FortressBlock and not (o as FortressBlock).is_removed() and (o as FortressBlock).freeze and not (o as FortressBlock).is_collapsed()
+
+func check_structural_support() -> void:
+	if not freeze or is_removed():
+		return
+	if not _structural_graph:
+		if has_meta("anchored"):
+			if has_meta("anchor_host") and not _standing(get_meta("anchor_host")):
+				remove_meta("anchored")
+		if not has_meta("anchored") and not _has_support_below() and not (has_meta("lintel") and _has_lateral_support()):
+			wake_physics()
+			AudioManager.play_sfx("collapse_rumble", -8.0, 0.1, 350)
+		return
+
+	if _initial_pos.y - block_size.y * 0.5 <= 0.03:
+		return
+	if has_meta("anchored"):
+		if not has_meta("anchor_host"):
+			return
+		if _standing(get_meta("anchor_host")):
+			return
+		remove_meta("anchored")
+
+	var remaining := 0
+	var area := 0.0
+	var lo := INF
+	var hi := -INF
+	for sup in _supports_below:
+		if _standing(sup["block"]):
+			remaining += 1
+			area += float(sup["area"])
+			lo = minf(lo, float(sup["min"]))
+			hi = maxf(hi, float(sup["max"]))
+
+	var stable := false
+	if remaining > 0:
+		if remaining == _supports_below.size():
+			stable = true
+		else:
+			var margin := maxf(0.10, block_size.x * 0.035)
+			var cx := _initial_pos.x
+			if _initial_balanced:
+				stable = cx >= lo - margin and cx <= hi + margin
+			else:
+				# Preserve authored cantilevers only while most of their original
+				# attachment remains.
+				stable = area >= _initial_support_area * 0.65
+			if stable and area < _initial_support_area * 0.22:
+				stable = false
+
+	if not stable and (has_meta("lintel") or has_meta("decorative_pane")):
+		var left := false
+		var right := false
+		for o in _lateral_left:
+			if _standing(o):
+				left = true
+		for o in _lateral_right:
+			if _standing(o):
+				right = true
+		if left and right:
+			stable = true
+		elif has_meta("decorative_pane") and (left or right or remaining > 0):
+			stable = true
+
+	if not stable:
+		wake_physics()
+		AudioManager.play_sfx("collapse_rumble", -8.0, 0.1, 350)
+		if remaining > 0:
+			# Tip toward the side that lost its load-bearing supports.
+			var support_mid := (lo + hi) * 0.5
+			var dir := signf(_initial_pos.x - support_mid)
+			if absf(dir) < 0.1:
+				for sup in _supports_below:
+					if not _standing(sup["block"]):
+						var mid := (float(sup["min"]) + float(sup["max"])) * 0.5
+						dir = signf(mid - _initial_pos.x)
+						break
+			if absf(dir) < 0.1:
+				dir = 1.0
+			angular_velocity = Vector3(0.0, 0.0, -dir * 0.65)
