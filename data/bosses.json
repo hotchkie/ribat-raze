@@ -9,9 +9,10 @@
     "era": "Umayyad (8th c.)",
     "title": "Frontier Governor",
     "fortress": "Qasr al-Rimal",
-    "aqeeq": 2,
+    "aqeeq": 50,
     "dinar": 500,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Al-Hurr ibn Abd al-Rahman al-Thaqafi governed al-Andalus for the Umayyad Caliphate from about 716 to 719. He helped consolidate Muslim rule after the conquest and is credited with moving the provincial capital from Seville to Córdoba. His governorship also saw raids north across the Pyrenees into Frankish territory."
   },
   {
     "level": 20,
@@ -23,9 +24,10 @@
     "era": "Early Umayyad (7th c.)",
     "title": "Garrison Marshal",
     "fortress": "Ribat al-Saqr",
-    "aqeeq": 2,
+    "aqeeq": 50,
     "dinar": 750,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Ziyad ibn Abihi was a seventh-century administrator who first served the caliph Ali before joining Muawiya I, founder of the Umayyad Caliphate. As governor of Basra and later Kufa, he restored central authority in Iraq through strict policing and organized administration. He is remembered both for his effective government and for the harsh discipline he imposed."
   },
   {
     "level": 30,
@@ -37,9 +39,10 @@
     "era": "Umayyad (7th–8th c.)",
     "title": "Iron Governor",
     "fortress": "Burj al-Nar",
-    "aqeeq": 2,
+    "aqeeq": 50,
     "dinar": 900,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Al-Hajjaj ibn Yusuf was the powerful Umayyad governor of Iraq and the eastern provinces from 694 until his death in 714. He helped suppress the revolt of Abd Allah ibn al-Zubayr and later crushed Ibn al-Ash'ath's rebellion. He founded the garrison city of Wasit and oversaw campaigns into Central Asia and Sind, earning a lasting reputation for ruthless rule."
   },
   {
     "level": 40,
@@ -51,9 +54,10 @@
     "era": "Umayyad (8th c.)",
     "title": "Siege Commander",
     "fortress": "Hisn al-Hajar",
-    "aqeeq": 3,
+    "aqeeq": 50,
     "dinar": 1100,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Maslama ibn Abd al-Malik was an Umayyad prince and one of the dynasty's leading commanders in the early eighth century. He led the major siege of Constantinople in 717–718, which ended in failure after heavy losses. He later campaigned in the Caucasus against the Khazars and remained a key military figure across several caliphs' reigns."
   },
   {
     "level": 50,
@@ -65,9 +69,10 @@
     "era": "Umayyad Al-Andalus (8th c.)",
     "title": "Cavalry Emir",
     "fortress": "Qal'at al-Khandaq",
-    "aqeeq": 3,
+    "aqeeq": 50,
     "dinar": 1300,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Abd al-Rahman al-Ghafiqi became the Umayyad governor of al-Andalus in 730. In 732 he led an army across the Pyrenees and defeated Duke Odo of Aquitaine before advancing toward Tours. Charles Martel's Frankish forces defeated his army at the Battle of Tours, also called Poitiers, where al-Ghafiqi was killed."
   },
   {
     "level": 60,
@@ -79,9 +84,10 @@
     "era": "Umayyad (8th c.)",
     "title": "Eastern Conqueror",
     "fortress": "Ribat al-Lahab",
-    "aqeeq": 3,
+    "aqeeq": 50,
     "dinar": 1500,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Qutayba ibn Muslim governed Khurasan for the Umayyads from 705 to 715 under al-Hajjaj ibn Yusuf. His campaigns brought Bukhara, Samarkand, and much of Transoxiana under Muslim rule. He is notable for establishing a lasting Umayyad presence in Central Asia, and he was killed by his own troops after rebelling in 715."
   },
   {
     "level": 70,
@@ -93,9 +99,10 @@
     "era": "Umayyad (8th c.)",
     "title": "Riverfront Tactician",
     "fortress": "Al-Burj al-Kabir",
-    "aqeeq": 3,
+    "aqeeq": 50,
     "dinar": 1700,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Muhammad ibn al-Qasim was a young Umayyad general sent by al-Hajjaj ibn Yusuf to conquer Sind. Between 711 and 713, he captured Debal, defeated Raja Dahir, and advanced to Multan. His campaign established the first enduring Muslim-ruled province in the Indian subcontinent."
   },
   {
     "level": 80,
@@ -107,9 +114,10 @@
     "era": "Umayyad (7th–8th c.)",
     "title": "Maghreb Viceroy",
     "fortress": "Qasr al-A'la",
-    "aqeeq": 3,
+    "aqeeq": 50,
     "dinar": 1900,
-    "weapon_reward": "smoke"
+    "weapon_reward": "smoke",
+    "history": "Musa ibn Nusayr was the Umayyad governor of Ifriqiya in the late seventh and early eighth centuries. He extended Muslim control across North Africa to the Atlantic and joined Tariq ibn Ziyad during the conquest of the Iberian Peninsula. Recalled to Damascus in 714, he is remembered as a central figure in the Umayyads' western expansion."
   },
   {
     "level": 90,
@@ -121,9 +129,10 @@
     "era": "Caliphate of Córdoba (10th c.)",
     "title": "Victorious Chamberlain",
     "fortress": "Ribat al-Asifa",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 2200,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Muhammad ibn Abi Amir, known as Almanzor or al-Mansur, dominated the Caliphate of Córdoba in the late tenth century. Serving as chamberlain to the young caliph Hisham II, he took effective control of the government and army. His repeated campaigns against Christian kingdoms, including the sack of Santiago de Compostela in 997, made him the most feared military leader of his time in Iberia."
   },
   {
     "level": 100,
@@ -135,9 +144,10 @@
     "era": "Ghaznavid (10th–11th c.)",
     "title": "Highland Raider",
     "fortress": "Citadel of the Sun",
-    "aqeeq": 5,
+    "aqeeq": 50,
     "dinar": 2800,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Mahmud of Ghazni ruled the Ghaznavid Empire from 998 to 1030, expanding it across eastern Iran, Afghanistan, and parts of Central Asia. He launched numerous campaigns into northern India and annexed Punjab to his realm. His court at Ghazni attracted scholars and poets such as al-Biruni, while his Indian campaigns became known for their plunder."
   },
   {
     "level": 110,
@@ -149,9 +159,10 @@
     "era": "Almoravid (11th c.)",
     "title": "Almoravid Bastion",
     "fortress": "Hisn al-Hadid",
-    "aqeeq": 3,
+    "aqeeq": 50,
     "dinar": 3000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Yusuf ibn Tashfin was the Almoravid ruler who united much of Morocco and western Algeria in the eleventh century. He helped develop Marrakesh as the Almoravid capital and defeated Alfonso VI of Castile at the Battle of Sagrajas in 1086. He then brought most of the Muslim taifa kingdoms of al-Andalus under Almoravid rule."
   },
   {
     "level": 120,
@@ -163,9 +174,10 @@
     "era": "Zengid (12th c.)",
     "title": "Atabeg of the North",
     "fortress": "Qal'at al-Sakhra",
-    "aqeeq": 3,
+    "aqeeq": 50,
     "dinar": 3200,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Imad al-Din Zengi was a twelfth-century Turkic atabeg who ruled Mosul and Aleppo. In 1144 he captured Edessa, the first major Crusader state to fall to Muslim forces. Its loss helped trigger the Second Crusade, and his sons continued the Zengid challenge to the Crusader states."
   },
   {
     "level": 130,
@@ -177,9 +189,10 @@
     "era": "Zengid (12th c.)",
     "title": "Citadel Architect",
     "fortress": "Ribat al-Mursad",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 3500,
-    "weapon_reward": "cluster"
+    "weapon_reward": "cluster",
+    "history": "Nur al-Din Zangi succeeded his father as ruler of Aleppo in 1146 and took control of Damascus in 1154. He united much of Muslim Syria against the Crusader states and sent forces into Egypt, paving the way for Saladin's rise. He was also known for founding schools, hospitals, and mosques throughout his territories."
   },
   {
     "level": 140,
@@ -191,9 +204,10 @@
     "era": "Mamluk (13th c.)",
     "title": "Bastion Sultan",
     "fortress": "Sadd al-Rimal",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 3800,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Qalawun was the Mamluk sultan of Egypt and Syria from 1279 to 1290. His forces defeated the Mongols at the Second Battle of Homs in 1281, and he captured Crusader strongholds including Margat and Tripoli. In Cairo he built a major complex containing a hospital, a school, and his mausoleum."
   },
   {
     "level": 150,
@@ -205,9 +219,10 @@
     "era": "Ottoman (16th c.)",
     "title": "Artillery & Corsair Chief",
     "fortress": "Bunker of the Ridge",
-    "aqeeq": 5,
+    "aqeeq": 50,
     "dinar": 4500,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Turgut Reis, known in Europe as Dragut, was a leading Ottoman corsair and admiral of the sixteenth century. He became governor of Tripoli and fought alongside Hayreddin Barbarossa in Mediterranean campaigns. He was mortally wounded during the Ottoman siege of Malta in 1565."
   },
   {
     "level": 160,
@@ -219,9 +234,10 @@
     "era": "Ottoman (16th c.)",
     "title": "Grand Admiral",
     "fortress": "Dira al-Sahra",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 4800,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Hayreddin Barbarossa was an Ottoman admiral who established control over Algiers and placed it under Ottoman protection. Suleiman the Magnificent appointed him grand admiral, and in 1538 he defeated a Christian coalition fleet at the Battle of Preveza. That victory secured Ottoman naval dominance in the Mediterranean for decades."
   },
   {
     "level": 170,
@@ -233,9 +249,10 @@
     "era": "Durrani (18th c.)",
     "title": "Sovereign of the Pass",
     "fortress": "Ribat al-Murabit",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 5000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Ahmad Shah Durrani founded the Durrani Empire in 1747 after the death of Nader Shah. Ruling from Kandahar, he united Afghan tribes and campaigned repeatedly into northern India, defeating the Marathas at the Third Battle of Panipat in 1761. He is widely regarded as a founding father of modern Afghanistan."
   },
   {
     "level": 180,
@@ -247,9 +264,10 @@
     "era": "Seljuk (11th c.)",
     "title": "Lion of the Steppe",
     "fortress": "Qasr al-Thaghr",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 5300,
-    "weapon_reward": "thermite"
+    "weapon_reward": "thermite",
+    "history": "Alp Arslan was the Seljuk sultan from 1063 to 1072. In 1071 he defeated the Byzantine emperor Romanos IV at the Battle of Manzikert and captured him. The battle weakened Byzantine control of Anatolia and opened the way for widespread Turkic settlement there."
   },
   {
     "level": 190,
@@ -261,9 +279,10 @@
     "era": "Afsharid (18th c.)",
     "title": "Desert Storm Marshal",
     "fortress": "Al-Qahira Keep",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 5600,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Nader Shah was an Iranian military commander who drove Afghan and Ottoman forces out of Persia before founding the Afsharid dynasty in 1736. He invaded Mughal India in 1739 and took the Peacock Throne from Delhi. Often called the Napoleon of Persia, he was assassinated in 1747 after years of increasingly harsh rule."
   },
   {
     "level": 200,
@@ -275,9 +294,10 @@
     "era": "Mughal (16th c.)",
     "title": "Mountain Bunker Lord",
     "fortress": "Iron Citadel",
-    "aqeeq": 5,
+    "aqeeq": 50,
     "dinar": 6500,
-    "weapon_reward": "bunker_buster"
+    "weapon_reward": "bunker_buster",
+    "history": "Babur, a Central Asian prince descended from Timur and Genghis Khan, ruled Fergana and later Kabul. In 1526 he defeated Ibrahim Lodi at the First Battle of Panipat, using artillery and field tactics to establish the Mughal Empire. His memoir, the Baburnama, is a celebrated record of his life and campaigns."
   },
   {
     "level": 210,
@@ -289,9 +309,10 @@
     "era": "Mughal (16th c.)",
     "title": "Grand Fortress Master",
     "fortress": "Hisn al-Fuladh",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 7000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Akbar ruled the Mughal Empire from 1556 to 1605 and greatly expanded its territory across northern and central India. He strengthened administration, built forts such as Agra Fort, and founded Fatehpur Sikri. His policy of religious tolerance and his alliances with Rajput rulers helped stabilize his diverse empire."
   },
   {
     "level": 220,
@@ -303,9 +324,10 @@
     "era": "Rashidun (7th c.)",
     "title": "Strategist of the Nile",
     "fortress": "Coastal Ribat",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 7400,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Amr ibn al-As was a companion of Muhammad and a commander during the early Muslim conquests. He led the Rashidun conquest of Byzantine Egypt beginning in 639 and founded the garrison city of Fustat. He later supported Muawiya I and governed Egypt again under the Umayyads."
   },
   {
     "level": 230,
@@ -317,9 +339,10 @@
     "era": "Rashidun (7th c.)",
     "title": "Master Archer",
     "fortress": "Battery of Dunes",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 7800,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Sa'd ibn Abi Waqqas was one of the earliest companions of Muhammad and was renowned as an archer. Under Caliph Umar, he commanded the Muslim army that defeated the Sasanian Persians at al-Qadisiyyah around 636. He subsequently took Ctesiphon and founded Kufa, helping open Iraq to Rashidun rule."
   },
   {
     "level": 240,
@@ -331,9 +354,10 @@
     "era": "Umayyad (8th c.)",
     "title": "Warden of the Strait",
     "fortress": "Vault of Sands",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 8200,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Tariq ibn Ziyad was a Berber commander who led the Umayyad invasion of the Iberian Peninsula in 711. His army defeated the Visigothic king Roderic and advanced to Toledo. Gibraltar takes its name from Jabal Tariq, meaning the Mountain of Tariq."
   },
   {
     "level": 250,
@@ -345,9 +369,10 @@
     "era": "Mamluk (13th c.)",
     "title": "Iron Rampart",
     "fortress": "Obsidian Fortress",
-    "aqeeq": 5,
+    "aqeeq": 50,
     "dinar": 9000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Baybars I was a Mamluk commander who helped defeat the Mongols at Ain Jalut in 1260 and became sultan of Egypt and Syria that same year. He captured numerous Crusader fortresses and strengthened the Mamluk state with a network of fortifications and postal routes. His reign established the Mamluks as the leading power in the eastern Mediterranean."
   },
   {
     "level": 260,
@@ -359,9 +384,10 @@
     "era": "Timurid (14th c.)",
     "title": "Iron Conqueror",
     "fortress": "Highland Ribat",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 9500,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Timur, known in Europe as Tamerlane, founded the Timurid Empire in the late fourteenth century with his capital at Samarkand. His campaigns devastated much of Persia, northern India, and Syria, and in 1402 he defeated and captured the Ottoman sultan Bayezid I at Ankara. He is remembered both for extreme violence and for patronizing monumental architecture."
   },
   {
     "level": 270,
@@ -373,9 +399,10 @@
     "era": "Ottoman (16th c.)",
     "title": "Imperial Siege Sultan",
     "fortress": "Red Sand Citadel",
-    "aqeeq": 4,
+    "aqeeq": 50,
     "dinar": 10000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Suleiman the Magnificent ruled the Ottoman Empire from 1520 to 1566, capturing Belgrade and Rhodes and winning the Battle of Mohács in 1526. His 1529 siege of Vienna failed, but Ottoman power reached its height during his reign. Known as the Lawgiver, he also sponsored great works by the architect Mimar Sinan, including the Süleymaniye Mosque."
   },
   {
     "level": 280,
@@ -387,9 +414,10 @@
     "era": "Ottoman (15th c.)",
     "title": "Siegebreaker Sultan",
     "fortress": "Sunspire Bunker",
-    "aqeeq": 5,
+    "aqeeq": 50,
     "dinar": 11000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Mehmed II was the Ottoman sultan who conquered Constantinople in 1453 at the age of twenty-one. His army used massive cannons to breach the city's walls, ending the Byzantine Empire. He made Constantinople his capital and expanded Ottoman rule across the Balkans and Anatolia."
   },
   {
     "level": 290,
@@ -401,9 +429,10 @@
     "era": "Ayyubid (12th c.)",
     "title": "Citadel Sovereign",
     "fortress": "Khyber Bastion",
-    "aqeeq": 5,
+    "aqeeq": 50,
     "dinar": 12000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Saladin founded the Ayyubid dynasty in 1171 and united Egypt and much of Syria under his rule. In 1187 he defeated the Crusaders at the Battle of Hattin and recaptured Jerusalem. His campaigns against Richard the Lionheart during the Third Crusade, and his reputation for chivalry, made him one of the best-known leaders of the medieval period."
   },
   {
     "level": 300,
@@ -415,8 +444,9 @@
     "era": "Rashidun (7th c.)",
     "title": "Sword of the Desert",
     "fortress": "The Grand Ribat",
-    "aqeeq": 5,
+    "aqeeq": 50,
     "dinar": 20000,
-    "weapon_reward": ""
+    "weapon_reward": "",
+    "history": "Khalid ibn al-Walid was a companion of Muhammad and the foremost commander of the early Muslim conquests under the Rashidun caliphs. He campaigned in Arabia, Iraq, and Syria, and played a decisive role in the victory over the Byzantines at Yarmouk in 636. He became known as Sayf Allah, the Sword of God."
   }
 ]

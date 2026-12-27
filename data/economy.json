@@ -15,15 +15,15 @@
       "id": "aqeeq_small",
       "name": "Small Aqeeq Pouch",
       "type": "aqeeq",
-      "amount": 25,
-      "price_usd": "$1.99",
+      "amount": 100,
+      "price_usd": "$0.99",
       "dinar_cost": 0
     },
     {
       "id": "aqeeq_medium",
       "name": "Medium Aqeeq Chest",
       "type": "aqeeq",
-      "amount": 80,
+      "amount": 500,
       "price_usd": "$4.99",
       "dinar_cost": 0
     },
@@ -31,8 +31,8 @@
       "id": "aqeeq_large",
       "name": "Royal Aqeeq Vault",
       "type": "aqeeq",
-      "amount": 250,
-      "price_usd": "$12.99",
+      "amount": 1000,
+      "price_usd": "$9.99",
       "dinar_cost": 0
     },
     {
@@ -47,7 +47,7 @@
       "name": "Weapon Upgrade Token",
       "type": "token",
       "amount": 1,
-      "aqeeq_cost": 8
+      "aqeeq_cost": 100
     },
     {
       "id": "dinar_crate",
@@ -66,12 +66,12 @@
   "missions": [
     {
       "id": "m_clear_1",
-      "title": "First Demolition",
-      "desc": "Destroy your first Desert Ribat fortress",
+      "title": "Daily Demolition",
+      "desc": "Destroy a Desert Ribat fortress",
       "target": 1,
       "metric": "levels_cleared",
       "reward_dinar": 300,
-      "reward_aqeeq": 1
+      "reward_aqeeq": 0
     },
     {
       "id": "m_fighters_10",
@@ -80,7 +80,7 @@
       "target": 10,
       "metric": "fighters_eliminated",
       "reward_dinar": 450,
-      "reward_aqeeq": 1
+      "reward_aqeeq": 0
     },
     {
       "id": "m_blocks_50",
@@ -89,16 +89,16 @@
       "target": 50,
       "metric": "blocks_destroyed",
       "reward_dinar": 500,
-      "reward_aqeeq": 1
+      "reward_aqeeq": 0
     },
     {
       "id": "m_boss_1",
       "title": "Most Wanted",
-      "desc": "Defeat your first Fortress Boss (Level 10)",
+      "desc": "Defeat a Fortress Boss",
       "target": 1,
       "metric": "bosses_defeated",
       "reward_dinar": 1000,
-      "reward_aqeeq": 3
+      "reward_aqeeq": 0
     },
     {
       "id": "m_upgrade_1",
@@ -107,7 +107,8 @@
       "target": 1,
       "metric": "upgrades_bought",
       "reward_dinar": 400,
-      "reward_aqeeq": 1
+      "reward_aqeeq": 0
     }
-  ]
+  ],
+  "daily_missions_bonus_aqeeq": 15
 }

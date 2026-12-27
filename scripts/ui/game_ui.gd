@@ -7,6 +7,8 @@ signal next_level_requested
 signal home_requested
 signal modal_toggled(is_open: bool)
 signal tutorial_dismissed
+signal instant_recharge_requested(weapon_id: String)
+signal recharge_prompt_opened
 
 var _hp_bar: ProgressBar
 var _level_label: Label
@@ -29,6 +31,21 @@ var _tutorial_bg: ColorRect
 var _aim_hint: PanelContainer
 var _aim_hint_t: float = 0.0
 
+var _quick_timer_labels: Dictionary = {}
+var _quick_icons: Dictionary = {}
+var _recharge_tick: float = 0.0
+var _recharge_bg: ColorRect
+var _recharge_weapon_id: String = ""
+var _recharge_icon: TextureRect
+var _recharge_name: Label
+var _recharge_countdown: Label
+var _recharge_message: Label
+var _recharge_balance: Label
+var _recharge_feedback: Label
+var _recharge_buy: Button
+var _recharge_buy_prefix: Label
+var _recharge_buy_suffix: Label
+
 func _ready() -> void:
 	layer = 15
 	_build_portrait_hud()
@@ -36,6 +53,7 @@ func _ready() -> void:
 	_build_result_popup()
 	_build_tutorial_overlay()
 	_style_action_buttons(self)
+	_build_recharge_prompt()
 
 func _make_panel_style(bg: Color, border: Color, radius: int = 16, border_w: int = 3) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -62,6 +80,7 @@ func _icon_rect(alias: String, sz: Vector2 = Vector2(36, 36)) -> TextureRect:
 func set_hud_visible(show_hud: bool) -> void:
 	visible = show_hud
 	if not show_hud:
+		close_recharge_prompt()
 		if _pause_bg != null:
 			_pause_bg.visible = false
 		if _result_panel != null:
@@ -159,6 +178,9 @@ func rebuild_quick_bar(ammo_map: Dictionary = {}) -> void:
 		c.queue_free()
 	_quick_buttons.clear()
 	_quick_ammo_labels.clear()
+	_quick_timer_labels.clear()
+	_quick_icons.clear()
+	SaveManager.sync_weapon_recharges(GameData.weapons_by_id)
 
 	var unlocked := SaveManager.get_unlocked_weapons()
 	if not SaveManager.is_weapon_unlocked(_selected_weapon_id):
@@ -208,41 +230,52 @@ func rebuild_quick_bar(ammo_map: Dictionary = {}) -> void:
 
 func _add_weapon_slot(parent: VBoxContainer, w: Dictionary) -> void:
 	var wid := str(w["id"])
+	var special := SaveManager.is_recharging_weapon(wid)
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(176, 156)
 	var ic := _icon_rect("weapon_" + wid, Vector2(96, 96))
 	ic.set_anchors_preset(Control.PRESET_CENTER)
 	ic.offset_left = -58
 	ic.offset_right = 58
-	ic.offset_top = -64
-	ic.offset_bottom = 52
+	ic.offset_top = -38 if special else -64
+	ic.offset_bottom = 34 if special else 52
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(ic)
+	_quick_icons[wid] = ic
 
-	var pill := PanelContainer.new()
-	pill.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	pill.offset_left = -62
-	pill.offset_right = -6
-	pill.offset_top = -42
-	pill.offset_bottom = -6
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.add_theme_stylebox_override("panel", ArcadeStyle.badge_style())
-	btn.add_child(pill)
+	var albl: Label
+	if special:
+		var timer_lbl := _make_recharge_badge(btn, true)
+		_quick_timer_labels[wid] = timer_lbl
+		albl = _make_recharge_badge(btn, false)
+	else:
+		var pill := PanelContainer.new()
+		pill.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		pill.offset_left = -62
+		pill.offset_right = -6
+		pill.offset_top = -42
+		pill.offset_bottom = -6
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pill.add_theme_stylebox_override("panel", ArcadeStyle.badge_style())
+		btn.add_child(pill)
 
-	var albl := Label.new()
-	albl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	albl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	albl.add_theme_font_size_override("font_size", 19)
-	albl.add_theme_color_override("font_color", Color(1, 1, 1))
-	albl.add_theme_color_override("font_outline_color", Color(0.25, 0.04, 0.05))
-	albl.add_theme_constant_override("outline_size", 5)
-	albl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.add_child(albl)
+		albl = Label.new()
+		albl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		albl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		albl.add_theme_font_size_override("font_size", 19)
+		albl.add_theme_color_override("font_color", Color(1, 1, 1))
+		albl.add_theme_color_override("font_outline_color", Color(0.25, 0.04, 0.05))
+		albl.add_theme_constant_override("outline_size", 5)
+		albl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pill.add_child(albl)
 
 	btn.pressed.connect(func():
 		if btn.disabled:
 			return
 		AudioManager.play_sfx("ui_click", -3.0, 0.06, 30)
+		if SaveManager.is_recharging_weapon(wid) and SaveManager.get_weapon_charges(wid) <= 0:
+			open_recharge_prompt(wid)
+			return
 		select_weapon(wid)
 	)
 	parent.add_child(btn)
@@ -251,25 +284,40 @@ func _add_weapon_slot(parent: VBoxContainer, w: Dictionary) -> void:
 
 func update_quick_ammo(ammo_map: Dictionary) -> void:
 	_ammo_map = ammo_map.duplicate()
+	SaveManager.sync_weapon_recharges(GameData.weapons_by_id)
 	for wid in _quick_buttons.keys():
 		var b: Button = _quick_buttons[wid]
 		var albl: Label = _quick_ammo_labels.get(wid)
 		var w := GameData.get_weapon(wid)
 		var lim := int(w.get("per_level_limit", -1))
-		if lim < 0:
+		if not SaveManager.is_recharging_weapon(wid):
 			b.disabled = false
 			b.modulate = Color(1, 1, 1, 1)
 			if albl != null:
 				albl.text = "∞"
 				albl.add_theme_color_override("font_color", Color(0.84, 0.96, 1.0))
 		else:
-			var left := int(_ammo_map.get(wid, lim))
-			var empty := (left <= 0)
-			b.disabled = empty
-			b.modulate = Color(0.55, 0.55, 0.58, 0.80) if empty else Color(1, 1, 1, 1)
+			var charges := SaveManager.get_weapon_charges(wid)
+			var max_c := int(w.get("max_charges", lim))
+			var level_left := int(_ammo_map.get(wid, lim))
+			var empty := charges <= 0
+			var level_exhausted := not empty and level_left <= 0
+			# Depleted weapons remain tappable so the player can buy an instant recharge.
+			b.disabled = level_exhausted
+			b.modulate = Color(0.55, 0.55, 0.58, 0.80) if level_exhausted else Color.WHITE
+			var ic: TextureRect = _quick_icons.get(wid)
+			if ic != null:
+				ic.modulate = Color(0.55, 0.55, 0.60, 0.85) if empty else Color.WHITE
+				ic.offset_top = -64 if charges >= max_c else -38
+				ic.offset_bottom = 32 if charges >= max_c else 34
 			if albl != null:
-				albl.text = "%d/%d" % [left, lim]
-				albl.add_theme_color_override("font_color", Color(1.0, 0.42, 0.36) if empty else Color(1.0, 0.92, 0.46))
+				albl.text = "%d/%d" % [charges, max_c]
+				albl.add_theme_color_override("font_color", Color(1.0, 0.65, 0.58) if empty else Color(1.0, 0.92, 0.46))
+			var timer_lbl: Label = _quick_timer_labels.get(wid)
+			if timer_lbl != null:
+				var badge := timer_lbl.get_parent() as Control
+				badge.visible = charges < max_c
+				timer_lbl.text = SaveManager.format_recharge_time(SaveManager.get_weapon_recharge_remaining_sec(wid))
 	_update_quick_selection()
 
 func select_weapon(weapon_id: String, persist_save: bool = true) -> void:
@@ -278,6 +326,8 @@ func select_weapon(weapon_id: String, persist_save: bool = true) -> void:
 	var w := GameData.get_weapon(weapon_id)
 	var lim := int(w.get("per_level_limit", -1))
 	if lim > 0 and _ammo_map.has(weapon_id) and int(_ammo_map[weapon_id]) <= 0:
+		weapon_id = "standard"
+	if SaveManager.is_recharging_weapon(weapon_id) and SaveManager.get_weapon_charges(weapon_id) <= 0:
 		weapon_id = "standard"
 	_selected_weapon_id = weapon_id
 	if persist_save:
@@ -546,6 +596,12 @@ Lives Remaining: %d / 3" % [level_num, int(SaveManager.data.get("lives", 0))]
 
 
 func _process(delta: float) -> void:
+	if visible:
+		_recharge_tick += delta
+		if _recharge_tick >= 1.0:
+			_recharge_tick = fmod(_recharge_tick, 1.0)
+			update_quick_ammo(_ammo_map)
+			_refresh_recharge_prompt()
 	if _aim_hint != null and _aim_hint.visible:
 		_aim_hint_t += delta * 4.0
 		_aim_hint.modulate.a = 0.78 + 0.22 * sin(_aim_hint_t)
@@ -799,3 +855,225 @@ func _add_ribat_upgrade_tracker(level_num: int) -> void:
 	# Make room for the tracker so the popup never clips its buttons.
 	_result_panel.offset_top = minf(_result_panel.offset_top, -380.0)
 	_result_panel.offset_bottom = maxf(_result_panel.offset_bottom, 380.0)
+
+# ==============================================================================
+# SPECIAL WEAPON RECHARGE PROMPT
+# ==============================================================================
+func _build_recharge_prompt() -> void:
+	_recharge_bg = ColorRect.new()
+	_recharge_bg.name = "RechargePrompt"
+	_recharge_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_recharge_bg.color = Color(0.03, 0.05, 0.09, 0.68)
+	_recharge_bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	_recharge_bg.visible = false
+	add_child(_recharge_bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_recharge_bg.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(900, 0)
+	var ps := ArcadeStyle.pill_style(Color(0.10, 0.17, 0.29, 0.99), 32)
+	ps.border_color = ArcadeStyle.GOLD
+	ps.set_border_width_all(5)
+	ps.border_width_bottom = 12
+	ps.content_margin_left = 36
+	ps.content_margin_right = 36
+	ps.content_margin_top = 32
+	ps.content_margin_bottom = 36
+	panel.add_theme_stylebox_override("panel", ps)
+	center.add_child(panel)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 24)
+	panel.add_child(vb)
+
+	var title := _recharge_label("INSTANT RECHARGE", 44, ArcadeStyle.GOLD)
+	vb.add_child(title)
+
+	var header := HBoxContainer.new()
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	header.add_theme_constant_override("separation", 24)
+	vb.add_child(header)
+	_recharge_icon = _icon_rect("weapon_he", Vector2(130, 130))
+	_recharge_icon.custom_minimum_size = Vector2(130, 130)
+	header.add_child(_recharge_icon)
+
+	var info := VBoxContainer.new()
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation", 6)
+	header.add_child(info)
+	_recharge_name = _recharge_label("", 34, Color.WHITE)
+	info.add_child(_recharge_name)
+	_recharge_countdown = _recharge_label("", 54, Color(1.0, 0.88, 0.40))
+	info.add_child(_recharge_countdown)
+
+	_recharge_message = _recharge_label("", 30, Color(0.95, 0.97, 1.0))
+	_recharge_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_recharge_message.custom_minimum_size = Vector2(820, 90)
+	vb.add_child(_recharge_message)
+
+	var balance_row := HBoxContainer.new()
+	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	balance_row.add_theme_constant_override("separation", 10)
+	vb.add_child(balance_row)
+	balance_row.add_child(_icon_rect("gem_aqeeq", Vector2(40, 40)))
+	_recharge_balance = _recharge_label("", 27, Color(0.84, 0.92, 1.0))
+	balance_row.add_child(_recharge_balance)
+
+	_recharge_feedback = _recharge_label("", 27, Color(1.0, 0.48, 0.40))
+	_recharge_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_recharge_feedback.visible = false
+	vb.add_child(_recharge_feedback)
+
+	_recharge_buy = Button.new()
+	_recharge_buy.name = "InstantRechargeButton"
+	_recharge_buy.custom_minimum_size = Vector2(0, 104)
+	ArcadeStyle.apply_button(_recharge_buy, ArcadeStyle.GREEN, ArcadeStyle.GREEN_LIP, 24)
+	_recharge_buy.pressed.connect(func():
+		if _recharge_weapon_id != "":
+			instant_recharge_requested.emit(_recharge_weapon_id)
+	)
+	vb.add_child(_recharge_buy)
+
+	var buy_center := CenterContainer.new()
+	buy_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	buy_center.offset_bottom = -8
+	buy_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_recharge_buy.add_child(buy_center)
+	var buy_row := HBoxContainer.new()
+	buy_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buy_row.add_theme_constant_override("separation", 10)
+	buy_center.add_child(buy_row)
+	_recharge_buy_prefix = _recharge_label("Instant Recharge (", 34, Color.WHITE)
+	buy_row.add_child(_recharge_buy_prefix)
+	var gem := _icon_rect("gem_aqeeq", Vector2(42, 42))
+	gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buy_row.add_child(gem)
+	_recharge_buy_suffix = _recharge_label("", 34, Color.WHITE)
+	buy_row.add_child(_recharge_buy_suffix)
+
+	var cancel := Button.new()
+	cancel.name = "CancelRechargeButton"
+	cancel.text = "Cancel"
+	cancel.custom_minimum_size = Vector2(0, 84)
+	cancel.add_theme_font_size_override("font_size", 30)
+	ArcadeStyle.apply_button(cancel, ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 22)
+	cancel.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", -3.0, 0.06, 30)
+		close_recharge_prompt()
+	)
+	vb.add_child(cancel)
+
+func _recharge_label(txt: String, font_sz: int, col: Color) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", font_sz)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", ArcadeStyle.INK)
+	l.add_theme_constant_override("outline_size", 5)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func open_recharge_prompt(weapon_id: String) -> void:
+	if _recharge_bg == null or not SaveManager.is_recharging_weapon(weapon_id):
+		return
+	if not SaveManager.is_weapon_unlocked(weapon_id):
+		return
+	if _result_panel.visible or _pause_bg.visible or is_tutorial_visible():
+		return
+	_recharge_weapon_id = weapon_id
+	var tex := AssetLoader.load_texture(["weapon_" + weapon_id], "ui")
+	_recharge_icon.texture = tex
+	_recharge_feedback.visible = false
+	_recharge_bg.visible = true
+	move_child(_recharge_bg, get_child_count() - 1)
+	modal_toggled.emit(true)
+	recharge_prompt_opened.emit()
+	_refresh_recharge_prompt()
+
+func close_recharge_prompt() -> void:
+	if _recharge_bg == null or not _recharge_bg.visible:
+		return
+	_recharge_bg.visible = false
+	_recharge_weapon_id = ""
+	var other_open := (_pause_bg != null and _pause_bg.visible) or (_result_panel != null and _result_panel.visible) or is_tutorial_visible()
+	modal_toggled.emit(other_open)
+
+func is_recharge_prompt_visible() -> bool:
+	return _recharge_bg != null and _recharge_bg.visible
+
+func _refresh_recharge_prompt() -> void:
+	if not is_recharge_prompt_visible() or _recharge_weapon_id == "":
+		return
+	var wid := _recharge_weapon_id
+	var w := GameData.get_weapon(wid)
+	var charges := SaveManager.get_weapon_charges(wid)
+	var remaining := SaveManager.get_weapon_recharge_remaining_sec(wid)
+	var timer := SaveManager.format_recharge_time(remaining)
+	var cost := int(w.get("instant_aqeeq_cost", 0))
+	var balance := int(SaveManager.data.get("aqeeq", 0))
+	var wname := str(w.get("name", wid))
+	_recharge_name.text = wname
+	_recharge_countdown.text = timer if remaining > 0 else "READY"
+	_recharge_balance.text = "Your Aqeeq: %d" % balance
+	_recharge_buy_suffix.text = "%d)" % cost
+
+	if charges >= int(w.get("max_charges", 1)):
+		_recharge_message.text = "%s is fully recharged." % wname
+		_recharge_buy.disabled = true
+		_recharge_feedback.visible = false
+	else:
+		_recharge_message.text = "%s Recharging (%s) — Instant Recharge for %d Aqeeq?" % [wname, timer, cost]
+		_recharge_buy.disabled = false
+		if balance < cost:
+			_recharge_feedback.text = "Not enough Aqeeq. You need %d Aqeeq." % cost
+			_recharge_feedback.visible = true
+		else:
+			_recharge_feedback.visible = false
+	_recharge_buy.modulate = Color(0.65, 0.65, 0.68, 1.0) if balance < cost or _recharge_buy.disabled else Color.WHITE
+
+func show_recharge_feedback(result: Dictionary) -> void:
+	_refresh_recharge_prompt()
+	update_quick_ammo(_ammo_map)
+	var reason := str(result.get("reason", ""))
+	if reason == "insufficient_aqeeq":
+		_recharge_feedback.text = "Not enough Aqeeq. You need %d Aqeeq." % int(result.get("cost", 0))
+		_recharge_feedback.visible = true
+	elif reason == "full":
+		# The weapon finished recharging naturally while the prompt was open.
+		var wid := _recharge_weapon_id
+		close_recharge_prompt()
+		if wid != "" and int(_ammo_map.get(wid, 1)) > 0:
+			select_weapon(wid)
+	elif is_recharge_prompt_visible():
+		_recharge_feedback.text = "This weapon cannot be recharged right now."
+		_recharge_feedback.visible = true
+
+func _make_recharge_badge(parent: Button, top: bool) -> Label:
+	var badge := PanelContainer.new()
+	badge.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+	badge.offset_left = 12
+	badge.offset_right = -12
+	badge.offset_top = 10 if top else -44
+	badge.offset_bottom = 44 if top else -10
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := ArcadeStyle.badge_style()
+	st.bg_color = Color(0.08, 0.15, 0.27, 0.96) if top else Color(0.90, 0.14, 0.16, 1.0)
+	badge.add_theme_stylebox_override("panel", st)
+	parent.add_child(badge)
+
+	var l := Label.new()
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 21)
+	l.add_theme_color_override("font_color", Color.WHITE)
+	l.add_theme_color_override("font_outline_color", ArcadeStyle.INK)
+	l.add_theme_constant_override("outline_size", 3)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(l)
+	return l

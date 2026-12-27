@@ -5,17 +5,17 @@ signal play_requested(level_num: int)
 signal weapon_selected(weapon_id: String)
 signal level_preview_changed(level_num: int)
 
-const TAB_ORDER := ["weapons", "upgrades", "home", "wanted", "shop"]
+const ShopStyle = preload("res://scripts/ui/shop_style.gd")
+
+const TAB_ORDER := ["weapons", "home", "wanted", "shop"]
 const TAB_LABELS := {
 	"weapons": "Weapons",
-	"upgrades": "Upgrades",
 	"home": "Home",
 	"wanted": "Wanted",
 	"shop": "Shop"
 }
 const TAB_ICONS := {
 	"weapons": "nav_weapons",
-	"upgrades": "nav_upgrades",
 	"home": "dock_ribat_icon",
 	"wanted": "nav_wanted",
 	"shop": "nav_shop"
@@ -101,6 +101,21 @@ var _dinar_label: Label
 var _aqeeq_label: Label
 var _lives_label: Label
 var _regen_timer: float = 0.0
+var _weapon_recharge_ui: Dictionary = {}
+var _top_bar: HBoxContainer
+var _top_bar_bg: Control
+var _life_regen_label: Label
+var _weapons_scroll: ScrollContainer
+var _weapon_detail_bg: ColorRect
+var _weapon_detail_frame: PanelContainer
+var _weapon_detail_vbox: VBoxContainer
+var _weapon_detail_scroll: ScrollContainer
+var _weapon_detail_id: String = ""
+var _weapon_backdrop_pressed: bool = false
+var _detail_charge_label: Label
+var _detail_timer_label: Label
+var _detail_recharge_button: Button
+var _detail_recharge_progress: ProgressBar
 
 var _page_container: Control
 var _map_scroll: ScrollContainer
@@ -115,6 +130,13 @@ var _ribat_base_scale: float = 1.28
 var _nav_slots: Dictionary = {}
 var _badge_nodes: Dictionary = {}
 var _badge_time: float = 0.0
+var _shop_badge: Panel
+var _shop_badge_label: Label
+var _shop_badge_time: float = 0.0
+var _shop_badge_poll: float = 0.0
+var _shop_badge_count: int = 0
+var _shop_countdown: Label
+var _shop_countdown_timer: float = 0.0
 var _pending_weapon_id: String = ""
 var _visible_weapon_card_count: int = 0
 var _last_weapon_reveal_ids: Array = []
@@ -122,6 +144,9 @@ var _visible_wanted_card_count: int = 0
 var _last_card_anim_mode: String = ""
 var _card_modal_bg: ColorRect
 var _card_modal_vbox: VBoxContainer
+var _card_modal_frame: PanelContainer
+var _card_backdrop_pressed := false
+var _tour_card: PanelContainer
 var _tour_bg: Control
 var _tour_title: Label
 var _tour_step_lbl: Label
@@ -145,6 +170,7 @@ func _ready() -> void:
 	layer = 20
 	_selected_level = clampi(int(SaveManager.data.get("current_level", 1)), 1, max(1, int(SaveManager.data.get("highest_level", 1))))
 	_build_shell()
+	_build_weapon_detail_modal()
 	_build_settings_modal()
 	_build_card_modal()
 	_build_tour_overlay()
@@ -155,10 +181,24 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	if _active_tab == "shop":
+		_shop_countdown_timer += delta
+		if _shop_countdown_timer >= 1.0:
+			_shop_countdown_timer = fmod(_shop_countdown_timer, 1.0)
+			_update_shop_countdown()
 	_regen_timer += delta
 	if _regen_timer >= 1.0:
-		_regen_timer = 0.0
+		_regen_timer = fmod(_regen_timer, 1.0)
 		_refresh_top_bar()
+		if _active_tab == "shop":
+			if SaveManager.sync_daily_missions():
+				SaveManager.save_game(false)
+				_rebuild_active_page()
+		if _active_tab == "weapons":
+			SaveManager.sync_weapon_recharges(GameData.weapons_by_id)
+			for wid in _weapon_recharge_ui.keys():
+				_refresh_weapon_recharge_card(str(wid))
+			_update_weapon_detail_recharge()
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0 and _toast_label != null:
@@ -188,6 +228,8 @@ func show_hub() -> void:
 
 func hide_hub() -> void:
 	visible = false
+	_close_weapon_detail()
+	_close_card_modal()
 	if _settings_bg != null:
 		_settings_bg.visible = false
 
@@ -236,8 +278,21 @@ func _outlined_label(txt: String, font_sz: int, col: Color, outline_col: Color =
 func _show_toast(msg: String) -> void:
 	if _toast_label == null:
 		return
+	_toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_label.text = msg
 	_toast_label.visible = true
+	if is_weapon_detail_open():
+		_toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_toast_label.offset_left = -440
+		_toast_label.offset_right = 440
+		_toast_label.offset_top = 246
+		_toast_label.offset_bottom = 306
+	else:
+		_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_toast_label.offset_left = -440
+		_toast_label.offset_right = 440
+		_toast_label.offset_top = -335
+		_toast_label.offset_bottom = -275
 	_toast_timer = 2.0
 
 # ==============================================================================
@@ -256,6 +311,7 @@ func _build_shell() -> void:
 	var ptex := AssetLoader.load_texture(["map_parchment_tile"], "ui")
 	if ptex != null:
 		_parchment_bg.texture = ptex
+	_parchment_bg.z_index = -3000
 	_root.add_child(_parchment_bg)
 
 	# Main page container (HOME spans full height behind floating pills & dock; sub-tabs use safe margins)
@@ -263,47 +319,69 @@ func _build_shell() -> void:
 	_page_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_page_container)
 
-	# === FLOATING TOP RESOURCE BAR (NO HEAVY DARK BAR!) ===
+	# === ORNATE DARK-GOLD TOP INFO BAR ===
+	_top_bar_bg = ShopStyle.HubBar.new(true)
+	_top_bar_bg.name = "TopInfoBarBackground"
+	_top_bar_bg.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_top_bar_bg.offset_bottom = 164
+	_root.add_child(_top_bar_bg)
+
 	var top_bar := HBoxContainer.new()
+	_top_bar = top_bar
+	top_bar.name = "TopInfoBar"
 	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_left = 24
-	top_bar.offset_right = -24
-	top_bar.offset_top = 48
-	top_bar.offset_bottom = 128
-	top_bar.add_theme_constant_override("separation", 14)
+	top_bar.offset_left = 16
+	top_bar.offset_right = -16
+	top_bar.offset_top = 24
+	top_bar.offset_bottom = 86
+	top_bar.add_theme_constant_override("separation", 10)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(top_bar)
 
+	var brand := Control.new()
+	brand.name = "RibatRaidBrand"
+	brand.custom_minimum_size = Vector2(184, 0)
+	brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var brand_text := ShopStyle.vbox(-3)
+	brand_text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	brand_text.offset_left = 4
+	brand_text.offset_right = -4
+	brand_text.offset_top = -6
+	brand_text.offset_bottom = 55
+	brand_text.alignment = BoxContainer.ALIGNMENT_CENTER
+	brand_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var swords := ShopStyle.art(load("res://assets/ui/shop/brand_scimitars.png"), Vector2(68, 30))
+	swords.name = "BrandCrossedScimitars"
+	brand_text.add_child(swords)
+	for word in ["RIBAT", "RAID"]:
+		var word_label: Label = ShopStyle.label(word, 29, ShopStyle.GOLD, true, true)
+		word_label.add_theme_color_override("font_outline_color", Color("#100A05"))
+		word_label.add_theme_constant_override("outline_size", 3)
+		brand_text.add_child(word_label)
+	brand.add_child(brand_text)
+	top_bar.add_child(brand)
+
 	_dinar_label = _build_resource_pill(top_bar, "coin_dinar", "1200", true, func(): switch_tab("shop"))
-	_aqeeq_label = _build_resource_pill(top_bar, "gem_aqeeq", "15", false, Callable())
-	_lives_label = _build_resource_pill(top_bar, "heart_life", "3/3", true, func(): switch_tab("shop"))
+	_aqeeq_label = _build_resource_pill(top_bar, "gem_aqeeq", "15", true, func(): switch_tab("shop"))
+	_lives_label = _build_resource_pill(top_bar, "heart_life", "3/3", true, _open_shop_life_refill)
 
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_bar.add_child(spacer)
-
-	# Glossy bright-blue Settings gear button (matching Base Demolish!)
-	var gear := Button.new()
-	gear.custom_minimum_size = Vector2(82, 80)
-	gear.text = "⚙"
-	gear.add_theme_font_size_override("font_size", 42)
-	gear.add_theme_color_override("font_color", Color(1, 1, 1))
-	gear.add_theme_color_override("font_outline_color", OUTLINE_DARK)
-	gear.add_theme_constant_override("outline_size", 6)
-	gear.add_theme_stylebox_override("normal", _glossy_btn_style(Color(0.14, 0.62, 0.98), Color(0.06, 0.34, 0.66), 20, 4))
-	gear.add_theme_stylebox_override("hover", _glossy_btn_style(Color(0.24, 0.70, 1.0), Color(0.08, 0.40, 0.74), 20, 4))
+	var gear := ShopStyle.RoundControlButton.new("gear")
+	gear.name = "SettingsButton"
+	gear.tooltip_text = "Settings"
+	gear.custom_minimum_size = Vector2(70, 62)
+	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gear.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
 		_open_settings()
 	)
 	top_bar.add_child(gear)
 
+
 	# Toast banner
 	_toast_label = _outlined_label("", 25, Color(1.0, 0.98, 0.88), OUTLINE_DARK, 5)
 	_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_toast_label.offset_left = -360
-	_toast_label.offset_right = 360
+	_toast_label.offset_left = -440
+	_toast_label.offset_right = 440
 	_toast_label.offset_top = -335
 	_toast_label.offset_bottom = -275
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -312,25 +390,17 @@ func _build_shell() -> void:
 	_toast_label.visible = false
 	_root.add_child(_toast_label)
 
-	# === GLOSSY OCEAN-BLUE BOTTOM NAVIGATION DOCK ===
-	var dock_bg := Panel.new()
+	# === ORNATE DARK-GOLD BOTTOM NAVIGATION DOCK ===
+	var dock_bg := ShopStyle.HubBar.new(false)
+	dock_bg.name = "BottomTabBar"
 	dock_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	dock_bg.offset_left = 0
 	dock_bg.offset_right = 0
 	dock_bg.offset_top = -154
 	dock_bg.offset_bottom = 0
-	var dock_style := StyleBoxFlat.new()
-	dock_style.bg_color = Color(0.10, 0.54, 0.90)
-	dock_style.border_color = Color(0.45, 0.78, 1.0)
-	dock_style.border_width_top = 6
-	dock_style.border_width_bottom = 0
-	dock_style.shadow_color = Color(0.06, 0.14, 0.26, 0.45)
-	dock_style.shadow_size = 10
-	dock_style.shadow_offset = Vector2(0, -4)
-	dock_bg.add_theme_stylebox_override("panel", dock_style)
 	_root.add_child(dock_bg)
 
-	# 5 icon-driven tabs with Base-Demolish pop-up active icon!
+	# 4 icon-driven tabs with Base-Demolish pop-up active icon!
 	var nav_row := HBoxContainer.new()
 	nav_row.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	nav_row.offset_left = 8
@@ -348,14 +418,14 @@ func _build_shell() -> void:
 		slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		nav_row.add_child(slot)
 
-		var tile := Panel.new()
+		var tile := ShopStyle.DockTile.new()
+		tile.name = "DockPedestal_" + tid
 		tile.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		tile.offset_left = -62
-		tile.offset_right = 62
-		tile.offset_top = 42
-		tile.offset_bottom = 158
-		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_theme_stylebox_override("panel", ArcadeStyle.button_style(ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 28, 4, tid == _active_tab))
+		tile.offset_left = -128
+		tile.offset_right = 128
+		tile.offset_top = 4
+		tile.offset_bottom = 188
+		tile.active = tid == _active_tab
 		slot.add_child(tile)
 
 		var btn := Button.new()
@@ -377,7 +447,8 @@ func _build_shell() -> void:
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(ic)
 
-		var lbl := _outlined_label(str(TAB_LABELS[tid]), 23, Color(1, 1, 1), OUTLINE_DARK, 5)
+		var lbl := _outlined_label(str(TAB_LABELS[tid]), 25, Color("#D8C19A"), Color("#160E08"), 3)
+		lbl.add_theme_font_override("font", ShopStyle.font(true))
 		lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		lbl.offset_top = -42
 		lbl.offset_bottom = -6
@@ -418,44 +489,118 @@ func _build_shell() -> void:
 			bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			bdot.add_child(bl)
 			_badge_nodes[tid] = bdot
-		_nav_slots[tid] = {"icon": ic, "label": lbl}
+		if tid == "shop":
+			_shop_badge = Panel.new()
+			_shop_badge.name = "ShopDailyMissionBadge"
+			_shop_badge.set_anchors_preset(Control.PRESET_CENTER_TOP)
+			_shop_badge.offset_left = 30
+			_shop_badge.offset_right = 76
+			_shop_badge.offset_top = 22
+			_shop_badge.offset_bottom = 68
+			_shop_badge.pivot_offset = Vector2(23, 46)
+			_shop_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var shop_style := StyleBoxFlat.new()
+			shop_style.bg_color = Color(0.91, 0.10, 0.09)
+			shop_style.border_color = Color(1.0, 0.84, 0.25)
+			shop_style.set_border_width_all(4)
+			shop_style.set_corner_radius_all(23)
+			shop_style.shadow_color = Color(0.12, 0.05, 0.02, 0.65)
+			shop_style.shadow_size = 4
+			shop_style.shadow_offset = Vector2(0, 3)
+			shop_style.anti_aliasing = true
+			_shop_badge.add_theme_stylebox_override("panel", shop_style)
+			_shop_badge.set_meta("arcade_card", true)
+			_shop_badge.visible = false
+			slot.add_child(_shop_badge)
+			_shop_badge_label = _outlined_label("!", 25, Color.WHITE, Color(0.40, 0.03, 0.02), 3)
+			_shop_badge_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+			_shop_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_shop_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			_shop_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_shop_badge.add_child(_shop_badge_label)
+			_badge_nodes["shop"] = _shop_badge
+		_nav_slots[tid] = {"icon": ic, "label": lbl, "tile": tile}
 
 func _build_resource_pill(parent: HBoxContainer, icon_alias: String, initial_txt: String, has_plus: bool, plus_cb: Callable) -> Label:
+	var column := ShopStyle.ResourceColumn.new()
+	column.custom_minimum_size = Vector2(210, 58)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(column)
+
 	var pill := PanelContainer.new()
-	pill.custom_minimum_size = Vector2(165 if not has_plus else 230, 68)
-	pill.add_theme_stylebox_override("panel", _style(Color(0.99, 0.99, 1.0, 0.96), OUTLINE_DARK, 32, 4, 10, 6, 3))
-	parent.add_child(pill)
+	pill.name = "Resource_" + icon_alias
+	pill.set_meta("arcade_card", true)
+	var st := _style(Color("#2B1D11"), Color("#C89B3C"), 30, 2, 10, 5, 2)
+	st.shadow_color = Color(0, 0, 0, 0.45)
+	pill.add_theme_stylebox_override("panel", st)
+	column.pill = pill
+	column.add_child(pill)
 
 	var hb := HBoxContainer.new()
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	hb.add_theme_constant_override("separation", 8)
+	hb.add_theme_constant_override("separation", 5)
 	pill.add_child(hb)
-
-	hb.add_child(_icon(icon_alias, Vector2(44, 44)))
+	var ic := _icon(icon_alias, Vector2(40, 40))
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(ic)
 
 	var lbl := Label.new()
 	lbl.text = initial_txt
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 26)
-	lbl.add_theme_color_override("font_color", Color(0.14, 0.18, 0.26))
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_override("font", ShopStyle.font(false))
+	lbl.add_theme_font_size_override("font_size", 27)
+	lbl.add_theme_color_override("font_color", Color("#FFF0CC"))
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(lbl)
 
 	if has_plus:
-		var pbtn := TextureButton.new()
-		pbtn.custom_minimum_size = Vector2(48, 48)
-		pbtn.ignore_texture_size = true
-		pbtn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		var ptex := AssetLoader.load_texture(["btn_plus_gold"], "ui")
-		if ptex != null:
-			pbtn.texture_normal = ptex
+		var pbtn := ShopStyle.RoundControlButton.new("plus")
+		pbtn.name = "Plus_" + icon_alias
+		pbtn.custom_minimum_size = Vector2(36, 36)
+		pbtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pbtn.tooltip_text = "Life Refill" if icon_alias == "heart_life" else "Open Shop"
 		pbtn.pressed.connect(func():
 			AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
 			if plus_cb.is_valid():
 				plus_cb.call()
 		)
 		hb.add_child(pbtn)
+	if icon_alias == "heart_life":
+		_life_regen_label = ShopStyle.label("", 18, ShopStyle.GOLD, true)
+		_life_regen_label.name = "LifeRegenCountdown"
+		_life_regen_label.visible = false
+		var timer_style := _style(Color("#1A120B"), Color("#C89B3C"), 10, 1, 6, 0, 0)
+		_life_regen_label.add_theme_stylebox_override("normal", timer_style)
+		column.timer = _life_regen_label
+		column.add_child(_life_regen_label)
 	return lbl
+
+func _open_shop_life_refill() -> void:
+	_close_weapon_detail()
+	switch_tab("shop")
+	await get_tree().process_frame
+	if _active_tab != "shop":
+		return
+	var life := _page_container.find_child("Essential_life_refill", true, false) as Control
+	if life != null:
+		var tw := life.create_tween()
+		tw.tween_property(life, "modulate", Color(1.45, 1.30, 1.05), 0.18)
+		tw.tween_property(life, "modulate", Color.WHITE, 0.35)
+
+func _fit_resource_label(lbl: Label) -> void:
+	var fs := 27
+	if lbl.text.length() >= 7:
+		fs = 19
+	elif lbl.text.length() == 6:
+		fs = 22
+	elif lbl.text.length() == 5:
+		fs = 25
+	lbl.add_theme_font_size_override("font_size", fs)
 
 func _refresh_top_bar() -> void:
 	if _dinar_label == null:
@@ -463,38 +608,48 @@ func _refresh_top_bar() -> void:
 	var sec_left := SaveManager.update_life_regen()
 	_dinar_label.text = str(int(SaveManager.data.get("dinar", 0)))
 	_aqeeq_label.text = str(int(SaveManager.data.get("aqeeq", 0)))
+	_fit_resource_label(_dinar_label)
+	_fit_resource_label(_aqeeq_label)
 	var lives := int(SaveManager.data.get("lives", 3))
-	if lives < SaveManager.MAX_LIVES and sec_left > 0:
-		var mins: int = int(sec_left / 60)
-		var secs: int = int(sec_left % 60)
-		_lives_label.text = "%d • %02d:%02d" % [lives, mins, secs]
-	else:
-		_lives_label.text = "%d/3" % lives
+	_lives_label.text = "%d/%d" % [lives, SaveManager.MAX_LIVES]
+	if is_instance_valid(_life_regen_label):
+		_life_regen_label.visible = lives < SaveManager.MAX_LIVES and sec_left > 0
+		if _life_regen_label.visible:
+			_life_regen_label.text = "+1 life in %02d:%02d" % [int(sec_left / 60), int(sec_left % 60)]
 
 func switch_tab(tab_id: String) -> void:
+	# Compatibility for callers that still request the former upgrades page.
+	if tab_id == "upgrades":
+		tab_id = "weapons"
 	if not TAB_ORDER.has(tab_id):
 		return
+	_close_weapon_detail()
+	_close_card_modal()
 	_active_tab = tab_id
 	for tid: String in TAB_ORDER:
 		var entry: Dictionary = _nav_slots.get(tid, {})
 		var ic: TextureRect = entry.get("icon")
 		var lbl: Label = entry.get("label")
 		if ic != null and lbl != null:
-			if tid == tab_id:
-				# Pop active icon boldly above the top edge of the blue dock!
-				ic.offset_top = 4
-				ic.offset_bottom = 108
-				ic.scale = Vector2(1.28, 1.28)
+			var active := tid == tab_id
+			var tile: Control = entry.get("tile")
+			if tile != null:
+				tile.set("active", active)
+			if active:
+				ic.offset_top = 12
+				ic.offset_bottom = 116
+				ic.scale = Vector2(1.08, 1.08)
 				if tid == "home":
-					_ribat_base_scale = 1.28
-				lbl.visible = true
+					_ribat_base_scale = 1.08
+				lbl.add_theme_color_override("font_color", Color("#FFE5A0"))
 			else:
-				ic.offset_top = 56
-				ic.offset_bottom = 160
-				ic.scale = Vector2(0.92, 0.92)
+				ic.offset_top = 48
+				ic.offset_bottom = 152
+				ic.scale = Vector2(0.88, 0.88)
 				if tid == "home":
-					_ribat_base_scale = 0.92
-				lbl.visible = false
+					_ribat_base_scale = 0.88
+				lbl.add_theme_color_override("font_color", Color("#D8C19A"))
+			lbl.visible = true
 	_rebuild_active_page()
 
 func _polish_arcade_buttons(root: Node) -> void:
@@ -533,20 +688,32 @@ func _polish_arcade_buttons(root: Node) -> void:
 func _rebuild_active_page() -> void:
 	if _page_container == null:
 		return
+	var previous_scroll := 0
+	if _active_tab == "weapons" and is_instance_valid(_weapons_scroll) and _weapons_scroll.is_inside_tree():
+		previous_scroll = _weapons_scroll.scroll_vertical
+	_weapons_scroll = null
 	_active_pin_node = null
+	_weapon_recharge_ui.clear()
 	for c in _page_container.get_children():
+		_page_container.remove_child(c)
 		c.queue_free()
 	match _active_tab:
 		"home":
 			_build_campaign_map_home()
 		"weapons":
 			_build_weapons_page()
-		"upgrades":
-			_build_upgrades_page()
 		"wanted":
 			_build_wanted_page()
 		"shop":
 			_build_shop_page()
+	if _active_tab == "weapons" and previous_scroll > 0 and _weapons_scroll != null:
+		_restore_weapons_scroll(_weapons_scroll, previous_scroll)
+	if is_weapon_detail_open():
+		if _active_tab == "weapons":
+			_refresh_weapon_detail()
+		else:
+			_close_weapon_detail()
+	_refresh_shop_badge()
 	call_deferred("_polish_arcade_buttons", self)
 
 # ==============================================================================
@@ -565,6 +732,7 @@ func _build_campaign_map_home() -> void:
 
 	_map_scroll = ScrollContainer.new()
 	_map_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_map_scroll.offset_top = 0
 	_map_scroll.offset_bottom = -148
 	_map_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_map_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -586,6 +754,7 @@ func _build_campaign_map_home() -> void:
 			var bg := TextureRect.new()
 			bg.texture = tile_tex
 			bg.position = Vector2(0, ti * 1920.0)
+			bg.z_index = -2000
 			bg.size = Vector2(1080, 1920)
 			bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			bg.stretch_mode = TextureRect.STRETCH_SCALE
@@ -597,7 +766,7 @@ func _build_campaign_map_home() -> void:
 	trail.size = Vector2(1080, map_h)
 	trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	trail.completed_count = maxi(0, highest - 1)
-	trail.z_index = -1
+	trail.z_index = -2001
 	canvas.add_child(trail)
 
 	var pts: Array[Vector2] = []
@@ -655,7 +824,7 @@ func _build_campaign_map_home() -> void:
 		# v0.15.4: preceding (lower-numbered) levels always draw in front of the higher-numbered
 		# levels above them, so a lower island/pin is never hidden behind the next castle up.
 		node_btn.z_as_relative = false
-		node_btn.z_index = clampi(max_shown - lv_i, 0, 400)
+		node_btn.z_index = -1500 + clampi(max_shown - lv_i, 0, 400)
 
 		# Illustrated miniature desert ribat island (larger on Boss citadels!)
 		var isl_w: float = 310.0 if is_boss else 270.0
@@ -731,8 +900,8 @@ func _build_campaign_map_home() -> void:
 	logo.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	logo.offset_left = -180
 	logo.offset_right = 180
-	logo.offset_top = 132
-	logo.offset_bottom = 300
+	logo.offset_top = 136
+	logo.offset_bottom = 304
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page_container.add_child(logo)
 
@@ -866,7 +1035,7 @@ func _make_subtab_vbox(title_text: String) -> VBoxContainer:
 	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vb.offset_left = 22
 	vb.offset_right = -22
-	vb.offset_top = 146
+	vb.offset_top = 160
 	vb.offset_bottom = -176
 	vb.add_theme_constant_override("separation", 14)
 	_page_container.add_child(vb)
@@ -887,8 +1056,8 @@ func _make_parchment_frame(title_text: String) -> VBoxContainer:
 	outer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	outer.offset_left = 18
 	outer.offset_right = -18
-	outer.offset_top = 142
-	outer.offset_bottom = -172
+	outer.offset_top = 158
+	outer.offset_bottom = -194
 	var ost := StyleBoxFlat.new()
 	ost.bg_color = Color(0.91, 0.80, 0.62, 0.98)
 	ost.border_color = Color(0.36, 0.23, 0.11)
@@ -973,7 +1142,7 @@ func _load_ui_subpath(rel_path: String) -> Texture2D:
 	return null
 
 # ==============================================================================
-# TAB 1: WEAPONS (SELECT WEAPON PARCHMENT CARD GRID — UNLOCKED ONLY!)
+# TAB 1: WEAPONS (WEAPON GRID, RECHARGE & UPGRADES)
 # ==============================================================================
 const WEAPON_RIBBON_COLORS := {
 	"standard": Color(0.08, 0.22, 0.34),
@@ -1001,195 +1170,213 @@ const WEAPON_BEST_TAGS := {
 	"flash": ["INFANTRY", "DRONE"],
 }
 
+func _make_quartermaster_page(page_name: String, title_text: String, subtitle: String) -> VBoxContainer:
+	var backdrop := TextureRect.new()
+	backdrop.name = page_name + "Backdrop"
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.texture = load("res://assets/ui/shop/shop_bg.png")
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page_container.add_child(backdrop)
+
+	var vb := ShopStyle.vbox(12)
+	vb.name = page_name + "Page"
+	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vb.offset_left = 24
+	vb.offset_right = -24
+	vb.offset_top = 158
+	vb.offset_bottom = -194
+	_page_container.add_child(vb)
+
+	var header := ShopStyle.Frame.new("header", Vector4(100, 10, 100, 10))
+	header.name = page_name + "Header"
+	header.custom_minimum_size.y = 104
+	var hv := ShopStyle.vbox(0)
+	hv.alignment = BoxContainer.ALIGNMENT_CENTER
+	var title: Label = ShopStyle.label("❖  " + title_text + "  ❖", 43, ShopStyle.GOLD, true, true)
+	title.add_theme_color_override("font_outline_color", Color("#0C0804"))
+	title.add_theme_constant_override("outline_size", 3)
+	hv.add_child(title)
+	hv.add_child(ShopStyle.label("❖  " + subtitle + "  ❖", 21, Color("#CDB17D"), true))
+	header.set_body(hv)
+	vb.add_child(header)
+	return vb
+
+func _decorate_quartermaster_modal(panel: PanelContainer, padding: int) -> void:
+	var deco := ShopStyle.Frame.new("modal", Vector4.ZERO)
+	deco.name = "QuartermasterModalFrame"
+	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var parent := panel.get_parent()
+	parent.add_child(deco)
+	parent.move_child(deco, panel.get_index())
+	deco.anchor_left = panel.anchor_left
+	deco.anchor_top = panel.anchor_top
+	deco.anchor_right = panel.anchor_right
+	deco.anchor_bottom = panel.anchor_bottom
+	deco.offset_left = panel.offset_left
+	deco.offset_top = panel.offset_top
+	deco.offset_right = panel.offset_right
+	deco.offset_bottom = panel.offset_bottom
+	var st := StyleBoxEmpty.new()
+	st.content_margin_left = padding
+	st.content_margin_right = padding
+	st.content_margin_top = padding
+	st.content_margin_bottom = padding
+	panel.set_meta("arcade_card", true)
+	panel.add_theme_stylebox_override("panel", st)
+	var sync := func():
+		deco.position = panel.position
+		deco.size = panel.size
+	panel.resized.connect(sync)
+
+func _qm_art_panel(art: TextureRect) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.set_meta("arcade_card", true)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", _style(Color("#21170E"), Color("#8E682E"), 10, 2, 3, 3))
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.clip_contents = true
+	panel.clip_contents = true
+	panel.add_child(art)
+	return panel
+
 func _build_weapons_page() -> void:
-	var vb := _make_parchment_frame("SELECT WEAPON")
+	var vb := _make_quartermaster_page("Weapons", "ARMORY", "ORDNANCE · UPGRADE · RECHARGE")
+	_weapon_recharge_ui.clear()
+	SaveManager.sync_weapon_recharges(GameData.weapons_by_id)
 	var eq_id: String = str(SaveManager.data.get("selected_weapon", "standard"))
-	if _pending_weapon_id == "" or not SaveManager.is_weapon_unlocked(_pending_weapon_id):
-		_pending_weapon_id = eq_id
+	_pending_weapon_id = eq_id
 
 	var unlocked_weapons: Array = SaveManager.get_unlocked_weapons()
 	var unseen_ids: Array = SaveManager.get_unseen_unlocked_weapons()
 	_last_weapon_reveal_ids = unseen_ids.duplicate()
 	_visible_weapon_card_count = unlocked_weapons.size()
 
+	var hint_row := HBoxContainer.new()
+	hint_row.add_theme_constant_override("separation", 12)
+	vb.add_child(hint_row)
+	var hint_panel := ShopStyle.Frame.new("essential", Vector4(16, 8, 16, 8))
+	hint_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_panel.custom_minimum_size.y = 58
+	hint_row.add_child(hint_panel)
+	var hint: Label = ShopStyle.label("Tap a weapon for details, recharge & upgrades", 22, ShopStyle.CREAM)
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_panel.set_body(hint)
+	var tokens := int(SaveManager.data.get("upgrade_tokens", 0))
+	var token_pill := ShopStyle.Frame.new("essential", Vector4(12, 4, 16, 4))
+	token_pill.name = "UpgradeTokenBadge"
+	token_pill.custom_minimum_size = Vector2(220, 58)
+	var token_row := ShopStyle.hbox(8)
+	token_row.add_child(ShopStyle.art(load("res://assets/ui/shop/essential_token.png"), Vector2(48, 48)))
+	var token_label: Label = ShopStyle.label("Tokens: %d" % tokens, 23, ShopStyle.GOLD, true)
+	token_label.clip_text = false
+	token_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	token_row.add_child(token_label)
+	token_pill.set_body(token_row)
+	hint_row.add_child(token_pill)
+
 	var scroll := ScrollContainer.new()
+	scroll.name = "WeaponsScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	vb.add_child(scroll)
+	_weapons_scroll = scroll
+
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_left", 6)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 14)
+	scroll.add_child(margin)
+
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 22)
+	margin.add_child(list)
 
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 14)
-	scroll.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 18)
+	list.add_child(grid)
 
 	var reveal_idx := 0
 	for w in unlocked_weapons:
 		var wid: String = str(w["id"])
-		var is_sel := (wid == _pending_weapon_id)
 		var is_eq := (wid == eq_id)
-		var dmg := int(round(SaveManager.get_weapon_damage(wid)))
 		var wlv := SaveManager.get_weapon_level(wid)
-		var ribbon_col: Color = WEAPON_RIBBON_COLORS.get(wid, Color(0.12, 0.22, 0.34))
-
-		var card := PanelContainer.new()
+		var card := ShopStyle.Frame.new("equipped" if is_eq else "pack", Vector4(16, 16, 16, 16))
+		card.name = "WeaponCard_" + wid
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size = Vector2(0, 384)
-		card.pivot_offset = Vector2(230, 172)
-		var cst := StyleBoxFlat.new()
-		cst.bg_color = Color(0.933, 0.812, 0.627)
-		cst.border_color = Color(0.98, 0.78, 0.14) if is_sel else Color(0.46, 0.34, 0.20)
-		cst.set_border_width_all(6 if is_sel else 3)
-		cst.set_corner_radius_all(14)
-		cst.content_margin_left = 10
-		cst.content_margin_right = 10
-		cst.content_margin_top = 10
-		cst.content_margin_bottom = 10
-		if is_sel:
-			cst.shadow_color = Color(0.98, 0.76, 0.12, 0.55)
-			cst.shadow_size = 8
-		card.add_theme_stylebox_override("panel", cst)
+		card.custom_minimum_size = Vector2(0, 400)
+		card.pivot_offset = Vector2(230, 175)
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		grid.add_child(card)
 
 		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 8)
-		card.add_child(cv)
+		cv.add_theme_constant_override("separation", 10)
+		card.set_body(cv)
 
-		# Colored top title ribbon
-		var rib := PanelContainer.new()
-		var rst := StyleBoxFlat.new()
-		rst.bg_color = ribbon_col
-		rst.border_color = Color(0.90, 0.76, 0.42) if is_sel else Color(0.20, 0.14, 0.08)
-		rst.set_border_width_all(2)
-		rst.set_corner_radius_all(8)
-		rst.content_margin_left = 8
-		rst.content_margin_right = 8
-		rst.content_margin_top = 6
-		rst.content_margin_bottom = 6
-		rib.add_theme_stylebox_override("panel", rst)
-		cv.add_child(rib)
+		var rlbl: Label = ShopStyle.label(str(w.get("name", wid)).to_upper(), 26, ShopStyle.GOLD, true, true)
+		rlbl.custom_minimum_size.y = 38
+		cv.add_child(rlbl)
 
-		var rlbl := Label.new()
-		var wname := str(w.get("name", wid)).to_upper()
-		rlbl.text = wname + ("  ★" if is_eq else "")
-		rlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rlbl.add_theme_font_size_override("font_size", 22)
-		rlbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
-		rib.add_child(rlbl)
+		var art_holder := Control.new()
+		art_holder.custom_minimum_size = Vector2(0, 235)
+		art_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		cv.add_child(art_holder)
+		var art_box := _wd_art(wid)
+		var art_panel := _qm_art_panel(art_box)
+		art_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+		art_holder.add_child(art_panel)
 
-		# Extracted illustrated shell artwork
-		var art_box := TextureRect.new()
-		art_box.custom_minimum_size = Vector2(0, 146)
-		art_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		art_box.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art_box.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var wtex := _load_ui_subpath("weapon_cards/" + wid + ".png")
-		if wtex == null:
-			wtex = AssetLoader.load_texture(["weapon_" + wid], "ui")
-		art_box.texture = wtex
-		cv.add_child(art_box)
+		if is_eq:
+			var eq_badge := _wd_badge("★ EQUIPPED", Color("#E8BE5C"), Color("#281806"), 19)
+			eq_badge.position = Vector2(8, 8)
+			art_holder.add_child(eq_badge)
 
-		# DAMAGE row with 6 segmented red/brown pips + bold damage number
-		var dmg_row := HBoxContainer.new()
-		dmg_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		dmg_row.add_theme_constant_override("separation", 6)
-		cv.add_child(dmg_row)
+		var badges := HBoxContainer.new()
+		badges.add_theme_constant_override("separation", 10)
+		cv.add_child(badges)
+		var level_badge := _wd_badge("Lv %d" % wlv, Color("#3D2B17"), ShopStyle.GOLD, 23)
+		level_badge.name = "LevelBadge"
+		level_badge.custom_minimum_size = Vector2(112, 52)
+		badges.add_child(level_badge)
 
-		var dlbl := Label.new()
-		dlbl.text = "DAMAGE"
-		dlbl.add_theme_font_size_override("font_size", 17)
-		dlbl.add_theme_color_override("font_color", Color(0.24, 0.16, 0.08))
-		dmg_row.add_child(dlbl)
+		var status_pill := PanelContainer.new()
+		status_pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		status_pill.custom_minimum_size = Vector2(0, 52)
+		status_pill.set_meta("arcade_card", true)
+		badges.add_child(status_pill)
+		var status := _wd_label("", 22, Color.WHITE, true)
+		status_pill.add_child(status)
 
-		var pips_filled: int = clampi(int(round(float(dmg) / 34.0)), 1, 6)
-		for pi in range(6):
-			var pip := Panel.new()
-			pip.custom_minimum_size = Vector2(20, 18)
-			var pst := StyleBoxFlat.new()
-			pst.bg_color = Color(0.84, 0.24, 0.12) if pi < pips_filled else Color(0.40, 0.28, 0.18)
-			pst.border_color = Color(0.22, 0.14, 0.08)
-			pst.set_border_width_all(2)
-			pst.set_corner_radius_all(3)
-			pip.add_theme_stylebox_override("panel", pst)
-			dmg_row.add_child(pip)
+		if SaveManager.is_recharging_weapon(wid):
+			_weapon_recharge_ui[wid] = {"status": status, "pill": status_pill}
+			_refresh_weapon_recharge_card(wid)
+		else:
+			status.text = "Unlimited • Ready"
+			status.add_theme_color_override("font_color", Color(0.80, 1.0, 0.70))
+			status_pill.add_theme_stylebox_override("panel", _style(Color("#1D351C"), Color("#668A3D"), 10, 2, 6, 3))
 
-		var dnum := Label.new()
-		dnum.text = str(dmg)
-		dnum.add_theme_font_size_override("font_size", 24)
-		dnum.add_theme_color_override("font_color", Color(0.18, 0.12, 0.06))
-		dmg_row.add_child(dnum)
-
-		# Per-level strategic ammo limit pill
-		var lim := int(w.get("per_level_limit", -1))
-		var lim_pill := PanelContainer.new()
-		var lpst := StyleBoxFlat.new()
-		lpst.bg_color = Color(0.10, 0.24, 0.36) if lim < 0 else Color(0.56, 0.16, 0.10)
-		lpst.border_color = Color(0.88, 0.72, 0.28)
-		lpst.set_border_width_all(2)
-		lpst.set_corner_radius_all(8)
-		lpst.content_margin_left = 8
-		lpst.content_margin_right = 8
-		lpst.content_margin_top = 3
-		lpst.content_margin_bottom = 3
-		lim_pill.add_theme_stylebox_override("panel", lpst)
-		cv.add_child(lim_pill)
-
-		var lim_lbl := Label.new()
-		lim_lbl.text = "CORE  •  ALL SHOTS" if lim < 0 else ("LIMIT: %d / LEVEL" % lim)
-		lim_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lim_lbl.add_theme_font_size_override("font_size", 16)
-		lim_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.72))
-		lim_pill.add_child(lim_lbl)
-
-		# BEST AGAINST: row with two styled material/target badges
-		var ba_lbl := Label.new()
-		ba_lbl.text = "BEST AGAINST:  •  LV %d" % wlv
-		ba_lbl.add_theme_font_size_override("font_size", 15)
-		ba_lbl.add_theme_color_override("font_color", Color(0.32, 0.22, 0.12))
-		cv.add_child(ba_lbl)
-
-		var tag_row := HBoxContainer.new()
-		tag_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		tag_row.add_theme_constant_override("separation", 8)
-		cv.add_child(tag_row)
-
-		var tags: Array = WEAPON_BEST_TAGS.get(wid, ["LIGHT", "STONE"])
-		for tg in tags:
-			var tpanel := PanelContainer.new()
-			tpanel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			var tst := StyleBoxFlat.new()
-			tst.bg_color = Color(0.36, 0.30, 0.24)
-			tst.border_color = Color(0.20, 0.15, 0.10)
-			tst.set_border_width_all(2)
-			tst.set_corner_radius_all(6)
-			tst.content_margin_left = 8
-			tst.content_margin_right = 8
-			tst.content_margin_top = 4
-			tst.content_margin_bottom = 4
-			tpanel.add_theme_stylebox_override("panel", tst)
-			tag_row.add_child(tpanel)
-
-			var tlbl := Label.new()
-			tlbl.text = str(tg)
-			tlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			tlbl.add_theme_font_size_override("font_size", 16)
-			tlbl.add_theme_color_override("font_color", Color(0.98, 0.94, 0.84))
-			tpanel.add_child(tlbl)
-
-		# Click overlay button covering the card
+		_wd_ignore_mouse(cv)
 		var pick_btn := Button.new()
+		pick_btn.name = "OpenWeapon_" + wid
 		pick_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 		pick_btn.flat = true
+		pick_btn.focus_mode = Control.FOCUS_NONE
 		pick_btn.mouse_filter = Control.MOUSE_FILTER_PASS
+		pick_btn.tooltip_text = "View %s" % str(w.get("name", wid))
 		var target_wid := wid
 		pick_btn.pressed.connect(func():
 			AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
-			_pending_weapon_id = target_wid
-			_rebuild_active_page()
+			_open_weapon_detail(target_wid)
 		)
-		card.add_child(pick_btn)
+		card.add_overlay(pick_btn)
 
 		if unseen_ids.has(wid):
 			_animate_card_pop(card, float(reveal_idx) * 0.12)
@@ -1198,154 +1385,649 @@ func _build_weapons_page() -> void:
 	if not unseen_ids.is_empty():
 		SaveManager.mark_weapons_seen(unseen_ids)
 
-	# Bottom action bar with chunky beveled green CONFIRM / EQUIPPED button
-	var bar := HBoxContainer.new()
-	bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	bar.add_theme_constant_override("separation", 16)
-	vb.add_child(bar)
+	var locked: Array = []
+	for w in GameData.weapons:
+		if not SaveManager.is_weapon_unlocked(str(w["id"])):
+			locked.append(w)
+	if not locked.is_empty():
+		var locked_panel := ShopStyle.Frame.new("panel", Vector4(16, 16, 16, 16))
+		locked_panel.name = "LockedWeapons"
+		list.add_child(locked_panel)
+		var locked_box := ShopStyle.vbox(14)
+		locked_panel.set_body(locked_box)
+		locked_box.add_child(ShopStyle.label("—  ❖  UNLOCK WITH CAMPAIGN PROGRESS  ❖  —", 23, ShopStyle.GOLD, true, true))
+		var locked_grid := GridContainer.new()
+		locked_grid.columns = 2
+		locked_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		locked_grid.add_theme_constant_override("h_separation", 12)
+		locked_grid.add_theme_constant_override("v_separation", 12)
+		locked_grid.mouse_filter = Control.MOUSE_FILTER_PASS
+		locked_box.add_child(locked_grid)
+		for w in locked:
+			var wid := str(w["id"])
+			var lp := ShopStyle.Frame.new("locked", Vector4(12, 10, 12, 10))
+			lp.name = "LockedWeapon_" + wid
+			lp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			locked_grid.add_child(lp)
+			var row := ShopStyle.hbox(12)
+			lp.set_body(row)
+			var ic := _wd_art(wid)
+			ic.custom_minimum_size = Vector2(112, 64)
+			ic.modulate = Color(0.62, 0.57, 0.50, 0.85)
+			row.add_child(ic)
+			var info := ShopStyle.vbox(2)
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_child(info)
+			info.add_child(ShopStyle.label(str(w.get("name", wid)), 22, ShopStyle.CREAM))
+			info.add_child(ShopStyle.label("Locked • Level %d" % int(w.get("unlock_level", 1)), 19, Color("#CDB17D")))
 
-	var confirm_btn := Button.new()
-	confirm_btn.custom_minimum_size = Vector2(420, 74)
-	var is_already_eq := (_pending_weapon_id == eq_id)
-	confirm_btn.text = "✓ EQUIPPED" if is_already_eq else "CONFIRM"
-	confirm_btn.add_theme_font_size_override("font_size", 32)
-	confirm_btn.add_theme_color_override("font_color", Color(1, 1, 1))
-	confirm_btn.add_theme_color_override("font_outline_color", OUTLINE_DARK)
-	confirm_btn.add_theme_constant_override("outline_size", 6)
-	confirm_btn.add_theme_stylebox_override("normal", _glossy_btn_style(
-		Color(0.16, 0.56, 0.22) if is_already_eq else Color(0.22, 0.72, 0.18),
-		Color(0.08, 0.34, 0.12),
-		16, 4
+func _refresh_weapon_recharge_card(wid: String) -> void:
+	if not _weapon_recharge_ui.has(wid):
+		return
+	var entry: Dictionary = _weapon_recharge_ui[wid]
+	var status = entry.get("status")
+	var pill = entry.get("pill")
+	if not is_instance_valid(status) or not is_instance_valid(pill):
+		return
+	var w := GameData.get_weapon(wid)
+	var charges := SaveManager.get_weapon_charges(wid)
+	var max_c := int(w.get("max_charges", 1))
+	var full := charges >= max_c
+	if full:
+		(status as Label).text = "Ready • %d/%d" % [charges, max_c]
+		(status as Label).add_theme_color_override("font_color", Color(0.80, 1.0, 0.70))
+	else:
+		var timer := SaveManager.format_recharge_time(SaveManager.get_weapon_recharge_remaining_sec(wid))
+		(status as Label).text = "%d/%d • %s" % [charges, max_c, timer]
+		(status as Label).add_theme_color_override("font_color", Color(1.0, 0.90, 0.52))
+	(pill as PanelContainer).add_theme_stylebox_override("panel", _style(
+		Color("#1D351C") if full else Color("#35213D"),
+		Color("#668A3D") if full else Color("#A77D32"),
+		10, 2, 6, 3
 	))
-	confirm_btn.pressed.connect(func():
-		AudioManager.play_sfx("ui_click", -2.0, 0.05, 30)
-		var sel_w := GameData.get_weapon(_pending_weapon_id)
-		SaveManager.select_weapon(_pending_weapon_id)
-		weapon_selected.emit(_pending_weapon_id)
-		_show_toast("Equipped %s!" % str(sel_w.get("name", _pending_weapon_id)))
-	)
-	bar.add_child(confirm_btn)
+
+func _restore_weapons_scroll(scroll: ScrollContainer, value: int) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(scroll) and scroll == _weapons_scroll:
+		scroll.scroll_vertical = value
 
 # ==============================================================================
-# TAB 2: UPGRADES (WARM PARCHMENT + GLOSSY GREEN UPGRADE CARDS)
+# WEAPON DETAIL OVERLAY: INFO + RECHARGE + UPGRADES + EQUIP
 # ==============================================================================
-func _build_upgrades_page() -> void:
-	var tokens := int(SaveManager.data.get("upgrade_tokens", 0))
-	var vb := _make_subtab_vbox("ORDNANCE UPGRADES • TOKENS: %d" % tokens)
+func _wd_label(txt: String, font_sz: int, col: Color, centered: bool = false, wrap: bool = false) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_override("font", ShopStyle.font(false))
+	l.add_theme_font_size_override("font_size", font_sz)
+	l.add_theme_color_override("font_color", col)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if centered:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+func _wd_panel(bg: Color, border: Color, radius: int = 16, pad: int = 16) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.set_meta("arcade_card", true)
+	var st := _style(bg, border, mini(radius, 10), 2, pad, 12)
+	st.shadow_color = Color(0, 0, 0, 0.35)
+	st.shadow_size = 3
+	p.add_theme_stylebox_override("panel", st)
+	p.draw.connect(func():
+		if p.size.x > 20 and p.size.y > 20:
+			p.draw_rect(Rect2(Vector2(5, 5), p.size - Vector2(10, 10)), Color(border.r, border.g, border.b, 0.28), false, 1.0)
+			for corner in [Vector2(5, 5), Vector2(p.size.x - 5, 5), Vector2(5, p.size.y - 5), p.size - Vector2(5, 5)]:
+				ShopStyle.diamond(p, corner, 3.5, border)
+	)
+	return p
+
+func _wd_badge(txt: String, bg: Color, fg: Color, font_sz: int = 21) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.set_meta("arcade_card", true)
+	p.add_theme_stylebox_override("panel", _style(bg, Color("#C89B3C") if bg.v < 0.65 else Color("#FFE5A0"), 8, 1, 12, 5))
+	p.add_child(_wd_label(txt, font_sz, fg, true))
+	return p
+
+func _wd_ignore_mouse(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in node.get_children():
+		_wd_ignore_mouse(c)
+
+func _wd_art(wid: String) -> TextureRect:
+	var art := TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var blended := "res://assets/ui/shop/weapon_art/" + wid + ".png"
+	if ResourceLoader.exists(blended):
+		art.texture = load(blended)
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		return art
+	var tex := _load_ui_subpath("weapon_cards/" + wid + ".png")
+	if tex == null:
+		tex = AssetLoader.load_texture(["weapon_" + wid], "ui")
+	if tex != null and _load_ui_subpath("weapon_cards/" + wid + ".png") == tex:
+		# The illustrated cards include a remnant of their original title ribbon.
+		var cropped := AtlasTexture.new()
+		cropped.atlas = tex
+		cropped.region = Rect2(0, 7, tex.get_width(), tex.get_height() - 7)
+		cropped.filter_clip = true
+		tex = cropped
+	art.texture = tex
+	return art
+
+func _wd_button(node_name: String, txt: String, fill: Color, lip: Color, cb: Callable, icon_alias: String = "", height: int = 76, font_sz: int = 28) -> Button:
+	var kind := "gold"
+	if node_name == "WeaponDetailRecharge":
+		kind = "purple"
+	elif node_name == "WeaponDetailUpgrade":
+		kind = "green"
+	if txt == "MAX LEVEL" or txt == "✓ EQUIPPED":
+		kind = "muted"
+	var b: Button = ShopStyle.button(node_name, txt, kind, height, font_sz)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(cb)
+	if icon_alias != "":
+		b.text = ""
+		var center := CenterContainer.new()
+		center.set_anchors_preset(Control.PRESET_FULL_RECT)
+		center.offset_bottom = -5
+		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(center)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		center.add_child(row)
+		var col := Color("#281806") if kind == "gold" else Color.WHITE
+		var l: Label = ShopStyle.label(txt, font_sz, col, true)
+		l.clip_text = false
+		if kind != "gold":
+			l.add_theme_color_override("font_outline_color", Color("#3D185C") if kind == "purple" else Color("#14551A"))
+			l.add_theme_constant_override("outline_size", 4)
+		else:
+			l.add_theme_color_override("font_shadow_color", Color(1, 0.93, 0.65, 0.5))
+		row.add_child(l)
+		row.add_child(_icon(icon_alias, Vector2(38, 38)))
+		_wd_ignore_mouse(center)
+	return b
+
+func _build_weapon_detail_modal() -> void:
+	_weapon_detail_bg = ColorRect.new()
+	_weapon_detail_bg.name = "WeaponDetailOverlay"
+	_weapon_detail_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_weapon_detail_bg.color = Color(0.03, 0.025, 0.02, 0.76)
+	_weapon_detail_bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	_weapon_detail_bg.visible = false
+	_root.add_child(_weapon_detail_bg)
+	_weapon_detail_bg.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_weapon_backdrop_pressed = true
+			elif _weapon_backdrop_pressed:
+				_weapon_backdrop_pressed = false
+				_close_weapon_detail()
+			_weapon_detail_bg.accept_event()
+	)
+
+	_weapon_detail_frame = PanelContainer.new()
+	_weapon_detail_frame.name = "WeaponDetailFrame"
+	_weapon_detail_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_weapon_detail_frame.offset_left = 48
+	_weapon_detail_frame.offset_right = -48
+	_weapon_detail_frame.offset_top = 160
+	_weapon_detail_frame.offset_bottom = -42
+	_weapon_detail_frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	_weapon_detail_frame.set_meta("arcade_card", true)
+	var fs := _style(Color(0.20, 0.135, 0.085), Color(0.94, 0.73, 0.30), 28, 5, 26, 20, 14)
+	fs.border_width_bottom = 9
+	_weapon_detail_frame.add_theme_stylebox_override("panel", fs)
+	_weapon_detail_bg.add_child(_weapon_detail_frame)
+	_decorate_quartermaster_modal(_weapon_detail_frame, 26)
+
+	var sheen := TextureRect.new()
+	sheen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheen.stretch_mode = TextureRect.STRETCH_SCALE
+	sheen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.22, 1.0])
+	gradient.colors = PackedColorArray([Color(1.0, 0.82, 0.52, 0.13), Color(1.0, 0.82, 0.52, 0.04), Color(0.0, 0.0, 0.0, 0.16)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = gradient
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 16
+	gt.height = 256
+	sheen.texture = gt
+	_weapon_detail_frame.add_child(sheen)
+
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 12)
+	_weapon_detail_frame.add_child(outer)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	outer.add_child(header)
+	var balance := Control.new()
+	balance.custom_minimum_size = Vector2(68, 68)
+	header.add_child(balance)
+	var title: Label = ShopStyle.label("❖  WEAPON DETAILS  ❖", 32, ShopStyle.GOLD, true, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close := _wd_button("CloseWeaponDetail", "×", Color(0.65, 0.25, 0.14), Color(0.32, 0.10, 0.06), _close_weapon_detail, "", 68, 42)
+	close.custom_minimum_size = Vector2(68, 68)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close.tooltip_text = "Close"
+	header.add_child(close)
+
+	var sep := HSeparator.new()
+	var sep_style := StyleBoxLine.new()
+	sep_style.color = Color(0.65, 0.47, 0.22)
+	sep_style.thickness = 2
+	sep.add_theme_stylebox_override("separator", sep_style)
+	outer.add_child(sep)
 
 	var scroll := ScrollContainer.new()
+	scroll.name = "WeaponDetailScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.add_child(scroll)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	_weapon_detail_scroll = scroll
 
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 14)
-	scroll.add_child(list)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_left", 4)
+	pad.add_theme_constant_override("margin_right", 4)
+	pad.add_theme_constant_override("margin_bottom", 8)
+	scroll.add_child(pad)
+	_weapon_detail_vbox = VBoxContainer.new()
+	_weapon_detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_weapon_detail_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_weapon_detail_vbox.add_theme_constant_override("separation", 14)
+	pad.add_child(_weapon_detail_vbox)
 
-	for w in GameData.weapons:
-		var wid: String = str(w["id"])
-		var unlocked := SaveManager.is_weapon_unlocked(wid)
-		var lvl := SaveManager.get_weapon_level(wid)
-		var cur_dmg := int(round(SaveManager.get_weapon_damage(wid)))
+func _open_weapon_detail(wid: String) -> void:
+	if _active_tab != "weapons" or not GameData.weapons_by_id.has(wid) or not SaveManager.is_weapon_unlocked(wid):
+		return
+	_weapon_detail_id = wid
+	_weapon_backdrop_pressed = false
+	_weapon_detail_bg.visible = true
+	_weapon_detail_bg.z_index = 10
+	if _top_bar != null:
+		_top_bar.z_index = 11
+	if _top_bar_bg != null:
+		_top_bar_bg.z_index = 11
+	_toast_label.z_index = 12
+	_weapon_detail_scroll.scroll_vertical = 0
+	_refresh_weapon_detail()
+
+func _close_weapon_detail() -> void:
+	_weapon_detail_id = ""
+	_weapon_backdrop_pressed = false
+	if _weapon_detail_bg != null:
+		_weapon_detail_bg.visible = false
+		_weapon_detail_bg.z_index = 0
+	if _top_bar != null:
+		_top_bar.z_index = 0
+	if _top_bar_bg != null:
+		_top_bar_bg.z_index = 0
+	if _toast_label != null:
+		_toast_label.z_index = 0
+
+func is_weapon_detail_open() -> bool:
+	return _weapon_detail_bg != null and _weapon_detail_bg.visible
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if visible and _card_modal_bg != null and _card_modal_bg.visible and event.is_action_pressed("ui_cancel"):
+		if not _tour_active:
+			_close_card_modal()
+		get_viewport().set_input_as_handled()
+		return
+	if visible and is_weapon_detail_open() and event.is_action_pressed("ui_cancel"):
+		_close_weapon_detail()
+		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible and _card_modal_bg != null and _card_modal_bg.visible:
+		if not _tour_active:
+			_close_card_modal()
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible and is_weapon_detail_open():
+		_close_weapon_detail()
+
+func _wd_special_text(w: Dictionary) -> String:
+	match str(w.get("special", "balanced")):
+		"high_radius":
+			return "Wide concussive blast with %.2fx knockback" % float(w.get("impulse_multiplier", 1.0))
+		"fire_dot":
+			return "Burns targets for %d damage/sec over %.1f sec" % [int(w.get("dot_dps", 0)), float(w.get("dot_duration", 0))]
+		"pierce":
+			return "Pierces up to %d structural targets" % int(w.get("pierce_count", 2))
+		"smoke_weaken":
+			return "Weakens structures: +%d%% follow-up damage for %d sec" % [int(round((float(w.get("weaken_multiplier", 1.0)) - 1.0) * 100.0)), int(w.get("duration", 0))]
+		"flash_impulse":
+			return "Blinding shockwave with %.1fx knockback" % float(w.get("impulse_multiplier", 1.0))
+		"cluster_split":
+			return "Splits into %d bomblets across a wide area" % int(w.get("bomblet_count", 5))
+		"emp_shock":
+			return "Strips fortress armor and destabilizes metal plating"
+		"thermite_melt":
+			return "Melts armor for %d damage/sec over %.1f sec" % [int(w.get("dot_dps", 0)), float(w.get("dot_duration", 0))]
+		"bunker_burrow":
+			return "Burrows through outer armor, then detonates inside"
+		_:
+			return "Focused impact with %.2fx knockback" % float(w.get("impulse_multiplier", 1.0))
+
+func _wd_affinity_row(caption: String, tags: Array, good: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var l := _wd_label(caption, 22, Color(0.91, 0.82, 0.65))
+	l.custom_minimum_size = Vector2(190, 42)
+	row.add_child(l)
+	var values: Array = tags if not tags.is_empty() else ["NONE"]
+	for tag in values:
+		var badge := _wd_badge(
+			str(tag),
+			Color(0.12, 0.34, 0.20) if good else (Color(0.46, 0.17, 0.12) if not tags.is_empty() else Color(0.30, 0.25, 0.19)),
+			Color(0.80, 1.0, 0.75) if good else Color(1.0, 0.84, 0.73),
+			21
+		)
+		badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(badge)
+	return row
+
+func _wd_section(caption: String) -> VBoxContainer:
+	var panel := _wd_panel(Color(0.15, 0.105, 0.07), Color(0.53, 0.38, 0.20), 18, 18)
+	_weapon_detail_vbox.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	panel.add_child(v)
+	v.add_child(ShopStyle.label(caption, 25, ShopStyle.GOLD, false, true))
+	return v
+
+func _refresh_weapon_detail() -> void:
+	if not is_weapon_detail_open() or _weapon_detail_id == "":
+		return
+	var wid := _weapon_detail_id
+	var w := GameData.get_weapon(wid)
+	for c in _weapon_detail_vbox.get_children():
+		_weapon_detail_vbox.remove_child(c)
+		c.queue_free()
+	_detail_charge_label = null
+	_detail_timer_label = null
+	_detail_recharge_button = null
+	_detail_recharge_progress = null
+
+	var lvl := SaveManager.get_weapon_level(wid)
+	var cream := Color(1.0, 0.94, 0.80)
+	var muted := Color(0.87, 0.78, 0.63)
+
+	# Hero artwork and identity
+	var hero := ShopStyle.Frame.new("pack", Vector4(14, 14, 14, 14))
+	hero.custom_minimum_size = Vector2(0, 280)
+	hero.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_weapon_detail_vbox.add_child(hero)
+	var art := _wd_art(wid)
+	art.name = "WeaponDetailArt"
+	hero.set_body(_qm_art_panel(art))
+
+	var identity := HBoxContainer.new()
+	identity.add_theme_constant_override("separation", 14)
+	_weapon_detail_vbox.add_child(identity)
+	var nm: Label = ShopStyle.label(str(w.get("name", wid)).to_upper(), 40, ShopStyle.GOLD, false, true)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_child(nm)
+	var level_badge := _wd_badge("Lv %d" % lvl, Color(0.46, 0.31, 0.12), Color(1.0, 0.90, 0.57), 28)
+	level_badge.name = "WeaponDetailLevel"
+	level_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	identity.add_child(level_badge)
+
+	var desc := _wd_label(str(w.get("description", "")), 24, muted, false, true)
+	_weapon_detail_vbox.add_child(desc)
+	_weapon_detail_vbox.add_child(_wd_affinity_row("BEST AGAINST", w.get("best_against", []), true))
+	_weapon_detail_vbox.add_child(_wd_affinity_row("WEAK AGAINST", w.get("weak_against", []), false))
+
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 12)
+	_weapon_detail_vbox.add_child(stats)
+	var cur_dmg := int(round(SaveManager.get_weapon_damage(wid)))
+	var stat_values := [
+		["DAMAGE", str(cur_dmg)],
+		["BLAST RADIUS", "%.2f m" % float(w.get("radius", 1.5))],
+		["VELOCITY", "%d m/s" % int(w.get("speed", 0))]
+	]
+	for st in stat_values:
+		var sp := _wd_panel(Color(0.28, 0.19, 0.12), Color(0.53, 0.38, 0.20), 14, 8)
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stats.add_child(sp)
+		var sv := VBoxContainer.new()
+		sv.add_theme_constant_override("separation", 2)
+		sp.add_child(sv)
+		sv.add_child(_wd_label(str(st[0]), 19, muted, true))
+		sv.add_child(_wd_label(str(st[1]), 32, cream, true))
+
+	var effect := _wd_label("Special effect: " + _wd_special_text(w), 23, Color(1.0, 0.87, 0.62), false, true)
+	_weapon_detail_vbox.add_child(effect)
+
+	# Recharge
+	var recharge := _wd_section("RECHARGE")
+	if SaveManager.is_recharging_weapon(wid):
+		var charge_row := HBoxContainer.new()
+		recharge.add_child(charge_row)
+		_detail_charge_label = _wd_label("", 28, cream)
+		_detail_charge_label.name = "WeaponDetailCharges"
+		_detail_charge_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		charge_row.add_child(_detail_charge_label)
+		_detail_timer_label = _wd_label("", 30, Color(1.0, 0.87, 0.45))
+		_detail_timer_label.name = "WeaponDetailTimer"
+		_detail_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		charge_row.add_child(_detail_timer_label)
+
+		_detail_recharge_progress = ProgressBar.new()
+		_detail_recharge_progress.custom_minimum_size = Vector2(0, 20)
+		_detail_recharge_progress.show_percentage = false
+		_detail_recharge_progress.min_value = 0
+		_detail_recharge_progress.max_value = 1
+		_detail_recharge_progress.step = 0.001
+		_detail_recharge_progress.add_theme_stylebox_override("background", _style(Color(0.08, 0.06, 0.04), Color(0.35, 0.25, 0.14), 7, 1, 0, 0))
+		_detail_recharge_progress.add_theme_stylebox_override("fill", _style(Color("#E8B94F"), Color("#F3D078"), 7, 0, 0, 0))
+		recharge.add_child(_detail_recharge_progress)
+
+		var lim := int(w.get("per_level_limit", -1))
+		var rate := "Restores 1 charge every %d min" % int(int(w.get("recharge_seconds", 0)) / 60)
+		if lim >= 0:
+			rate += "  •  Limit: %d per level" % lim
+		recharge.add_child(_wd_label(rate, 21, muted, false, true))
+		var aq_cost := int(w.get("instant_aqeeq_cost", 0))
+		_detail_recharge_button = _wd_button(
+			"WeaponDetailRecharge",
+			"Instant Recharge (%d Aqeeq)" % aq_cost,
+			Color(0.48, 0.29, 0.76), Color(0.25, 0.12, 0.43),
+			func(): _on_home_instant_recharge(wid),
+			"gem_aqeeq", 76, 28
+		)
+		recharge.add_child(_detail_recharge_button)
+		_update_weapon_detail_recharge()
+	else:
+		recharge.add_child(_wd_label("Unlimited • Always Ready", 29, Color(0.72, 0.96, 0.60), true))
+
+	# Upgrade
+	var upgrade := _wd_section("UPGRADE")
+	var cost := SaveManager.get_upgrade_cost(wid)
+	if lvl >= 10:
+		upgrade.add_child(_wd_label("Lv 10  •  Maximum level reached  •  Damage %d" % cur_dmg, 25, cream, true, true))
+		var max_btn := _wd_button("WeaponDetailUpgrade", "MAX LEVEL", Color(0.4, 0.4, 0.4), Color(0.2, 0.2, 0.2), func(): pass)
+		max_btn.disabled = true
+		upgrade.add_child(max_btn)
+	else:
 		var next_dmg := int(round(float(w.get("damage", 95)) * (1.0 + lvl * 0.15)))
-		var cost := SaveManager.get_upgrade_cost(wid)
-		var dinar := int(SaveManager.data.get("dinar", 0))
+		var preview := HBoxContainer.new()
+		preview.add_theme_constant_override("separation", 12)
+		upgrade.add_child(preview)
+		var levels := _wd_label("Lv %d → Lv %d" % [lvl, lvl + 1], 27, cream)
+		levels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		preview.add_child(levels)
+		preview.add_child(_wd_label("Damage %d → %d" % [cur_dmg, next_dmg], 27, Color(0.73, 0.96, 0.58)))
+		upgrade.add_child(_wd_label("Damage +%d  •  Blast radius and velocity unchanged" % (next_dmg - cur_dmg), 21, muted, false, true))
 
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _style(
-			Color(1.0, 0.98, 0.92) if unlocked else Color(0.84, 0.80, 0.72),
-			OUTLINE_DARK, 20, 4, 16, 12, 3
-		))
-		list.add_child(card)
-
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		card.add_child(row)
-
-		var ic := _icon("weapon_" + wid, Vector2(74, 74))
-		if not unlocked:
-			ic.modulate = Color(0.45, 0.45, 0.48, 0.85)
-		row.add_child(ic)
-
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 4)
-		row.add_child(info)
-
-		var nm := Label.new()
-		nm.text = "%s  (LV %d / 10)" % [str(w.get("name", wid)), lvl]
-		nm.add_theme_font_size_override("font_size", 24)
-		nm.add_theme_color_override("font_color", Color(0.12, 0.18, 0.28))
-		info.add_child(nm)
-
-		var stats := Label.new()
-		if not unlocked:
-			stats.text = "Unlocks at Level %d" % int(w.get("unlock_level", 1))
-		elif lvl >= 10:
-			stats.text = "MAXED! Damage: %d • Blast: %.1fm" % [cur_dmg, float(w.get("radius", 1.5))]
-		else:
-			stats.text = "Damage: %d → %d (+15%%) • Blast: %.1fm" % [cur_dmg, next_dmg, float(w.get("radius", 1.5))]
-		stats.add_theme_font_size_override("font_size", 19)
-		stats.add_theme_color_override("font_color", Color(0.16, 0.48, 0.18) if unlocked else Color(0.45, 0.48, 0.52))
-		info.add_child(stats)
-
-		var btn_col := VBoxContainer.new()
-		btn_col.alignment = BoxContainer.ALIGNMENT_CENTER
-		btn_col.add_theme_constant_override("separation", 6)
-		row.add_child(btn_col)
-
-		var up_btn := Button.new()
-		up_btn.custom_minimum_size = Vector2(215, 58)
-		up_btn.add_theme_font_size_override("font_size", 21)
-		up_btn.add_theme_color_override("font_outline_color", OUTLINE_DARK)
-		up_btn.add_theme_constant_override("outline_size", 4)
-		if not unlocked:
-			up_btn.text = "🔒 LOCKED"
-			up_btn.disabled = true
-			up_btn.add_theme_stylebox_override("disabled", _style(Color(0.68, 0.70, 0.74), OUTLINE_DARK, 14, 3, 8, 6))
-		elif lvl >= 10:
-			up_btn.text = "★ MAXED"
-			up_btn.disabled = true
-			up_btn.add_theme_stylebox_override("disabled", _glossy_btn_style(Color(0.96, 0.74, 0.14), Color(0.68, 0.46, 0.04), 14, 3))
-		else:
-			up_btn.text = "⬆ %d" % cost
-			up_btn.disabled = (dinar < cost)
-			up_btn.add_theme_color_override("font_color", Color(1, 1, 1))
-			up_btn.add_theme_stylebox_override("normal", _glossy_btn_style(Color(0.24, 0.80, 0.16), Color(0.12, 0.48, 0.08), 16, 3))
-			up_btn.pressed.connect(func():
-				if SaveManager.upgrade_weapon(wid, false):
-					AudioManager.play_sfx("victory_fanfare", -5.0, 0.04, 80)
-					_show_toast("%s upgraded to LV %d!" % [str(w.get("name", wid)), lvl + 1])
+		var buttons := HBoxContainer.new()
+		buttons.add_theme_constant_override("separation", 12)
+		upgrade.add_child(buttons)
+		var up := _wd_button(
+			"WeaponDetailUpgrade", "Upgrade (%d Dinar)" % cost,
+			Color(0.22, 0.65, 0.20), Color(0.10, 0.35, 0.09),
+			func(): _on_detail_upgrade(wid, false),
+			"coin_dinar", 76, 28
+		)
+		buttons.add_child(up)
+		var tokens := int(SaveManager.data.get("upgrade_tokens", 0))
+		if tokens > 0:
+			up.custom_minimum_size.x = 480
+			var tok := _wd_button(
+				"WeaponDetailToken", "Use Token (%d)" % tokens,
+				Color(0.76, 0.51, 0.12), Color(0.40, 0.25, 0.05),
+				func(): _on_detail_upgrade(wid, true), "", 76, 23
 			)
-		btn_col.add_child(up_btn)
+			buttons.add_child(tok)
 
-		if unlocked and lvl < 10 and tokens > 0:
-			var tok_btn := Button.new()
-			tok_btn.custom_minimum_size = Vector2(215, 44)
-			tok_btn.text = "USE TOKEN"
-			tok_btn.add_theme_font_size_override("font_size", 18)
-			tok_btn.add_theme_color_override("font_color", Color(1, 1, 1))
-			tok_btn.add_theme_stylebox_override("normal", _glossy_btn_style(Color(0.94, 0.68, 0.12), Color(0.64, 0.40, 0.04), 12, 3))
-			tok_btn.pressed.connect(func():
-				if SaveManager.upgrade_weapon(wid, true):
-					AudioManager.play_sfx("victory_fanfare", -5.0, 0.04, 80)
-					_show_toast("Token upgrade: %s LV %d!" % [str(w.get("name", wid)), lvl + 1])
-			)
-			btn_col.add_child(tok_btn)
+	var equipped := str(SaveManager.data.get("selected_weapon", "standard")) == wid
+	var equip := _wd_button(
+		"WeaponDetailEquip",
+		"✓ EQUIPPED" if equipped else "EQUIP WEAPON",
+		Color(0.20, 0.35, 0.40) if equipped else Color(0.12, 0.48, 0.78),
+		Color(0.08, 0.17, 0.22),
+		func():
+			AudioManager.play_sfx("ui_click", -2.0, 0.05, 30)
+			_pending_weapon_id = wid
+			SaveManager.select_weapon(wid)
+			weapon_selected.emit(wid)
+			_show_toast("Equipped %s!" % str(w.get("name", wid))),
+		"", 72, 27
+	)
+	equip.disabled = equipped
+	_weapon_detail_vbox.add_child(equip)
+	_wd_pass_scroll_input(_weapon_detail_vbox)
+
+func _wd_pass_scroll_input(node: Node) -> void:
+	for c in node.get_children():
+		if c is Button:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		elif c is Control:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		_wd_pass_scroll_input(c)
+
+func _update_weapon_detail_recharge() -> void:
+	if not is_weapon_detail_open() or not SaveManager.is_recharging_weapon(_weapon_detail_id):
+		return
+	if not is_instance_valid(_detail_charge_label):
+		return
+	var wid := _weapon_detail_id
+	var w := GameData.get_weapon(wid)
+	var charges := SaveManager.get_weapon_charges(wid)
+	var max_c := int(w.get("max_charges", 1))
+	var remaining := SaveManager.get_weapon_recharge_remaining_sec(wid)
+	var full := charges >= max_c
+	_detail_charge_label.text = "Charges: %d / %d" % [charges, max_c]
+	_detail_timer_label.text = "Fully charged" if full else "Next charge: %s" % SaveManager.format_recharge_time(remaining)
+	_detail_recharge_progress.value = 1.0 if full else clampf(1.0 - float(remaining) / maxf(1.0, float(w.get("recharge_seconds", 1))), 0.0, 1.0)
+	_detail_recharge_button.disabled = full
+	_detail_recharge_button.modulate = Color(0.65, 0.65, 0.65, 0.8) if full else Color.WHITE
+
+func _on_detail_upgrade(wid: String, use_token: bool) -> void:
+	var cost := SaveManager.get_upgrade_cost(wid)
+	var wname := str(GameData.get_weapon(wid).get("name", wid))
+	if SaveManager.upgrade_weapon(wid, use_token):
+		AudioManager.play_sfx("victory_fanfare", -5.0, 0.04, 80)
+		refresh_all()
+		if use_token:
+			_show_toast("Token upgrade: %s Lv %d!" % [wname, SaveManager.get_weapon_level(wid)])
+		else:
+			_show_toast("%s upgraded to Lv %d! -%d Dinar" % [wname, SaveManager.get_weapon_level(wid), cost])
+	else:
+		refresh_all()
+		if SaveManager.get_weapon_level(wid) >= 10:
+			_show_toast("%s is already at maximum level." % wname)
+		elif use_token:
+			_show_toast("No upgrade tokens available.")
+		else:
+			_show_toast("Not enough Dinar! Need %d." % cost)
+
+func _on_home_instant_recharge(wid: String) -> void:
+	AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
+	var result := SaveManager.instant_recharge_weapon(wid)
+	_refresh_top_bar()
+	_refresh_weapon_recharge_card(wid)
+	_update_weapon_detail_recharge()
+	var wname := str(GameData.get_weapon(wid).get("name", wid))
+	if bool(result.get("ok", false)):
+		_show_toast("%s recharged! -%d Aqeeq" % [wname, int(result.get("cost", 0))])
+	elif str(result.get("reason", "")) == "insufficient_aqeeq":
+		_show_toast("Not enough Aqeeq! Need %d." % int(result.get("cost", 0)))
+	elif str(result.get("reason", "")) == "full":
+		_show_toast("%s is already fully charged." % wname)
+	else:
+		_show_toast("This weapon cannot be recharged right now.")
+
 
 # ==============================================================================
 # TAB 4: WANTED (MOST WANTED DECK — DEFEATED CARDS + SINGLE NEXT LOCKED CARD!)
 # ==============================================================================
 func _build_wanted_page() -> void:
 	var defeated: Array = SaveManager.data.get("defeated_bosses", [])
-	var vb := _make_parchment_frame("MOST WANTED DECK  •  %d / %d" % [defeated.size(), GameData.bosses.size()])
+	var vb := _make_quartermaster_page("Wanted", "MOST WANTED", "BOUNTIES · BOSSES · HONORS")
+
+	var next_boss: Dictionary = {}
+	for boss in GameData.bosses:
+		if not defeated.has(int(boss.get("level", 10))):
+			next_boss = boss
+			break
+	var progress_panel := ShopStyle.Frame.new("essential", Vector4(18, 12, 18, 12))
+	progress_panel.name = "WantedProgress"
+	vb.add_child(progress_panel)
+	var progress_row := ShopStyle.hbox(16)
+	progress_panel.set_body(progress_row)
+	progress_row.add_child(ShopStyle.art(load("res://assets/ui/shop/mission_defeat.png"), Vector2(72, 72)))
+	var progress_info := ShopStyle.vbox(6)
+	progress_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progress_info.alignment = BoxContainer.ALIGNMENT_CENTER
+	progress_row.add_child(progress_info)
+	var progress_top := ShopStyle.hbox(10)
+	progress_info.add_child(progress_top)
+	var defeated_label: Label = ShopStyle.label("%d / %d BOSSES DEFEATED" % [defeated.size(), GameData.bosses.size()], 24, ShopStyle.GOLD, false, true)
+	defeated_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progress_top.add_child(defeated_label)
+	progress_info.add_child(ShopStyle.progress(defeated.size(), GameData.bosses.size()))
+	var bounty := ShopStyle.hbox(8)
+	progress_info.add_child(bounty)
+	if not next_boss.is_empty():
+		var next_label: Label = ShopStyle.label("Next bounty • Level %d" % int(next_boss.get("level", 10)), 21, ShopStyle.CREAM)
+		next_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bounty.add_child(next_label)
+		bounty.add_child(ShopStyle.art(_shop_currency_icon("coin_dinar"), Vector2(28, 28)))
+		var din: Label = ShopStyle.label(ShopStyle.number(int(next_boss.get("dinar", 0))), 22, ShopStyle.GOLD)
+		din.clip_text = false
+		bounty.add_child(din)
+		bounty.add_child(ShopStyle.art(_shop_currency_icon("gem_aqeeq"), Vector2(28, 28)))
+		var aq: Label = ShopStyle.label(ShopStyle.number(int(next_boss.get("aqeeq", 0))), 22, Color("#E8C5FA"))
+		aq.clip_text = false
+		bounty.add_child(aq)
+	else:
+		bounty.add_child(ShopStyle.label("Every fortress boss has been defeated.", 21, ShopStyle.CREAM))
 
 	var scroll := ScrollContainer.new()
+	scroll.name = "WantedScroll"
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vb.add_child(scroll)
 
 	var grid := GridContainer.new()
+	grid.name = "WantedGrid"
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 16)
@@ -1395,28 +2077,17 @@ func _build_wanted_page() -> void:
 	if not unseen_def.is_empty():
 		SaveManager.mark_defeated_bosses_seen(unseen_def)
 
-func _make_boss_card_widget(b: Dictionary, captured: bool) -> PanelContainer:
+func _make_boss_card_widget(b: Dictionary, captured: bool) -> ShopStyle.Frame:
 	var blv := int(b.get("level", 10))
-	var card := PanelContainer.new()
+	var card := ShopStyle.Frame.new("pack" if captured else "locked", Vector4(16, 16, 16, 16))
+	card.name = "WantedCard_%d" % blv
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size = Vector2(0, 620)
-	card.pivot_offset = Vector2(230, 310)
-	var cst := StyleBoxFlat.new()
-	cst.bg_color = Color(0.92, 0.84, 0.68) if captured else Color(0.84, 0.77, 0.64)
-	cst.border_color = Color(0.86, 0.64, 0.18) if captured else Color(0.38, 0.28, 0.18)
-	cst.set_border_width_all(5 if captured else 4)
-	cst.set_corner_radius_all(16)
-	cst.content_margin_left = 10
-	cst.content_margin_right = 10
-	cst.content_margin_top = 10
-	cst.content_margin_bottom = 10
-	cst.shadow_color = Color(0, 0, 0, 0.35)
-	cst.shadow_size = 6
-	card.add_theme_stylebox_override("panel", cst)
+	card.custom_minimum_size = Vector2(0, 648)
+	card.pivot_offset = Vector2(250, 340)
 
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 8)
-	card.add_child(cv)
+	card.set_body(cv)
 
 	var art_tex: Texture2D = null
 	if captured:
@@ -1441,9 +2112,10 @@ func _make_boss_card_widget(b: Dictionary, captured: bool) -> PanelContainer:
 
 	# Clean bottom status ribbon
 	var cap := PanelContainer.new()
+	cap.set_meta("arcade_card", true)
 	var cap_st := StyleBoxFlat.new()
-	cap_st.bg_color = Color(0.10, 0.24, 0.16) if captured else Color(0.24, 0.16, 0.10)
-	cap_st.border_color = Color(0.88, 0.70, 0.26) if captured else Color(0.56, 0.42, 0.26)
+	cap_st.bg_color = Color("#1D351C") if captured else Color("#2B1D11")
+	cap_st.border_color = Color("#C89B3C") if captured else Color("#80602E")
 	cap_st.set_border_width_all(2)
 	cap_st.set_corner_radius_all(8)
 	cap_st.content_margin_left = 8
@@ -1461,20 +2133,21 @@ func _make_boss_card_widget(b: Dictionary, captured: bool) -> PanelContainer:
 		clbl.text = "UNKNOWN TARGET  •  LV %d" % blv
 		clbl.add_theme_color_override("font_color", Color(0.94, 0.84, 0.68))
 	clbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clbl.add_theme_font_override("font", ShopStyle.font(false))
 	clbl.add_theme_font_size_override("font_size", 19)
 	cap.add_child(clbl)
 
-	if captured:
-		var tap := Button.new()
-		tap.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tap.flat = true
-		tap.mouse_filter = Control.MOUSE_FILTER_PASS
-		var boss_copy := b.duplicate(true)
-		tap.pressed.connect(func():
-			AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
-			_open_card_modal(boss_copy)
-		)
-		card.add_child(tap)
+	var tap := Button.new()
+	tap.name = ("OpenWantedCard_%d" if captured else "OpenLockedWantedCard_%d") % blv
+	tap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tap.flat = true
+	tap.mouse_filter = Control.MOUSE_FILTER_PASS
+	var boss_copy := b.duplicate(true)
+	tap.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
+		_open_card_modal(boss_copy)
+	)
+	card.add_overlay(tap)
 	return card
 
 func _make_procedural_boss_card(b: Dictionary) -> PanelContainer:
@@ -1597,121 +2270,362 @@ func _make_procedural_boss_card(b: Dictionary) -> PanelContainer:
 # ==============================================================================
 # TAB 5: SHOP (QUARTERMASTER STORE + MISSIONS & BOUNTIES)
 # ==============================================================================
+func _shop_currency_icon(alias: String) -> Texture2D:
+	return AssetLoader.load_texture([alias], "ui")
+
+func _shop_purchase_button(it: Dictionary, height: int = 54, fs: int = 27) -> Button:
+	var price_usd := str(it.get("price_usd", ""))
+	var b: Button = ShopStyle.button("Buy_" + str(it.get("id", "item")), price_usd, "gold", height, fs)
+	if price_usd == "":
+		var cost := int(it.get("aqeeq_cost", 0))
+		var alias := "gem_aqeeq"
+		if not it.has("aqeeq_cost") and it.has("dinar_cost"):
+			cost = int(it.get("dinar_cost", 0))
+			alias = "coin_dinar"
+		ShopStyle.add_button_currency(b, ShopStyle.number(cost), _shop_currency_icon(alias), fs)
+		b.tooltip_text = "%d %s" % [cost, "Aqeeq" if alias == "gem_aqeeq" else "Dinar"]
+	b.pressed.connect(func(): _handle_store_purchase(it))
+	return b
+
+func _shop_seconds_until_midnight() -> int:
+	var now := Time.get_time_dict_from_system()
+	return 86400 - (int(now["hour"]) * 3600 + int(now["minute"]) * 60 + int(now["second"]))
+
+func _update_shop_countdown() -> void:
+	if not is_instance_valid(_shop_countdown) or _shop_countdown.is_queued_for_deletion():
+		return
+	var remaining := _shop_seconds_until_midnight()
+	_shop_countdown.text = "REFRESH IN: %02d:%02d:%02d" % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
+
 func _build_shop_page() -> void:
-	var vb := _make_subtab_vbox("QUARTERMASTER SHOP & BOUNTIES")
+	var backdrop := TextureRect.new()
+	backdrop.name = "ShopBackdrop"
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.texture = load("res://assets/ui/shop/shop_bg.png")
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page_container.add_child(backdrop)
+
+	var vb := ShopStyle.vbox(10)
+	vb.name = "ShopPage"
+	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vb.offset_left = 24
+	vb.offset_right = -24
+	vb.offset_top = 158
+	vb.offset_bottom = -194
+	_page_container.add_child(vb)
+
+	var header := ShopStyle.Frame.new("header", Vector4(100, 10, 100, 10))
+	header.name = "ShopHeader"
+	header.custom_minimum_size.y = 104
+	var hv := ShopStyle.vbox(0)
+	hv.alignment = BoxContainer.ALIGNMENT_CENTER
+	var title: Label = ShopStyle.label("QUARTERMASTER SHOP", 43, ShopStyle.GOLD, true, true)
+	title.add_theme_color_override("font_outline_color", Color("#0C0804"))
+	title.add_theme_constant_override("outline_size", 3)
+	hv.add_child(title)
+	hv.add_child(ShopStyle.label("❖  GEAR · GLORY · SURVIVE  ❖", 21, Color("#CDB17D"), true))
+	header.set_body(hv)
+	vb.add_child(header)
 
 	var scroll := ScrollContainer.new()
+	scroll.name = "ShopScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	vb.add_child(scroll)
 
-	var list := VBoxContainer.new()
+	var list := ShopStyle.vbox(12)
+	list.name = "ShopList"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 14)
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 
+	var primary := ShopStyle.vbox(12)
+	primary.name = "ShopPrimary"
+	primary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	primary.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.add_child(primary)
+	var fit_primary := func():
+		primary.custom_minimum_size.y = maxf(0.0, scroll.size.y - 2.0)
+	scroll.resized.connect(fit_primary)
+	fit_primary.call()
+
 	var items: Array = GameData.economy.get("store_items", [])
+	var packs: Array = []
+	var essentials: Array = []
+	var extras: Array = []
 	for it in items:
 		var itype := str(it.get("type", ""))
-		var iname := str(it.get("name", "Item"))
-		var amt := int(it.get("amount", 1))
-		var aq_cost := int(it.get("aqeeq_cost", 0))
-		var price_usd := str(it.get("price_usd", ""))
+		if itype == "aqeeq":
+			packs.append(it)
+		elif itype == "lives" or itype == "token":
+			essentials.append(it)
+		else:
+			extras.append(it)
 
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _style(Color(1.0, 0.98, 0.92), OUTLINE_DARK, 20, 4, 16, 12, 3))
-		list.add_child(card)
+	var pack_titles := {"aqeeq_small": "SMALL AQEEQ POUCH", "aqeeq_medium": "MEDIUM CHEST", "aqeeq_large": "ROYAL VAULT"}
+	var pack_textures := {
+		"aqeeq_small": load("res://assets/ui/shop/pack_pouch.png"),
+		"aqeeq_medium": load("res://assets/ui/shop/pack_chest.png"),
+		"aqeeq_large": load("res://assets/ui/shop/pack_vault.png")
+	}
+	for start in range(0, packs.size(), 3):
+		var pack_margin := MarginContainer.new()
+		pack_margin.add_theme_constant_override("margin_top", 22)
+		pack_margin.add_theme_constant_override("margin_left", 2)
+		pack_margin.add_theme_constant_override("margin_right", 2)
+		pack_margin.mouse_filter = Control.MOUSE_FILTER_PASS
+		primary.add_child(pack_margin)
+		var pack_row := ShopStyle.hbox(14)
+		pack_margin.add_child(pack_row)
+		for i in range(start, mini(start + 3, packs.size())):
+			var it: Dictionary = packs[i]
+			var id := str(it.get("id", ""))
+			var card := ShopStyle.Frame.new("pack", Vector4(16, 28, 16, 14))
+			card.name = "Pack_" + id
+			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			pack_row.add_child(card)
+			var cv := ShopStyle.vbox(2)
+			cv.add_child(ShopStyle.label(str(pack_titles.get(id, str(it.get("name", "Aqeeq")).to_upper())), 23, ShopStyle.GOLD, true, true))
+			var texture: Texture2D = pack_textures.get(id, _shop_currency_icon("gem_aqeeq"))
+			var picture: TextureRect = ShopStyle.art(texture, Vector2(0, 190))
+			picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cv.add_child(picture)
+			var amount_center := CenterContainer.new()
+			amount_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var amount_row := ShopStyle.hbox(9)
+			amount_center.add_child(amount_row)
+			amount_row.add_child(ShopStyle.art(_shop_currency_icon("gem_aqeeq"), Vector2(38, 38)))
+			var amount: Label = ShopStyle.label("+" + ShopStyle.number(int(it.get("amount", 0))), 38, Color("#FFF0CC"), true)
+			amount.clip_text = false
+			amount_row.add_child(amount)
+			cv.add_child(amount_center)
+			var gap := Control.new()
+			gap.custom_minimum_size.y = 4
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cv.add_child(gap)
+			cv.add_child(_shop_purchase_button(it, 56, 29))
+			card.set_body(cv)
+			card.add_crest(ShopStyle.Crest.new(i + 1))
 
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		card.add_child(row)
-
-		var ic_alias := "gem_aqeeq" if itype == "aqeeq" else ("heart_life" if itype == "lives" else ("coin_dinar" if itype == "dinar" else "rank_shield"))
-		row.add_child(_icon(ic_alias, Vector2(56, 56)))
-
-		var info := VBoxContainer.new()
+	var essential_panel := ShopStyle.Frame.new("panel", Vector4(14, 10, 14, 14))
+	essential_panel.name = "ShopEssentials"
+	primary.add_child(essential_panel)
+	var ev := ShopStyle.vbox(8)
+	essential_panel.set_body(ev)
+	ev.add_child(ShopStyle.label("—  ❖  ESSENTIALS  ❖  —", 25, ShopStyle.GOLD, true, true))
+	var erow := ShopStyle.hbox(12)
+	ev.add_child(erow)
+	for it in essentials:
+		var is_life := str(it.get("type", "")) == "lives"
+		var card := ShopStyle.Frame.new("essential", Vector4(12, 10, 14, 10))
+		card.name = "Essential_" + str(it.get("id", ""))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		erow.add_child(card)
+		var row := ShopStyle.hbox(10)
+		card.set_body(row)
+		var tex: Texture2D
+		if is_life:
+			tex = load("res://assets/ui/shop/essential_heart.png")
+		else:
+			tex = load("res://assets/ui/shop/essential_token.png")
+		row.add_child(ShopStyle.art(tex, Vector2(132, 132)))
+		var info := ShopStyle.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_child(info)
-		var nm := Label.new()
-		nm.text = iname
-		nm.add_theme_font_size_override("font_size", 23)
-		nm.add_theme_color_override("font_color", Color(0.12, 0.18, 0.28))
-		info.add_child(nm)
+		info.add_child(ShopStyle.label("LIFE REFILL" if is_life else "WEAPON UPGRADE TOKEN", 22, ShopStyle.GOLD, false, true))
+		info.add_child(ShopStyle.label("Refill all lives instantly" if is_life else "Upgrade your weapons", 21, ShopStyle.CREAM))
+		var spacer := Control.new()
+		spacer.custom_minimum_size.y = 5
+		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info.add_child(spacer)
+		info.add_child(_shop_purchase_button(it, 50, 26))
 
-		var sub := Label.new()
-		sub.text = ("+%d Aqeeq Gems" % amt) if itype == "aqeeq" else ("Costs %d Aqeeq" % aq_cost)
-		sub.add_theme_font_size_override("font_size", 18)
-		sub.add_theme_color_override("font_color", Color(0.36, 0.40, 0.48))
-		info.add_child(sub)
+	var daily_panel := ShopStyle.Frame.new("panel", Vector4(14, 12, 14, 14))
+	daily_panel.name = "ShopDailyMissions"
+	daily_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	primary.add_child(daily_panel)
+	var dv := ShopStyle.vbox(7)
+	daily_panel.set_body(dv)
 
-		var buy := Button.new()
-		buy.custom_minimum_size = Vector2(185, 58)
-		buy.add_theme_font_size_override("font_size", 21)
-		buy.add_theme_color_override("font_color", Color(1, 1, 1))
-		buy.add_theme_color_override("font_outline_color", OUTLINE_DARK)
-		buy.add_theme_constant_override("outline_size", 4)
-		buy.text = price_usd if price_usd != "" else ("%d AQEEQ" % aq_cost)
-		buy.add_theme_stylebox_override("normal", _glossy_btn_style(Color(0.24, 0.80, 0.16), Color(0.12, 0.48, 0.08), 16, 3))
-		buy.pressed.connect(func(): _handle_store_purchase(it))
-		row.add_child(buy)
-
-	var mhdr := _outlined_label("MISSIONS & DAILY BOUNTIES", 26, Color(1, 1, 1), OUTLINE_DARK, 5)
-	mhdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	list.add_child(mhdr)
+	var dh := ShopStyle.hbox(12)
+	dh.custom_minimum_size.y = 76
+	dv.add_child(dh)
+	var fortress: TextureRect = ShopStyle.art(load("res://assets/ui/shop/daily_fortress.png"), Vector2(76, 76))
+	fortress.name = "DailyFortress"
+	dh.add_child(fortress)
+	dh.add_child(ShopStyle.Sun.new())
+	var daily_title: Label = ShopStyle.label("DAILY MISSIONS", 29, ShopStyle.GOLD, false, true)
+	daily_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dh.add_child(daily_title)
+	_shop_countdown = ShopStyle.label("", 22, ShopStyle.CREAM)
+	_shop_countdown.name = "DailyRefreshCountdown"
+	_shop_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_shop_countdown.custom_minimum_size.x = 292
+	dh.add_child(_shop_countdown)
+	_update_shop_countdown()
 
 	var missions: Array = GameData.economy.get("missions", [])
-	var stats: Dictionary = SaveManager.data.get("stats", {})
-	var claimed: Array = SaveManager.data.get("claimed_missions", [])
+	SaveManager.sync_daily_missions()
+	var mission_day := str(SaveManager.data["daily_missions"]["date"])
+	var claimed: Array = SaveManager.data["daily_missions"]["claimed"]
+	_add_daily_missions_bonus(dv, mission_day)
 	for m in missions:
 		var mid := str(m.get("id", ""))
 		var target := int(m.get("target", 1))
 		var metric := str(m.get("metric", "levels_cleared"))
-		var cur := int(stats.get(metric, 0))
+		var cur := SaveManager.get_daily_mission_progress(metric)
 		var is_claimed := claimed.has(mid)
-		var can_claim := (cur >= target and not is_claimed)
+		var can_claim := cur >= target and not is_claimed
 
-		var mcard := PanelContainer.new()
-		mcard.add_theme_stylebox_override("panel", _style(Color(1.0, 0.96, 0.84), OUTLINE_DARK, 20, 4, 16, 12, 3))
-		list.add_child(mcard)
+		var mcard := ShopStyle.Frame.new("claimable" if can_claim else "mission", Vector4(12, 6, 12, 6))
+		mcard.name = "Mission_" + mid
+		mcard.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		dv.add_child(mcard)
+		var mrow := ShopStyle.hbox(14)
+		mcard.set_body(mrow)
+		var emblem: Texture2D
+		if metric == "fighters_eliminated" or metric == "bosses_defeated":
+			emblem = load("res://assets/ui/shop/mission_defeat.png")
+		elif metric == "levels_cleared" or metric == "wins" or metric == "upgrades_bought":
+			emblem = load("res://assets/ui/shop/mission_win.png")
+		else:
+			emblem = load("res://assets/ui/shop/mission_coin.png")
+		mrow.add_child(ShopStyle.art(emblem, Vector2(70, 70)))
 
-		var mrow := HBoxContainer.new()
-		mrow.add_theme_constant_override("separation", 12)
-		mcard.add_child(mrow)
-
-		var mv := VBoxContainer.new()
+		var mv := ShopStyle.vbox(0)
 		mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mv.alignment = BoxContainer.ALIGNMENT_CENTER
 		mrow.add_child(mv)
-		var mt := Label.new()
-		mt.text = "%s (%d/%d)" % [str(m.get("title", "Mission")), mini(cur, target), target]
-		mt.add_theme_font_size_override("font_size", 22)
-		mt.add_theme_color_override("font_color", Color(0.12, 0.18, 0.28))
-		mv.add_child(mt)
+		var top := ShopStyle.hbox(6)
+		mv.add_child(top)
+		var mt: Label = ShopStyle.label(str(m.get("title", "Mission")), 25, Color("#FFF0CC"))
+		mt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(mt)
+		top.add_child(ShopStyle.art(_shop_currency_icon("coin_dinar"), Vector2(27, 27)))
+		var reward: Label = ShopStyle.label("+" + ShopStyle.number(int(m.get("reward_dinar", 0))), 23, ShopStyle.GOLD)
+		reward.clip_text = false
+		top.add_child(reward)
+		mv.add_child(ShopStyle.label(str(m.get("desc", "")), 20, ShopStyle.MUTED))
+		var pr := ShopStyle.hbox(10)
+		mv.add_child(pr)
+		pr.add_child(ShopStyle.progress(cur, target))
+		var count: Label = ShopStyle.label("%d/%d" % [mini(cur, target), target], 19, ShopStyle.CREAM)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count.custom_minimum_size.x = 62
+		pr.add_child(count)
 
-		var md := Label.new()
-		md.text = "%s • +%d Dinar, +%d Aqeeq" % [str(m.get("desc", "")), int(m.get("reward_dinar", 0)), int(m.get("reward_aqeeq", 0))]
-		md.autowrap_mode = TextServer.AUTOWRAP_WORD
-		md.add_theme_font_size_override("font_size", 18)
-		md.add_theme_color_override("font_color", Color(0.36, 0.40, 0.48))
-		mv.add_child(md)
-
-		var cbtn := Button.new()
-		cbtn.custom_minimum_size = Vector2(165, 54)
-		cbtn.add_theme_font_size_override("font_size", 20)
-		cbtn.text = "✓ DONE" if is_claimed else ("CLAIM" if can_claim else "ACTIVE")
+		var state := "claimed" if is_claimed else ("green" if can_claim else "muted")
+		var cbtn: Button = ShopStyle.button("ClaimMission_" + mid, "CLAIMED" if is_claimed else ("✓ CLAIM" if can_claim else "CLAIM"), state, 52, 23)
+		cbtn.custom_minimum_size.x = 166
 		cbtn.disabled = not can_claim
 		if can_claim:
-			cbtn.add_theme_color_override("font_color", Color(1, 1, 1))
-			cbtn.add_theme_color_override("font_outline_color", OUTLINE_DARK)
-			cbtn.add_theme_constant_override("outline_size", 4)
-			cbtn.add_theme_stylebox_override("normal", _glossy_btn_style(Color(0.96, 0.72, 0.14), Color(0.66, 0.42, 0.04), 14, 3))
 			cbtn.pressed.connect(func():
-				claimed.append(mid)
-				SaveManager.data["claimed_missions"] = claimed
-				SaveManager.add_currency(int(m.get("reward_dinar", 0)), int(m.get("reward_aqeeq", 0)))
+				var scroll_pos := scroll.scroll_vertical
+				if not SaveManager.claim_daily_mission(mid, mission_day):
+					_rebuild_active_page()
+					_show_toast("This mission reward is not available.")
+					return
+				_restore_shop_scroll.call_deferred(scroll_pos)
 				AudioManager.play_sfx("coin_pickup", -2.5, 0.06, 60)
 				AudioManager.play_sfx("victory_fanfare", -4.0, 0.04, 80)
 				_show_toast("Claimed " + str(m.get("title", "Mission")) + "!")
 			)
 		mrow.add_child(cbtn)
+
+
+	# Preserve the remaining store inventory below the featured daily content.
+	if not extras.is_empty():
+		var extra_panel := ShopStyle.Frame.new("panel", Vector4(14, 12, 14, 14))
+		extra_panel.name = "ShopMoreSupplies"
+		list.add_child(extra_panel)
+		var xv := ShopStyle.vbox(8)
+		extra_panel.set_body(xv)
+		xv.add_child(ShopStyle.label("—  ❖  MORE SUPPLIES  ❖  —", 25, ShopStyle.GOLD, true, true))
+		for it in extras:
+			var card := ShopStyle.Frame.new("essential", Vector4(14, 10, 14, 10))
+			xv.add_child(card)
+			var row := ShopStyle.hbox(14)
+			card.set_body(row)
+			var alias := "coin_dinar" if str(it.get("type", "")) == "dinar" else "rank_shield"
+			row.add_child(ShopStyle.art(_shop_currency_icon(alias), Vector2(60, 60)))
+			var nm: Label = ShopStyle.label(str(it.get("name", "Item")), 25, ShopStyle.CREAM)
+			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(nm)
+			var buy := _shop_purchase_button(it, 54, 26)
+			buy.custom_minimum_size.x = 180
+			row.add_child(buy)
+
+func _add_daily_missions_bonus(list: VBoxContainer, mission_day: String) -> void:
+	var summary := SaveManager.get_daily_missions_summary()
+	var completed := int(summary["completed"])
+	var claimed_count := int(summary["claimed"])
+	var total := int(summary["total"])
+	var bonus_claimed := bool(summary["bonus_claimed"])
+	var can_claim := bool(summary["can_claim_bonus"])
+	var reward := int(GameData.economy.get("daily_missions_bonus_aqeeq", 15))
+
+	var card := ShopStyle.Frame.new("bonus", Vector4(16, 10, 12, 10))
+	card.name = "DailyMissionsBonus"
+	list.add_child(card)
+	var row := ShopStyle.hbox(14)
+	card.set_body(row)
+	row.add_child(ShopStyle.art(_shop_currency_icon("gem_aqeeq"), Vector2(66, 66)))
+
+	var titles := ShopStyle.vbox(2)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(titles)
+	titles.add_child(ShopStyle.label("Complete All %d Dailies  →  +%d Aqeeq" % [total, reward], 25, Color("#FFE3A3")))
+	var progress_label: Label = ShopStyle.label("", 20, Color("#E8D5EF"))
+	progress_label.name = "DailyMissionsProgress"
+	if bonus_claimed:
+		progress_label.text = "Bonus claimed. New daily missions start at midnight."
+	elif can_claim:
+		progress_label.text = "All mission rewards claimed. Collect your bonus!"
+	else:
+		progress_label.text = "%d/%d complete · %d/%d rewards claimed" % [completed, total, claimed_count, total]
+	titles.add_child(progress_label)
+	var bar: ProgressBar = ShopStyle.progress(claimed_count, total, true)
+	bar.custom_minimum_size.y = 10
+	titles.add_child(bar)
+
+	var btn: Button = ShopStyle.button("ClaimDailyMissionsBonus", "CLAIMED" if bonus_claimed else ("✓ CLAIM" if can_claim else "CLAIM"), "claimed" if bonus_claimed else ("green" if can_claim else "muted"), 54, 23)
+	btn.custom_minimum_size.x = 166
+	btn.disabled = not can_claim
+	btn.pressed.connect(func():
+		var parent_scroll := list.get_parent() as ScrollContainer
+		var ancestor: Node = list.get_parent()
+		while ancestor != null and parent_scroll == null:
+			parent_scroll = ancestor as ScrollContainer
+			ancestor = ancestor.get_parent()
+		var scroll_pos := parent_scroll.scroll_vertical if parent_scroll != null else 0
+		if SaveManager.claim_daily_missions_bonus(mission_day):
+			_restore_shop_scroll.call_deferred(scroll_pos)
+			AudioManager.play_sfx("coin_pickup", -2.5, 0.06, 60)
+			_show_toast("Daily missions bonus! +%d Aqeeq" % reward)
+		else:
+			_rebuild_active_page()
+			_show_toast("Daily missions bonus is not available.")
+	)
+	row.add_child(btn)
+
+func _restore_shop_scroll(scroll_pos: int) -> void:
+	if _active_tab != "shop" or _page_container == null:
+		return
+	await get_tree().process_frame
+	if _active_tab != "shop":
+		return
+	for c in _page_container.get_children():
+		if c.is_queued_for_deletion():
+			continue
+		var scrolls := c.find_children("*", "ScrollContainer", true, false)
+		if not scrolls.is_empty():
+			(scrolls[0] as ScrollContainer).scroll_vertical = scroll_pos
+			return
 
 func _handle_store_purchase(it: Dictionary) -> void:
 	var itype := str(it.get("type", ""))
@@ -1850,7 +2764,7 @@ func _animate_ribat_dock(delta: float) -> void:
 	_ribat_icon.scale = Vector2(_ribat_base_scale * pulse, _ribat_base_scale * pulse)
 	_ribat_icon.rotation_degrees = sin(_ribat_time * (3.2 if active else 1.6)) * (3.2 if active else 1.2)
 	# Keep the bob inside the dock slot by offsetting from the layout top.
-	var base_top := 4.0 if active else 56.0
+	var base_top := 12.0 if active else 48.0
 	_ribat_icon.offset_top = base_top + bob
 	_ribat_icon.offset_bottom = base_top + 104.0 + bob
 	var glint := 0.5 + 0.5 * sin(_ribat_time * (5.5 if active else 2.6))
@@ -1873,77 +2787,314 @@ func _update_dock_badges(delta: float) -> void:
 		c_dot.visible = SaveManager.has_unseen_cards() and _active_tab != "wanted"
 		if c_dot.visible:
 			c_dot.scale = Vector2(pulse, pulse)
+	_animate_shop_badge(delta)
+
+func _refresh_shop_badge() -> void:
+	if _shop_badge == null or not is_instance_valid(_shop_badge):
+		return
+	var summary := SaveManager.get_daily_missions_summary()
+	var daily: Dictionary = SaveManager.data["daily_missions"]
+	var claimed: Array = daily.get("claimed", [])
+	var progress: Dictionary = daily.get("progress", {})
+	var count := 0
+	for m in GameData.economy.get("missions", []):
+		if not claimed.has(str(m.get("id", ""))) and int(progress.get(str(m.get("metric", "levels_cleared")), 0)) >= int(m.get("target", 1)):
+			count += 1
+	if bool(summary.get("can_claim_bonus", false)):
+		count += 1
+	if count > 0 and _shop_badge_count == 0:
+		_shop_badge_time = 0.0
+	_shop_badge_count = count
+	_shop_badge.visible = count > 0
+	_shop_badge_label.text = str(count)
+	if count == 0:
+		_shop_badge_time = 0.0
+		_shop_badge.scale = Vector2.ONE
+	_position_shop_badge(0.0 if count == 0 else _shop_badge_hop())
+
+func _shop_badge_hop() -> float:
+	var phase := fmod(_shop_badge_time, 1.6)
+	if phase < 0.55:
+		return sin(PI * phase / 0.55) * 18.0
+	return 0.0
+
+func _position_shop_badge(hop: float) -> void:
+	var active := _active_tab == "shop"
+	var left := 68.0 if active else 42.0
+	var top := 22.0 if active else 35.0
+	_shop_badge.offset_left = left
+	_shop_badge.offset_right = left + 46.0
+	_shop_badge.offset_top = top - hop
+	_shop_badge.offset_bottom = top + 46.0 - hop
+
+func _animate_shop_badge(delta: float) -> void:
+	if _shop_badge == null or not is_instance_valid(_shop_badge):
+		return
+	_shop_badge_poll += delta
+	if _shop_badge_poll >= 0.25:
+		_shop_badge_poll = 0.0
+		_refresh_shop_badge()
+	if not _shop_badge.visible:
+		_shop_badge.scale = Vector2.ONE
+		return
+	_shop_badge_time = fmod(_shop_badge_time + delta, 1.6)
+	_position_shop_badge(_shop_badge_hop())
+	var phase := _shop_badge_time
+	if phase < 0.55:
+		var stretch := sin(PI * phase / 0.55)
+		_shop_badge.scale = Vector2(1.0 - 0.06 * stretch, 1.0 + 0.12 * stretch)
+	elif phase < 0.78:
+		var squash := sin(PI * (phase - 0.55) / 0.23)
+		_shop_badge.scale = Vector2(1.0 + 0.14 * squash, 1.0 - 0.12 * squash)
+	else:
+		_shop_badge.scale = Vector2.ONE
 
 func _build_card_modal() -> void:
 	_card_modal_bg = ColorRect.new()
+	_card_modal_bg.name = "WantedDetailOverlay"
 	_card_modal_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_card_modal_bg.color = Color(0.04, 0.06, 0.10, 0.82)
+	_card_modal_bg.color = Color(0.03, 0.025, 0.02, 0.76)
+	_card_modal_bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	_card_modal_bg.visible = false
 	_root.add_child(_card_modal_bg)
+	_card_modal_bg.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_card_backdrop_pressed = true
+			elif _card_backdrop_pressed:
+				_card_backdrop_pressed = false
+				if not _tour_active:
+					_close_card_modal()
+			_card_modal_bg.accept_event()
+	)
 
 	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_CENTER)
-	frame.offset_left = -430
-	frame.offset_right = 430
-	frame.offset_top = -650
-	frame.offset_bottom = 650
-	frame.add_theme_stylebox_override("panel", _style(Color(0.92, 0.82, 0.64), Color(0.86, 0.66, 0.22), 24, 6, 22, 22, 10))
+	frame.name = "WantedDetailFrame"
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.offset_left = 48
+	frame.offset_right = -48
+	frame.offset_top = 160
+	frame.offset_bottom = -42
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	_card_modal_bg.add_child(frame)
+	_decorate_quartermaster_modal(frame, 26)
+	_card_modal_frame = frame
 
 	_card_modal_vbox = VBoxContainer.new()
-	_card_modal_vbox.add_theme_constant_override("separation", 12)
+	_card_modal_vbox.add_theme_constant_override("separation", 14)
 	frame.add_child(_card_modal_vbox)
+
+func _is_wanted_boss_defeated(blv: int) -> bool:
+	for defeated in SaveManager.data.get("defeated_bosses", []):
+		if int(defeated) == blv:
+			return true
+	return false
+
+func _close_card_modal() -> void:
+	_card_backdrop_pressed = false
+	if _card_modal_bg != null:
+		_card_modal_bg.visible = false
+		_card_modal_bg.z_index = 0
+	if not is_weapon_detail_open():
+		if _top_bar != null:
+			_top_bar.z_index = 0
+		if _top_bar_bg != null:
+			_top_bar_bg.z_index = 0
+		if _toast_label != null:
+			_toast_label.z_index = 0
+
+func _wanted_suit_pill(b: Dictionary) -> PanelContainer:
+	var suit := str(b.get("card_suit", "spades"))
+	var color_name := str(b.get("suit_color", "black"))
+	var fg := Color("#15110D")
+	if color_name == "red" or suit in ["hearts", "diamonds"]:
+		fg = Color("#B51E24")
+	var text := str(b.get("card_label", ""))
+	if suit != "joker":
+		text += "   " + suit.to_upper()
+	var pill := _wd_badge(text, Color("#F1E2BF"), fg, 25)
+	pill.name = "WantedSuitPill"
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return pill
+
+func _layout_card_modal() -> void:
+	if not is_instance_valid(_card_modal_frame):
+		return
+	var captured := bool(_card_modal_bg.get_meta("captured", false))
+	var deco := _card_modal_bg.get_node("QuartermasterModalFrame") as Control
+	var offsets := Vector4(48, 160, -48, -42)
+	if not captured:
+		var vp := _card_modal_bg.size
+		if vp.x <= 0 or vp.y <= 0:
+			vp = Vector2(1080, 1920)
+		var w := 860.0
+		var h := 980.0
+		var x := (vp.x - w) * 0.5
+		var y := (vp.y - h) * 0.5
+		if _tour_active:
+			y = 330.0
+		offsets = Vector4(x, y, x + w - vp.x, y + h - vp.y)
+	for c in [_card_modal_frame, deco]:
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		c.offset_left = offsets.x
+		c.offset_top = offsets.y
+		c.offset_right = offsets.z
+		c.offset_bottom = offsets.w
 
 func _open_card_modal(b: Dictionary) -> void:
 	if _card_modal_vbox == null:
 		return
 	for c in _card_modal_vbox.get_children():
+		_card_modal_vbox.remove_child(c)
 		c.queue_free()
 
 	var blv := int(b.get("level", 10))
-	var art_tex := _load_ui_subpath("boss_cards/boss_%d_defeated.png" % blv)
-	if art_tex != null:
-		var tr := TextureRect.new()
-		tr.custom_minimum_size = Vector2(0, 860)
-		tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.texture = art_tex
-		_card_modal_vbox.add_child(tr)
-	else:
-		var proc := _make_procedural_boss_card(b)
-		proc.custom_minimum_size = Vector2(0, 820)
-		_card_modal_vbox.add_child(proc)
+	var captured := _is_wanted_boss_defeated(blv)
+	_card_modal_bg.set_meta("boss_level", blv)
+	_card_modal_bg.set_meta("captured", captured)
 
-	var nm := Label.new()
-	nm.text = "%s  —  %s" % [str(b.get("card_label", "")), str(b.get("name", ""))]
-	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.autowrap_mode = TextServer.AUTOWRAP_WORD
-	nm.add_theme_font_size_override("font_size", 28)
-	nm.add_theme_color_override("font_color", Color(0.14, 0.10, 0.06))
+	_layout_card_modal()
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	_card_modal_vbox.add_child(header)
+	var balance := Control.new()
+	balance.custom_minimum_size = Vector2(68, 68)
+	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(balance)
+	var title: Label = ShopStyle.label("❖  WANTED DOSSIER  ❖" if captured else "❖  CLASSIFIED INTEL  ❖", 32, ShopStyle.GOLD, true, true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close_x: Button = ShopStyle.button("CloseWantedCardX", "×", "gold", 68, 42)
+	close_x.custom_minimum_size = Vector2(68, 68)
+	close_x.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close_x.tooltip_text = "Close"
+	close_x.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
+		_close_card_modal()
+	)
+	header.add_child(close_x)
+
+	var sep := HSeparator.new()
+	var sep_style := StyleBoxLine.new()
+	sep_style.color = Color(0.65, 0.47, 0.22)
+	sep_style.thickness = 2
+	sep.add_theme_stylebox_override("separator", sep_style)
+	_card_modal_vbox.add_child(sep)
+
+	var nm := _wd_label(str(b.get("name", "Commander")).to_upper() if captured else "UNKNOWN COMMANDER", 38 if captured else 36, ShopStyle.GOLD, true, true)
+	nm.name = "WantedDetailName"
+	nm.add_theme_font_override("font", ShopStyle.font(true))
+	nm.add_theme_color_override("font_outline_color", Color("#0C0804"))
+	nm.add_theme_constant_override("outline_size", 2)
 	_card_modal_vbox.add_child(nm)
 
-	var meta := Label.new()
-	meta.text = "%s • Fortress: %s • Boss LV %d" % [str(b.get("title", "")), str(b.get("fortress", "")), blv]
-	meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	meta.autowrap_mode = TextServer.AUTOWRAP_WORD
-	meta.add_theme_font_size_override("font_size", 21)
-	meta.add_theme_color_override("font_color", Color(0.36, 0.24, 0.12))
-	_card_modal_vbox.add_child(meta)
+	if captured:
+		var identity := HBoxContainer.new()
+		identity.alignment = BoxContainer.ALIGNMENT_CENTER
+		identity.add_theme_constant_override("separation", 16)
+		identity.add_child(_wanted_suit_pill(b))
+		var rank_title := _wd_label(str(b.get("title", "")), 25, ShopStyle.CREAM, true)
+		identity.add_child(rank_title)
+		_card_modal_vbox.add_child(identity)
+		var era := _wd_label(str(b.get("era", "")), 25, Color("#CDB17D"), true, true)
+		era.name = "WantedDetailEra"
+		_card_modal_vbox.add_child(era)
 
-	var close_btn := Button.new()
-	close_btn.custom_minimum_size = Vector2(300, 72)
-	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close_btn.text = "CLOSE"
-	close_btn.add_theme_font_size_override("font_size", 28)
-	close_btn.add_theme_color_override("font_color", Color(1, 1, 1))
-	close_btn.add_theme_stylebox_override("normal", _glossy_btn_style(Color(0.16, 0.42, 0.72), Color(0.08, 0.22, 0.42), 16, 4))
+	var art_frame := ShopStyle.Frame.new("pack", Vector4(14, 14, 14, 14))
+	art_frame.name = "WantedDetailArtFrame"
+	art_frame.custom_minimum_size = Vector2(0, 300 if captured else 280)
+	art_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_card_modal_vbox.add_child(art_frame)
+	var art_tex := _load_ui_subpath("boss_cards/boss_%d_%s.png" % [blv, "defeated" if captured else "locked"])
+	if art_tex == null and not captured:
+		art_tex = _load_ui_subpath("boss_cards/boss_generic_locked.png")
+	if art_tex != null:
+		var tr := TextureRect.new()
+		tr.name = "WantedDetailArt"
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.texture = art_tex
+		art_frame.set_body(tr)
+	else:
+		var proc := _make_procedural_boss_card(b)
+		proc.name = "WantedDetailArt"
+		art_frame.set_body(proc)
+
+	if captured:
+		var strip := ShopStyle.Frame.new("essential", Vector4(20, 12, 20, 12))
+		strip.name = "WantedBountyStrip"
+		strip.custom_minimum_size.y = 100
+		_card_modal_vbox.add_child(strip)
+		var row := ShopStyle.hbox(12)
+		strip.set_body(row)
+		var status_box := ShopStyle.vbox(2)
+		status_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		status_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(status_box)
+		var status := _wd_label("✓ Defeated at Level %d" % blv, 27, Color("#B5E58B"))
+		status.name = "WantedDetailStatus"
+		status_box.add_child(status)
+		status_box.add_child(_wd_label(str(b.get("fortress", "")), 22, ShopStyle.MUTED))
+
+		var bounty_box := ShopStyle.vbox(4)
+		bounty_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(bounty_box)
+		bounty_box.add_child(_wd_label("FIRST-CLEAR BOUNTY", 19, Color("#CDB17D"), true))
+		var rewards := ShopStyle.hbox(8)
+		rewards.alignment = BoxContainer.ALIGNMENT_CENTER
+		bounty_box.add_child(rewards)
+		rewards.add_child(ShopStyle.art(_shop_currency_icon("coin_dinar"), Vector2(32, 32)))
+		var din := _wd_label(ShopStyle.number(int(b.get("dinar", 0))), 25, ShopStyle.GOLD)
+		rewards.add_child(din)
+		rewards.add_child(_wd_label("+", 23, ShopStyle.CREAM))
+		rewards.add_child(ShopStyle.art(_shop_currency_icon("gem_aqeeq"), Vector2(32, 32)))
+		rewards.add_child(_wd_label("%d Aqeeq" % int(b.get("aqeeq", 0)), 25, Color("#E8C5FA")))
+
+	var dossier := ShopStyle.Frame.new("panel", Vector4(26, 20, 26, 22))
+	dossier.name = "WantedHistoricalDossier"
+	dossier.custom_minimum_size.y = 380 if captured else 210
+	_card_modal_vbox.add_child(dossier)
+	var dv := ShopStyle.vbox(12)
+	dossier.set_body(dv)
+	dv.add_child(ShopStyle.label("❖  HISTORICAL DOSSIER  ❖" if captured else "❖  DOSSIER LOCKED  ❖", 26, ShopStyle.GOLD, true, true))
+	var history_scroll := ScrollContainer.new()
+	history_scroll.name = "WantedHistoryScroll"
+	history_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	history_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dv.add_child(history_scroll)
+	var history_text := str(b.get("history", b.get("bio", "")))
+	if not captured:
+		history_text = "Target Classified — Defeat Level %d to unmask this commander and unlock their historical dossier." % blv
+	var history := _wd_label(history_text, 27 if captured else 28, ShopStyle.CREAM, not captured, true)
+	history.name = "WantedHistoryText"
+	history.vertical_alignment = VERTICAL_ALIGNMENT_TOP if captured else VERTICAL_ALIGNMENT_CENTER
+	history.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	history.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	history.add_theme_constant_override("line_spacing", 5)
+	history_scroll.add_child(history)
+
+	var close_btn: Button = ShopStyle.button("CloseWantedCard", "CLOSE", "gold", 72, 28)
+	close_btn.custom_minimum_size = Vector2(0, 72)
+	close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
-		_card_modal_bg.visible = false
+		_close_card_modal()
 	)
 	_card_modal_vbox.add_child(close_btn)
+	_card_backdrop_pressed = false
 	_card_modal_bg.visible = true
+	_card_modal_bg.z_index = 10
+	if _top_bar != null:
+		_top_bar.z_index = 11
+	if _top_bar_bg != null:
+		_top_bar_bg.z_index = 11
+	if _toast_label != null:
+		_toast_label.z_index = 12
+	call_deferred("_layout_card_modal")
 
 const TOUR_STEPS := [
 	{
@@ -1953,18 +3104,25 @@ const TOUR_STEPS := [
 	},
 	{
 		"tab": "weapons",
-		"title": "WEAPONS ARSENAL",
-		"body": "Equip and review your unlocked shells here — new weapons appear as you advance through the campaign!"
+		"title": "WEAPONS ARMORY",
+		"body": "Your Armory shows each weapon's level and whether it is ready or recharging. Tap any unlocked weapon to open its details. New weapons unlock as you advance through the campaign."
 	},
 	{
-		"tab": "upgrades",
-		"title": "CANNON UPGRADES",
-		"body": "Spend Dinar coins here to boost Cannon Power, Blast Damage, and shell effectiveness."
+		"tab": "weapons",
+		"detail": "weapon",
+		"title": "WEAPON DETAILS",
+		"body": "Tap any weapon to see its stats, strengths, and weaknesses. Special weapons show a live recharge timer and offer Aqeeq instant recharge. Upgrade damage with Dinar or Upgrade Tokens, and equip your favorite weapon here."
 	},
 	{
 		"tab": "wanted",
 		"title": "MOST WANTED DECK",
 		"body": "Defeat a Boss every 10 levels to claim their Most Wanted card and reveal the next target!"
+	},
+	{
+		"tab": "wanted",
+		"detail": "wanted",
+		"title": "WANTED DOSSIERS",
+		"body": "Tap any defeated boss card to open its details, view your bounty, and read that historical commander's dossier. Locked commanders remain classified until you defeat them."
 	},
 	{
 		"tab": "shop",
@@ -1982,17 +3140,20 @@ func _build_tour_overlay() -> void:
 
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.04, 0.07, 0.12, 0.45)
+	shade.color = Color(0.03, 0.025, 0.02, 0.30)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tour_bg.add_child(shade)
 
 	var card := PanelContainer.new()
+	card.name = "TourCard"
+	_tour_card = card
+	card.set_meta("arcade_card", true)
 	card.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	card.offset_left = -460
 	card.offset_right = 460
 	card.offset_top = -540
 	card.offset_bottom = -200
-	card.add_theme_stylebox_override("panel", _style(Color(0.94, 0.85, 0.68, 0.99), Color(0.88, 0.68, 0.24), 22, 6, 24, 20, 10))
+	card.add_theme_stylebox_override("panel", _style(Color("#24180F"), Color("#D4A843"), 18, 4, 24, 20, 10))
 	_tour_bg.add_child(card)
 
 	var vb := VBoxContainer.new()
@@ -2003,21 +3164,23 @@ func _build_tour_overlay() -> void:
 	vb.add_child(top_r)
 
 	_tour_title = Label.new()
+	_tour_title.add_theme_font_override("font", ShopStyle.font(true))
 	_tour_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tour_title.add_theme_font_size_override("font_size", 30)
-	_tour_title.add_theme_color_override("font_color", Color(0.08, 0.18, 0.30))
+	_tour_title.add_theme_color_override("font_color", ShopStyle.GOLD)
 	top_r.add_child(_tour_title)
 
 	_tour_step_lbl = Label.new()
 	_tour_step_lbl.add_theme_font_size_override("font_size", 22)
-	_tour_step_lbl.add_theme_color_override("font_color", Color(0.46, 0.30, 0.12))
+	_tour_step_lbl.add_theme_color_override("font_color", ShopStyle.MUTED)
 	top_r.add_child(_tour_step_lbl)
 
 	_tour_body = Label.new()
+	_tour_body.add_theme_font_override("font", ShopStyle.font(false))
 	_tour_body.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_tour_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tour_body.add_theme_font_size_override("font_size", 24)
-	_tour_body.add_theme_color_override("font_color", Color(0.20, 0.14, 0.08))
+	_tour_body.add_theme_color_override("font_color", ShopStyle.CREAM)
 	vb.add_child(_tour_body)
 
 	var btn_row := HBoxContainer.new()
@@ -2025,24 +3188,20 @@ func _build_tour_overlay() -> void:
 	btn_row.add_theme_constant_override("separation", 14)
 	vb.add_child(btn_row)
 
-	var skip_btn := Button.new()
+	var skip_btn: Button = ShopStyle.button("TourSkip", "SKIP", "muted", 68, 24)
 	skip_btn.custom_minimum_size = Vector2(180, 68)
 	skip_btn.text = "SKIP"
-	skip_btn.add_theme_font_size_override("font_size", 24)
-	skip_btn.add_theme_color_override("font_color", Color(1, 1, 1))
-	skip_btn.add_theme_stylebox_override("normal", _style(Color(0.36, 0.40, 0.48), OUTLINE_DARK, 14, 3, 10, 6))
+	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+		skip_btn.add_theme_color_override(key, ShopStyle.CREAM)
 	skip_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", -3.0, 0.05, 30)
 		finish_home_tour()
 	)
 	btn_row.add_child(skip_btn)
 
-	_tour_next_btn = Button.new()
+	_tour_next_btn = ShopStyle.button("TourNext", "NEXT ▶", "gold", 68, 26)
 	_tour_next_btn.custom_minimum_size = Vector2(260, 68)
 	_tour_next_btn.text = "NEXT ▶"
-	_tour_next_btn.add_theme_font_size_override("font_size", 26)
-	_tour_next_btn.add_theme_color_override("font_color", Color(1, 1, 1))
-	_tour_next_btn.add_theme_stylebox_override("normal", _glossy_btn_style(Color(0.22, 0.74, 0.18), Color(0.10, 0.42, 0.08), 14, 4))
 	_tour_next_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", -2.0, 0.05, 30)
 		advance_home_tour()
@@ -2068,6 +3227,8 @@ func advance_home_tour() -> void:
 		_apply_tour_step()
 
 func finish_home_tour() -> void:
+	if not _tour_active:
+		return
 	_tour_active = false
 	_tour_step = -1
 	if _tour_bg != null:
@@ -2081,10 +3242,50 @@ func is_tour_active() -> bool:
 func _apply_tour_step() -> void:
 	var st: Dictionary = TOUR_STEPS[_tour_step]
 	switch_tab(str(st["tab"]))
+	var detail := str(st.get("detail", ""))
+	if detail == "weapon":
+		var chosen := ""
+		var selected := str(SaveManager.data.get("selected_weapon", "standard"))
+		for w in GameData.weapons:
+			var wid := str(w["id"])
+			if SaveManager.is_weapon_unlocked(wid) and SaveManager.is_recharging_weapon(wid):
+				chosen = wid
+				break
+		if chosen == "":
+			chosen = selected if SaveManager.is_weapon_unlocked(selected) else "standard"
+		_open_weapon_detail(chosen)
+	elif detail == "wanted":
+		var chosen_boss: Dictionary = {}
+		for boss in GameData.bosses:
+			if _is_wanted_boss_defeated(int(boss["level"])):
+				chosen_boss = boss
+		if chosen_boss.is_empty() and not GameData.bosses.is_empty():
+			chosen_boss = GameData.bosses[0]
+		if not chosen_boss.is_empty():
+			_open_card_modal(chosen_boss)
+
 	_tour_title.text = str(st["title"])
 	_tour_step_lbl.text = "%d / %d" % [_tour_step + 1, TOUR_STEPS.size()]
 	_tour_body.text = str(st["body"])
 	_tour_next_btn.text = "LET'S PLAY! ▶" if (_tour_step == TOUR_STEPS.size() - 1) else "NEXT ▶"
+	_tour_bg.z_index = 20
+	var top := 1380.0
+	var bottom := 1720.0
+	if detail == "weapon":
+		top = 650.0
+		bottom = 950.0
+	elif detail == "wanted":
+		if bool(_card_modal_bg.get_meta("captured", false)):
+			top = 850.0
+			bottom = 1150.0
+		else:
+			top = 1340.0
+			bottom = 1640.0
+	_tour_card.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_tour_card.offset_left = -460
+	_tour_card.offset_right = 460
+	_tour_card.offset_top = top
+	_tour_card.offset_bottom = bottom
 
 
 # ==============================================================================

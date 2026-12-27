@@ -66,6 +66,11 @@ func _ready() -> void:
 
 	ui = GameUI.new()
 	ui.weapon_selected.connect(_on_weapon_selected)
+	ui.instant_recharge_requested.connect(_on_instant_recharge_requested)
+	ui.recharge_prompt_opened.connect(func():
+		_is_aiming = false
+		cannon.clear_trajectory()
+	)
 	ui.restart_level_requested.connect(func(): start_gameplay(current_level_num))
 	ui.next_level_requested.connect(func(): start_gameplay(min(300, current_level_num + 1)))
 	ui.home_requested.connect(enter_home)
@@ -189,6 +194,7 @@ func start_gameplay(level_num: int) -> void:
 
 func _begin_gameplay(level_num: int) -> void:
 	app_state = AppState.PLAYING
+	SaveManager.sync_weapon_recharges(GameData.weapons_by_id)
 	AudioManager.set_music_state("battle")
 	home_hub.hide_hub()
 	env.set_home_mode(false)
@@ -216,6 +222,7 @@ func load_level(level_num: int) -> void:
 	armor = max_armor
 	cannon.clear_trajectory()
 	ui.hide_result()
+	ui.close_recharge_prompt()
 
 	for c in fortress_root.get_children():
 		c.queue_free()
@@ -265,11 +272,15 @@ func load_level(level_num: int) -> void:
 		cannon.global_position = park
 
 	special_ammo_left.clear()
+	SaveManager.sync_weapon_recharges(GameData.weapons_by_id)
 	for w in GameData.weapons:
 		var lim := int(w.get("per_level_limit", -1))
 		if lim > 0:
 			special_ammo_left[str(w["id"])] = lim
 	ui.rebuild_quick_bar(special_ammo_left)
+	if not can_fire_weapon(selected_weapon_id):
+		selected_weapon_id = "standard"
+		ui.select_weapon("standard", false)
 	_refresh_hud()
 	ui.hide_aim_hint()
 	if current_level_num == 1 and not SaveManager.is_onboarding_level1_done():
@@ -353,23 +364,30 @@ func get_special_ammo_left(weapon_id: String) -> int:
 func can_fire_weapon(weapon_id: String) -> bool:
 	if not SaveManager.is_weapon_unlocked(weapon_id):
 		return false
+	if SaveManager.is_recharging_weapon(weapon_id) and SaveManager.get_weapon_charges(weapon_id) <= 0:
+		return false
 	var lim := get_special_ammo_left(weapon_id)
 	return lim < 0 or lim > 0
 
 func _try_fire() -> void:
-	if shots_left <= 0 or _fire_cooldown > 0.0:
+	if shots_left <= 0 or _fire_cooldown > 0.0 or _modal_open or _level_ended:
 		return
 	if not can_fire_weapon(selected_weapon_id):
 		selected_weapon_id = "standard"
 		ui.select_weapon("standard", false)
 		return
+	if SaveManager.is_recharging_weapon(selected_weapon_id):
+		if not SaveManager.consume_weapon_charge(selected_weapon_id):
+			selected_weapon_id = "standard"
+			ui.select_weapon("standard", false)
+			return
 	_fired_weapon_id = selected_weapon_id
 	shots_left -= 1
 	if special_ammo_left.has(_fired_weapon_id):
 		var rem := maxi(0, int(special_ammo_left[_fired_weapon_id]) - 1)
 		special_ammo_left[_fired_weapon_id] = rem
 		ui.update_quick_ammo(special_ammo_left)
-		if rem <= 0:
+		if rem <= 0 or (SaveManager.is_recharging_weapon(_fired_weapon_id) and SaveManager.get_weapon_charges(_fired_weapon_id) <= 0):
 			selected_weapon_id = "standard"
 			ui.select_weapon("standard", false)
 	_fire_cooldown = 0.35
@@ -384,6 +402,21 @@ func _on_weapon_selected(weapon_id: String) -> void:
 			ui.select_weapon("standard", false)
 		else:
 			selected_weapon_id = weapon_id
+
+func _on_instant_recharge_requested(weapon_id: String) -> void:
+	if app_state != AppState.PLAYING or _level_ended:
+		return
+	var result := SaveManager.instant_recharge_weapon(weapon_id)
+	if bool(result.get("ok", false)):
+		# A purchased charge must be immediately usable, even after reaching this level's limit.
+		if special_ammo_left.has(weapon_id) and int(special_ammo_left[weapon_id]) <= 0:
+			special_ammo_left[weapon_id] = 1
+		ui.close_recharge_prompt()
+		ui.update_quick_ammo(special_ammo_left)
+		ui.select_weapon(weapon_id)
+		AudioManager.play_sfx("ui_click", -2.0, 0.05, 30)
+	else:
+		ui.show_recharge_feedback(result)
 
 func _on_cannon_fired(muzzle_pos: Vector3, launch_vel: Vector3) -> void:
 	var wid := _fired_weapon_id if _fired_weapon_id != "" else selected_weapon_id
@@ -572,6 +605,7 @@ func _trigger_victory() -> void:
 	if _level_ended:
 		return
 	_level_ended = true
+	ui.close_recharge_prompt()
 	var base_dinar := float(current_level_data.get("base_dinar", 100))
 	var diff := float(current_level_data.get("difficulty_factor", 1.0))
 	var unused_ratio := float(shots_left) / float(max(1, shots_budget))
@@ -586,7 +620,7 @@ func _trigger_victory() -> void:
 	_last_clear_was_replay = replay
 	var prev_defeated: Array = SaveManager.data.get("defeated_bosses", []).duplicate()
 	# record_level_clear applies the 33% replay cut, so pass the full first-clear amounts.
-	var newly_unlocked: Array = SaveManager.record_level_clear(current_level_num, dinar_earned, aqeeq_earned, current_level_num if (not boss_data.is_empty() and not replay) else -1)
+	var newly_unlocked: Array = SaveManager.record_level_clear(current_level_num, dinar_earned, aqeeq_earned, current_level_num if not boss_data.is_empty() else -1)
 	if not replay:
 		if not boss_data.is_empty() and not prev_defeated.has(current_level_num):
 			_pending_boss_card_level = current_level_num
@@ -596,10 +630,7 @@ func _trigger_victory() -> void:
 				_pending_new_weapons.append(wid)
 	if replay:
 		dinar_earned = max(1, int(round(float(dinar_earned) * 0.33)))
-		if aqeeq_earned > 0:
-			aqeeq_earned = int(round(float(aqeeq_earned) * 0.33))
-		else:
-			aqeeq_earned = 0
+		aqeeq_earned = 0
 	_last_dinar_awarded = dinar_earned
 	_last_aqeeq_awarded = aqeeq_earned
 	ui.rebuild_quick_bar()
@@ -614,6 +645,7 @@ func _trigger_defeat() -> void:
 	if _level_ended:
 		return
 	_level_ended = true
+	ui.close_recharge_prompt()
 	if not _life_consumed_this_run:
 		_life_consumed_this_run = true
 		SaveManager.consume_life()

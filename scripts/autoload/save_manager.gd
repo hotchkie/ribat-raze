@@ -26,10 +26,12 @@ func _default_save() -> Dictionary:
 		"lives": MAX_LIVES,
 		"last_life_loss_unix": 0,
 		"weapon_levels": w_levels,
+		"weapon_charges": {},
 		"selected_weapon": "standard",
 		"upgrade_tokens": 0,
 		"defeated_bosses": [],
 		"claimed_missions": [],
+		"daily_missions": {"date": "", "progress": {}, "claimed": [], "bonus_claimed": false},
 		"stats": {
 			"levels_cleared": 0,
 			"fighters_eliminated": 0,
@@ -76,6 +78,8 @@ func load_save() -> void:
 		if not wl.has(w["id"]):
 			wl[w["id"]] = 1
 	data["weapon_levels"] = wl
+	sync_weapon_recharges(GameData.weapons_by_id)
+	sync_daily_missions()
 	# Never allow a locked weapon to remain selected
 	var sel := str(data.get("selected_weapon", "standard"))
 	if not is_weapon_unlocked(sel):
@@ -146,6 +150,138 @@ func refill_lives() -> void:
 	data["last_life_loss_unix"] = 0
 	save_game()
 
+# ==============================================================================
+# REAL-TIME SPECIAL WEAPON RECHARGE (WALL CLOCK, INCLUDING WHILE APP IS CLOSED)
+# ==============================================================================
+func is_recharging_weapon(weapon_id: String) -> bool:
+	if weapon_id == "standard" or not GameData.weapons_by_id.has(weapon_id):
+		return false
+	var w: Dictionary = GameData.weapons_by_id[weapon_id]
+	return int(w.get("recharge_seconds", 0)) > 0 and int(w.get("max_charges", -1)) > 0
+
+func sync_weapon_recharges(weapons_by_id: Dictionary) -> void:
+	var existing = data.get("weapon_charges", {})
+	var changed := false
+	if typeof(existing) != TYPE_DICTIONARY:
+		existing = {}
+		changed = true
+	var all_charges: Dictionary = existing
+	data["weapon_charges"] = all_charges
+	var now := int(Time.get_unix_time_from_system())
+
+	for key in weapons_by_id.keys():
+		var wid := str(key)
+		var w: Dictionary = weapons_by_id[key]
+		var max_c := int(w.get("max_charges", -1))
+		var duration := int(w.get("recharge_seconds", 0))
+		if wid == "standard" or max_c <= 0 or duration <= 0:
+			continue
+		if not is_weapon_unlocked(wid):
+			continue
+		if not all_charges.has(wid) or typeof(all_charges[wid]) != TYPE_DICTIONARY:
+			all_charges[wid] = {"charges": max_c, "next_recharge_ts": 0}
+			changed = true
+			continue
+
+		var state: Dictionary = all_charges[wid]
+		var charges := clampi(int(state.get("charges", max_c)), 0, max_c)
+		var next_ts := int(state.get("next_recharge_ts", 0))
+		var before_c := int(state.get("charges", max_c))
+		var before_ts := next_ts
+
+		if charges >= max_c:
+			charges = max_c
+			next_ts = 0
+		elif next_ts <= 0:
+			next_ts = now + duration
+		elif now >= next_ts:
+			var gained := 1 + int((now - next_ts) / duration)
+			charges = mini(max_c, charges + gained)
+			if charges >= max_c:
+				next_ts = 0
+			else:
+				next_ts += gained * duration
+		elif next_ts - now > duration:
+			# Keep the countdown bounded if the device clock was moved backwards.
+			next_ts = now + duration
+
+		if charges != before_c or next_ts != before_ts or not state.has("charges") or not state.has("next_recharge_ts"):
+			state["charges"] = charges
+			state["next_recharge_ts"] = next_ts
+			changed = true
+
+	if changed:
+		# UI timers refresh in place; avoid rebuilding the whole home page.
+		save_game(false)
+
+func get_weapon_charges(weapon_id: String) -> int:
+	if weapon_id == "standard":
+		return -1
+	if not is_recharging_weapon(weapon_id):
+		return 0
+	sync_weapon_recharges(GameData.weapons_by_id)
+	var all_charges: Dictionary = data.get("weapon_charges", {})
+	if not all_charges.has(weapon_id):
+		return 0
+	return int(all_charges[weapon_id].get("charges", 0))
+
+func get_weapon_recharge_remaining_sec(weapon_id: String) -> int:
+	if not is_recharging_weapon(weapon_id):
+		return 0
+	sync_weapon_recharges(GameData.weapons_by_id)
+	var all_charges: Dictionary = data.get("weapon_charges", {})
+	if not all_charges.has(weapon_id):
+		return 0
+	var state: Dictionary = all_charges[weapon_id]
+	var max_c := int(GameData.weapons_by_id[weapon_id].get("max_charges", -1))
+	if int(state.get("charges", 0)) >= max_c:
+		return 0
+	return maxi(0, int(state.get("next_recharge_ts", 0)) - int(Time.get_unix_time_from_system()))
+
+func consume_weapon_charge(weapon_id: String) -> bool:
+	if weapon_id == "standard":
+		return true
+	if not is_recharging_weapon(weapon_id) or not is_weapon_unlocked(weapon_id):
+		return false
+	var charges := get_weapon_charges(weapon_id)
+	if charges <= 0:
+		return false
+	var w: Dictionary = GameData.weapons_by_id[weapon_id]
+	var state: Dictionary = data["weapon_charges"][weapon_id]
+	if charges >= int(w["max_charges"]):
+		state["next_recharge_ts"] = int(Time.get_unix_time_from_system()) + int(w["recharge_seconds"])
+	state["charges"] = charges - 1
+	save_game(false)
+	return true
+
+func instant_recharge_weapon(weapon_id: String) -> Dictionary:
+	var balance := int(data.get("aqeeq", 0))
+	if not is_recharging_weapon(weapon_id):
+		return {"ok": false, "reason": "unavailable", "cost": 0, "remaining_aqeeq": balance}
+	var w: Dictionary = GameData.weapons_by_id[weapon_id]
+	var cost := int(w.get("instant_aqeeq_cost", 0))
+	if not is_weapon_unlocked(weapon_id):
+		return {"ok": false, "reason": "locked", "cost": cost, "remaining_aqeeq": balance}
+	var charges := get_weapon_charges(weapon_id)
+	var max_c := int(w["max_charges"])
+	if charges >= max_c:
+		return {"ok": false, "reason": "full", "cost": cost, "remaining_aqeeq": balance}
+	if balance < cost:
+		return {"ok": false, "reason": "insufficient_aqeeq", "cost": cost, "remaining_aqeeq": balance}
+
+	var state: Dictionary = data["weapon_charges"][weapon_id]
+	var restored := max_c if max_c == 1 else charges + 1
+	state["charges"] = restored
+	if restored >= max_c:
+		state["next_recharge_ts"] = 0
+	data["aqeeq"] = balance - cost
+	save_game(false)
+	return {"ok": true, "reason": "", "cost": cost, "remaining_aqeeq": balance - cost}
+
+func format_recharge_time(seconds: int) -> String:
+	var s := maxi(0, seconds)
+	return "%02d:%02d" % [int(s / 60), s % 60]
+
 func get_weapon_level(weapon_id: String) -> int:
 	var wl: Dictionary = data.get("weapon_levels", {})
 	return int(wl.get(weapon_id, 1))
@@ -200,20 +336,110 @@ func add_stat(stat_key: String, amount: int) -> void:
 	var st: Dictionary = data.get("stats", {})
 	st[stat_key] = int(st.get(stat_key, 0)) + amount
 	data["stats"] = st
+	_add_daily_mission_progress(stat_key, amount)
+
+# ==============================================================================
+# DAILY MISSIONS (RESET AT LOCAL MIDNIGHT)
+# ==============================================================================
+func sync_daily_missions() -> bool:
+	var today := Time.get_date_string_from_system()
+	var existing = data.get("daily_missions", {})
+	if typeof(existing) != TYPE_DICTIONARY:
+		existing = {}
+	var daily: Dictionary = existing
+	var stored := str(daily.get("date", ""))
+	if stored == "" or today > stored:
+		data["daily_missions"] = {"date": today, "progress": {}, "claimed": [], "bonus_claimed": false}
+		return true
+	if typeof(daily.get("progress")) != TYPE_DICTIONARY:
+		daily["progress"] = {}
+	if typeof(daily.get("claimed")) != TYPE_ARRAY:
+		daily["claimed"] = []
+	if not daily.has("bonus_claimed"):
+		daily["bonus_claimed"] = false
+	data["daily_missions"] = daily
+	return false
+
+func _add_daily_mission_progress(metric: String, amount: int) -> void:
+	sync_daily_missions()
+	var progress: Dictionary = data["daily_missions"]["progress"]
+	progress[metric] = int(progress.get(metric, 0)) + amount
+
+func get_daily_mission_progress(metric: String) -> int:
+	sync_daily_missions()
+	return int(data["daily_missions"]["progress"].get(metric, 0))
+
+func claim_daily_mission(mission_id: String, expected_date: String = "") -> bool:
+	sync_daily_missions()
+	var daily: Dictionary = data["daily_missions"]
+	if expected_date != "" and expected_date != str(daily["date"]):
+		return false
+	for m in GameData.economy.get("missions", []):
+		if str(m.get("id", "")) != mission_id:
+			continue
+		var claimed: Array = daily["claimed"]
+		if claimed.has(mission_id):
+			return false
+		var cur := int(daily["progress"].get(str(m.get("metric", "levels_cleared")), 0))
+		if cur < int(m.get("target", 1)):
+			return false
+		claimed.append(mission_id)
+		data["dinar"] = int(data.get("dinar", 0)) + int(m.get("reward_dinar", 0))
+		save_game()
+		return true
+	return false
+
+func get_daily_missions_summary() -> Dictionary:
+	sync_daily_missions()
+	var daily: Dictionary = data["daily_missions"]
+	var missions: Array = GameData.economy.get("missions", [])
+	var completed := 0
+	var claimed_count := 0
+	for m in missions:
+		var cur := int(daily["progress"].get(str(m.get("metric", "levels_cleared")), 0))
+		if cur >= int(m.get("target", 1)):
+			completed += 1
+		if (daily["claimed"] as Array).has(str(m.get("id", ""))):
+			claimed_count += 1
+	var bonus_claimed := bool(daily.get("bonus_claimed", false))
+	return {
+		"completed": completed,
+		"claimed": claimed_count,
+		"total": missions.size(),
+		"bonus_claimed": bonus_claimed,
+		"can_claim_bonus": missions.size() > 0 and claimed_count == missions.size() and not bonus_claimed
+	}
+
+func claim_daily_missions_bonus(expected_date: String = "") -> bool:
+	sync_daily_missions()
+	var daily: Dictionary = data["daily_missions"]
+	if expected_date != "" and expected_date != str(daily["date"]):
+		return false
+	var summary := get_daily_missions_summary()
+	if not bool(summary["can_claim_bonus"]):
+		return false
+	daily["bonus_claimed"] = true
+	data["aqeeq"] = int(data.get("aqeeq", 0)) + int(GameData.economy.get("daily_missions_bonus_aqeeq", 15))
+	save_game()
+	return true
 
 func is_replay_level(level_num: int) -> bool:
-	return level_num < int(data.get("highest_level", 1))
+	if level_num < int(data.get("highest_level", 1)):
+		return true
+	# The final level has no next level, so use its recorded boss defeat.
+	if level_num == 300:
+		for defeated in data.get("defeated_bosses", []):
+			if int(defeated) == 300:
+				return true
+	return false
 
 func record_level_clear(level_num: int, dinar_earned: int, aqeeq_earned: int, boss_level: int = -1) -> Array:
 	var prev_highest: int = int(data.get("highest_level", 1))
-	var replay := level_num < prev_highest
+	var replay := is_replay_level(level_num)
 	# Caller passes the full first-clear amounts. Replay pays 33% of those.
 	if replay:
 		dinar_earned = max(1, int(round(float(dinar_earned) * 0.33)))
-		if aqeeq_earned > 0:
-			aqeeq_earned = int(round(float(aqeeq_earned) * 0.33))
-		else:
-			aqeeq_earned = 0
+		aqeeq_earned = 0
 	data["dinar"] = int(data.get("dinar", 0)) + dinar_earned
 	data["aqeeq"] = int(data.get("aqeeq", 0)) + aqeeq_earned
 	if not replay:
@@ -228,9 +454,14 @@ func record_level_clear(level_num: int, dinar_earned: int, aqeeq_earned: int, bo
 				defeated.append(boss_level)
 				data["defeated_bosses"] = defeated
 			add_stat("bosses_defeated", 1)
+	if replay:
+		_add_daily_mission_progress("levels_cleared", 1)
+		if boss_level > 0:
+			_add_daily_mission_progress("bosses_defeated", 1)
 	var unlocked: Array = []
 	if not replay:
 		unlocked = get_newly_unlocked_weapons(prev_highest, int(data["highest_level"]))
+	sync_weapon_recharges(GameData.weapons_by_id)
 	save_game()
 	return unlocked
 

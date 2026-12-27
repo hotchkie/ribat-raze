@@ -41,7 +41,10 @@
     "shell_color": "#4F6D3A",
     "accent_color": "#D4AF37",
     "default_ammo": 8,
-    "per_level_limit": -1
+    "per_level_limit": -1,
+    "recharge_seconds": 0,
+    "max_charges": -1,
+    "instant_aqeeq_cost": 0
   },
   {
     "id": "he",
@@ -84,7 +87,10 @@
     "shell_color": "#9E8438",
     "accent_color": "#FF6B1A",
     "default_ammo": 4,
-    "per_level_limit": 3
+    "per_level_limit": 3,
+    "recharge_seconds": 600,
+    "max_charges": 3,
+    "instant_aqeeq_cost": 10
   },
   {
     "id": "incendiary",
@@ -130,7 +136,10 @@
     "shell_color": "#B5382A",
     "accent_color": "#FFA500",
     "default_ammo": 3,
-    "per_level_limit": 2
+    "per_level_limit": 2,
+    "recharge_seconds": 1200,
+    "max_charges": 2,
+    "instant_aqeeq_cost": 20
   },
   {
     "id": "ap",
@@ -174,7 +183,10 @@
     "shell_color": "#3B3E4A",
     "accent_color": "#8B5CF6",
     "default_ammo": 3,
-    "per_level_limit": 2
+    "per_level_limit": 2,
+    "recharge_seconds": 1200,
+    "max_charges": 2,
+    "instant_aqeeq_cost": 20
   },
   {
     "id": "smoke",
@@ -219,7 +231,10 @@
     "shell_color": "#5C6F82",
     "accent_color": "#CBD5E1",
     "default_ammo": 3,
-    "per_level_limit": 2
+    "per_level_limit": 2,
+    "recharge_seconds": 600,
+    "max_charges": 2,
+    "instant_aqeeq_cost": 10
   },
   {
     "id": "flash",
@@ -262,7 +277,10 @@
     "shell_color": "#7A7E85",
     "accent_color": "#FDE047",
     "default_ammo": 3,
-    "per_level_limit": 2
+    "per_level_limit": 2,
+    "recharge_seconds": 600,
+    "max_charges": 2,
+    "instant_aqeeq_cost": 10
   },
   {
     "id": "cluster",
@@ -306,7 +324,10 @@
     "shell_color": "#8C7832",
     "accent_color": "#F59E0B",
     "default_ammo": 3,
-    "per_level_limit": 1
+    "per_level_limit": 1,
+    "recharge_seconds": 1800,
+    "max_charges": 1,
+    "instant_aqeeq_cost": 30
   },
   {
     "id": "emp",
@@ -349,7 +370,10 @@
     "shell_color": "#2A5C8A",
     "accent_color": "#38BDF8",
     "default_ammo": 3,
-    "per_level_limit": 2
+    "per_level_limit": 2,
+    "recharge_seconds": 1200,
+    "max_charges": 2,
+    "instant_aqeeq_cost": 20
   },
   {
     "id": "thermite",
@@ -394,7 +418,10 @@
     "shell_color": "#7A2E1D",
     "accent_color": "#FF8C00",
     "default_ammo": 2,
-    "per_level_limit": 1
+    "per_level_limit": 1,
+    "recharge_seconds": 1800,
+    "max_charges": 1,
+    "instant_aqeeq_cost": 30
   },
   {
     "id": "bunker_buster",
@@ -436,6 +463,9 @@
     "shell_color": "#3F4B3B",
     "accent_color": "#76A34B",
     "default_ammo": 2,
-    "per_level_limit": 1
+    "per_level_limit": 1,
+    "recharge_seconds": 1800,
+    "max_charges": 1,
+    "instant_aqeeq_cost": 30
   }
 ]
