@@ -450,6 +450,8 @@ func show_victory(level_num: int, dinar_earned: int, aqeeq_earned: int, shots_le
 		bl.add_theme_color_override("font_color", Color(0.55, 0.95, 0.65))
 		_result_vbox.add_child(bl)
 
+	_add_ribat_upgrade_tracker(level_num)
+
 	if not newly_unlocked.is_empty():
 		var names: Array[String] = []
 		for w in newly_unlocked:
@@ -713,3 +715,87 @@ func _style_action_buttons(root: Node) -> void:
 			if not b.flat:
 				ArcadeStyle.apply_button(b, ArcadeStyle.SKY, ArcadeStyle.SKY_LIP, 22)
 		_style_action_buttons(c)
+
+# v0.15.4: Victory "Ribat Upgrade" goal tracker toward the next material/architecture tier.
+func _add_ribat_upgrade_tracker(level_num: int) -> void:
+	var tiers: Array = FortressBuilder.RIBAT_TIERS
+	var final_start := int(tiers[tiers.size() - 1]["start"])
+	var lbl := Label.new()
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 27)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.36))
+	lbl.add_theme_color_override("font_outline_color", Color(0.12, 0.08, 0.04))
+	lbl.add_theme_constant_override("outline_size", 6)
+
+	var progress := 1.0
+	var next_name := ""
+	if level_num >= final_start:
+		lbl.text = "Max Ribat Tier Reached!"
+	else:
+		var idx := FortressBuilder.ribat_tier_index(level_num)
+		var prev_start := int(tiers[idx]["start"])
+		var next_start := int(tiers[idx + 1]["start"])
+		next_name = str(tiers[idx + 1]["name"])
+		if level_num + 1 >= next_start:
+			lbl.text = "Ribat Upgrade Unlocked: %s!" % next_name
+			progress = 1.0
+		else:
+			var more := next_start - (level_num + 1)
+			lbl.text = "Ribat Upgrade: %d More Level%s" % [more, "" if more == 1 else "s"]
+			progress = clampf(float(level_num - prev_start + 1) / float(next_start - prev_start), 0.0, 1.0)
+	_result_vbox.add_child(lbl)
+
+	var bar_w := 560.0
+	var bar_h := 40.0
+	var frame := Panel.new()
+	frame.custom_minimum_size = Vector2(bar_w, bar_h)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color(0.05, 0.08, 0.14, 0.95)
+	fs.border_color = Color(0.92, 0.72, 0.22)
+	fs.set_border_width_all(3)
+	fs.set_corner_radius_all(20)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_result_vbox.add_child(frame)
+
+	var fill := Panel.new()
+	var inset := 5.0
+	var fw := maxf(bar_h - inset * 2.0, (bar_w - inset * 2.0) * progress)
+	fill.position = Vector2(inset, inset)
+	fill.size = Vector2(fw, bar_h - inset * 2.0)
+	var fl := StyleBoxFlat.new()
+	fl.bg_color = Color(0.30, 0.82, 0.36) if progress < 0.999 else Color(1.0, 0.76, 0.20)
+	fl.set_corner_radius_all(15)
+	fl.border_color = Color(1, 1, 1, 0.35)
+	fl.border_width_top = 3
+	fill.add_theme_stylebox_override("panel", fl)
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(fill)
+
+	var gloss := Panel.new()
+	gloss.position = Vector2(inset + 8.0, inset + 4.0)
+	gloss.size = Vector2(maxf(4.0, fw - 16.0), 9.0)
+	var gs := StyleBoxFlat.new()
+	gs.bg_color = Color(1, 1, 1, 0.38)
+	gs.set_corner_radius_all(5)
+	gloss.add_theme_stylebox_override("panel", gs)
+	gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(gloss)
+
+	var cap := Label.new()
+	var cur_name := FortressBuilder.ribat_tier_name(level_num)
+	if level_num >= final_start:
+		cap.text = cur_name
+	elif level_num + 1 >= int(tiers[FortressBuilder.ribat_tier_index(level_num) + 1]["start"]):
+		cap.text = next_name
+	else:
+		cap.text = "%s  →  %s" % [cur_name, next_name]
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.add_theme_font_size_override("font_size", 20)
+	cap.add_theme_color_override("font_color", Color(0.86, 0.90, 0.98))
+	_result_vbox.add_child(cap)
+
+	# Make room for the tracker so the popup never clips its buttons.
+	_result_panel.offset_top = minf(_result_panel.offset_top, -380.0)
+	_result_panel.offset_bottom = maxf(_result_panel.offset_bottom, 380.0)

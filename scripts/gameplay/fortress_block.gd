@@ -164,7 +164,13 @@ func _has_support_below() -> bool:
 	# the old 40%-of-half-size samples landed in the open span, so those platforms
 	# were treated as unsupported and woke up / fell before any shot was fired.
 	var offsets: Array[Vector3] = []
-	var fx := [0.0, -0.20, 0.20, -0.35, 0.35, -0.44, 0.44, -0.485, 0.485]
+	var fx := [0.0]
+	for k in range(1, 26):
+		var fv := float(k) * 0.02
+		fx.append(-fv)
+		fx.append(fv)
+	fx.append(-0.497)
+	fx.append(0.497)
 	var fz := [0.0, -0.20, 0.20, -0.40, 0.40]
 	var basis_rot := global_transform.basis.orthonormalized()
 	for ax in fx:
@@ -188,6 +194,29 @@ func _has_support_below() -> bool:
 				return true
 	return false
 
+func _has_lateral_support() -> bool:
+	# Lintels / window heads are carried by the piers on either side, not by anything below.
+	var space := get_world_3d().direct_space_state
+	var ext := global_transform.basis.get_scale().abs()
+	var half_x := block_size.x * 0.5 * ext.x
+	var half_y := block_size.y * 0.5 * ext.y
+	var bx := global_transform.basis.x.normalized()
+	var hits := 0
+	for side in [-1.0, 1.0]:
+		for fy in [-0.2, 0.2]:
+			var from: Vector3 = global_position + Vector3(0.0, half_y * fy, 0.0) + bx * (side * (half_x - 0.05))
+			var to: Vector3 = global_position + Vector3(0.0, half_y * fy, 0.0) + bx * (side * (half_x + 0.18))
+			var q := PhysicsRayQueryParameters3D.create(from, to)
+			q.exclude = [get_rid()]
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				continue
+			var col_obj = hit.get("collider")
+			if col_obj is StaticBody3D or (col_obj is FortressBlock and (col_obj as FortressBlock).freeze and not (col_obj as FortressBlock).has_meta("decorative_pane")):
+				hits += 1
+				break
+	return hits >= 2
+
 func _physics_process(delta: float) -> void:
 	if _destroyed or _fade_started:
 		return
@@ -203,7 +232,11 @@ func _physics_process(delta: float) -> void:
 		_support_check_timer += delta
 		if _support_check_timer >= 0.15:
 			_support_check_timer = 0.0
-			if not _has_support_below():
+			if has_meta("anchored"):
+				var host = get_meta("anchor_host") if has_meta("anchor_host") else null
+				if has_meta("anchor_host") and (host == null or not is_instance_valid(host) or not (host as FortressBlock).freeze or (host as FortressBlock).is_collapsed()):
+					remove_meta("anchored")
+			if not has_meta("anchored") and not _has_support_below() and not (has_meta("lintel") and _has_lateral_support()):
 				wake_physics()
 				AudioManager.play_sfx("collapse_rumble", -8.0, 0.1, 350)
 		return
@@ -316,3 +349,22 @@ func _destroy() -> void:
 		AudioManager.play_sfx("impact_stone", -3.0, 0.10, 60)
 	block_destroyed.emit(self, pos, is_explosive)
 	queue_free()
+
+# v0.15.4: stretch this block vertically (taller stories => generous headroom).
+func apply_vertical_stretch(s: float) -> void:
+	if absf(s - 1.0) < 0.001:
+		return
+	block_size.y *= s
+	position.y *= s
+	_initial_pos = position
+	for c in get_children():
+		if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+			var bs: BoxShape3D = (c as CollisionShape3D).shape
+			bs.size = Vector3(bs.size.x, bs.size.y * s, bs.size.z)
+	if _visual_node != null:
+		_visual_node.scale.y *= s
+	if has_meta("ladder_bottom_y"):
+		set_meta("ladder_bottom_y", float(get_meta("ladder_bottom_y")) * s)
+		set_meta("ladder_top_y", float(get_meta("ladder_top_y")) * s)
+	var mdata := GameData.get_material(material_id)
+	mass = max(0.7, float(mdata.get("mass", 2.4)) * (block_size.x * block_size.y * block_size.z) * 0.35)

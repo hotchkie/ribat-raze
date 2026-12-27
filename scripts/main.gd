@@ -236,6 +236,9 @@ func load_level(level_num: int) -> void:
 		b.block_chipped.connect(_on_block_chipped)
 	fighters = built["fighters"]
 	total_fighters = fighters.size()
+	# v0.15.4: tight tactical ammo — shots actually needed to clear the ribat plus 1-2 spares.
+	shots_budget = FortressBuilder.shot_budget_for(current_level_num, total_fighters, str(built.get("blueprint_id", "")), bool(current_level_data.get("is_boss", false)))
+	shots_left = shots_budget
 	eliminated_fighters = 0
 
 	var top_y := 0.0

@@ -597,6 +597,7 @@ func _build_campaign_map_home() -> void:
 	trail.size = Vector2(1080, map_h)
 	trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	trail.completed_count = maxi(0, highest - 1)
+	trail.z_index = -1
 	canvas.add_child(trail)
 
 	var pts: Array[Vector2] = []
@@ -651,6 +652,10 @@ func _build_campaign_map_home() -> void:
 				_rebuild_active_page()
 		)
 		canvas.add_child(node_btn)
+		# v0.15.4: preceding (lower-numbered) levels always draw in front of the higher-numbered
+		# levels above them, so a lower island/pin is never hidden behind the next castle up.
+		node_btn.z_as_relative = false
+		node_btn.z_index = clampi(max_shown - lv_i, 0, 400)
 
 		# Illustrated miniature desert ribat island (larger on Boss citadels!)
 		var isl_w: float = 310.0 if is_boss else 270.0
@@ -698,10 +703,12 @@ func _build_campaign_map_home() -> void:
 			rs.set_corner_radius_all(82)
 			ring.add_theme_stylebox_override("panel", rs)
 			# Keep the selected highlight ring + active pin in the foreground above later islands
-			ring.z_as_relative = false
-			ring.z_index = 20
-			pin.z_as_relative = false
-			pin.z_index = 21
+			# Ring + pin stay in front of their own island but share the node's level ordering,
+			# so preceding levels still render over the selected highlight.
+			ring.z_as_relative = true
+			ring.z_index = 1
+			pin.z_as_relative = true
+			pin.z_index = 2
 			node_btn.add_child(ring)
 			node_btn.move_child(ring, pin.get_index())
 

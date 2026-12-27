@@ -27,6 +27,11 @@ const SHEET_ROWS := 6
 const CELL_PX := 192.0
 const FLOOR_LINE_PX := 180.0 # Flat invisible floor line inside each 192x192 cell (12px above bottom)
 
+# v0.15.4: fighters are scaled down so a standing fighter fills ~55-65% of a story's
+# interior height and heads/helmets never poke through the slab above.
+const FIGHTER_SCALE := 0.78
+const BOSS_SCALE := 0.66
+
 # Row indices & per-row frame counts: [Idle 4f, Run 6f, Shoot 4f, Jump 4f, Climb 4f, Defeat 4f]
 const ROW_IDLE := 0
 const ROW_RUN := 1
@@ -82,6 +87,7 @@ var _fall_time: float = 0.0
 var _settle_timer: float = 0.0
 var _no_floor_time: float = 0.0
 var _support_check_timer: float = 0.0
+var _crush_check_timer: float = 0.0
 var _dot_dps: float = 0.0
 var _dot_timer: float = 0.0
 var _spawn_y: float = 0.0
@@ -113,7 +119,7 @@ func setup(floor_pos: Vector3, color_hex: String, boss: bool = false, model_over
 	_support_check_timer = randf_range(0.0, 0.05)
 	_patrol_speed = randf_range(0.78, 0.95) if boss else randf_range(0.85, 1.05)
 
-	_height = 2.52 if boss else 2.14
+	_height = (2.52 * BOSS_SCALE) if boss else (2.14 * FIGHTER_SCALE)
 	position = Vector3(floor_pos.x, floor_pos.y + _height * 0.5, floor_pos.z)
 	_spawn_y = position.y
 	_knockdown_start_y = position.y
@@ -286,6 +292,90 @@ func _on_body_entered(body: Node) -> void:
 			if momentum >= 6.0 or (downward_crush and blk.mass >= 0.8):
 				var crush_dmg := blk.mass * maxf(rel_vel, 3.5) * 12.0
 				take_damage(crush_dmg, true)
+				if _state == AnimState.DEAD:
+					return
+			# Any collapsing piece that comes down onto the fighter's head / shoulders crushes them,
+			# even when it is only tipping slowly.
+			if _block_presses_on_head(blk):
+				crush_kill()
+
+func crush_kill() -> void:
+	if _state == AnimState.DEAD:
+		return
+	hp = 0.0
+	_knockdown_physics(AnimState.FALLING)
+	_die()
+
+func _block_world_aabb(blk: FortressBlock) -> AABB:
+	var h := blk.block_size * 0.5
+	var aabb := AABB(-h, blk.block_size)
+	return blk.global_transform * aabb
+
+func _block_bottom_at(blk: FortressBlock, px: float, pz: float) -> float:
+	# Lowest point of the (possibly tilted) block on the vertical line through (px, pz).
+	var inv := blk.global_transform.affine_inverse()
+	var h := blk.block_size * 0.5
+	var best := INF
+	var o := inv * Vector3(px, 0.0, pz)
+	var d := inv.basis * Vector3(0.0, 1.0, 0.0)
+	var tmin := -INF
+	var tmax := INF
+	for ax in range(3):
+		var oa: float = o[ax]
+		var da: float = d[ax]
+		var ha: float = h[ax] * 0.985
+		if absf(da) < 0.00001:
+			if oa < -ha or oa > ha:
+				return INF
+		else:
+			var t1 := (-ha - oa) / da
+			var t2 := (ha - oa) / da
+			if t1 > t2:
+				var tmp := t1
+				t1 = t2
+				t2 = tmp
+			tmin = maxf(tmin, t1)
+			tmax = minf(tmax, t2)
+	if tmin > tmax:
+		return INF
+	return tmin
+
+func _block_presses_on_head(blk: FortressBlock) -> bool:
+	if blk == null or not is_instance_valid(blk) or blk.freeze:
+		return false
+	if blk.model_alias == "wooden_ladder":
+		return false
+	var foot := global_position.y - _height * 0.5
+	var head := foot + _height
+	var shoulder := foot + _height * 0.55
+	# Sample the fighter's footprint; the block must be above the shoulders, not the floor underneath.
+	for off in [Vector3.ZERO, Vector3(0.22, 0, 0), Vector3(-0.22, 0, 0), Vector3(0, 0, 0.18), Vector3(0, 0, -0.18)]:
+		var px: float = global_position.x + off.x
+		var pz: float = global_position.z + off.z
+		var by := _block_bottom_at(blk, px, pz)
+		if by == INF:
+			continue
+		if by >= shoulder and by <= head + 0.30:
+			return true
+		# Block engulfing the head (bottom below shoulders is the floor case only if its top is near feet)
+	var aabb := _block_world_aabb(blk)
+	if aabb.position.y >= shoulder and aabb.position.y <= head + 0.30:
+		var r := 0.30
+		if global_position.x + r > aabb.position.x and global_position.x - r < aabb.end.x and global_position.z + r > aabb.position.z and global_position.z - r < aabb.end.z:
+			return true
+	return false
+
+func _check_overhead_crush() -> void:
+	if _state == AnimState.DEAD or _state == AnimState.RECOVERING or not is_inside_tree():
+		return
+	for n in get_tree().get_nodes_in_group("fortress_blocks"):
+		if n is FortressBlock:
+			var blk: FortressBlock = n
+			if blk.freeze:
+				continue
+			if _block_presses_on_head(blk):
+				crush_kill()
+				return
 
 func wake_physics() -> void:
 	_knockdown_physics(AnimState.FALLING)
@@ -693,20 +783,42 @@ func _physics_process(delta: float) -> void:
 			return
 		if not _patrol_bounds_ready:
 			_compute_safe_patrol_bounds()
+		_crush_check_timer += delta
+		if _crush_check_timer >= 0.08:
+			_crush_check_timer = 0.0
+			_check_overhead_crush()
+			if _state == AnimState.DEAD:
+				return
 		_support_check_timer += delta
 		if _support_check_timer >= 0.05:
 			var step := _support_check_timer
 			_support_check_timer = 0.0
-			if not _has_solid_floor_below():
+			var floor_q := _query_floor_below(28.0)
+			if not bool(floor_q.get("valid", false)):
 				_no_floor_time += step
 				if _no_floor_time >= 0.15:
 					_knockdown_physics(AnimState.FALLING)
 					apply_central_impulse(Vector3(0.0, -0.8, 0.0))
 			else:
 				_no_floor_time = 0.0
+				# Keep boots flush: if the surface settled lower (or the fighter was left hovering
+				# just above it) drop the fighter straight down onto the surface.
+				if _state != AnimState.CLIMB and _state != AnimState.JUMP:
+					var surf_y := float(floor_q.get("y", 0.0))
+					var foot_y := global_position.y - _height * 0.5
+					var gap := foot_y - surf_y
+					if gap > 0.025 and gap <= 0.60:
+						global_position.y -= gap
+						_spawn_y = global_position.y
 		return
 
 	# Unfrozen (STAGGERED or FALLING): track drop height, fall speed, and settling!
+	_crush_check_timer += delta
+	if _crush_check_timer >= 0.08:
+		_crush_check_timer = 0.0
+		_check_overhead_crush()
+		if _state == AnimState.DEAD:
+			return
 	_fall_time += delta
 	if linear_velocity.y < 0.0:
 		_peak_fall_speed = maxf(_peak_fall_speed, -linear_velocity.y)

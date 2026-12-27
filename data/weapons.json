@@ -24,7 +24,13 @@
       "reinforced": 0.4,
       "steel": 0.3,
       "bunker": 0.3,
-      "infantry": 1.2
+      "infantry": 1.2,
+      "thatch": 1.71,
+      "sandstone": 0.82,
+      "brick": 0.75,
+      "glass": 1.8,
+      "corrugated": 0.43,
+      "iron": 0.3
     },
     "unlock_level": 1,
     "upgrade_cost": 500,
@@ -61,7 +67,13 @@
       "reinforced": 0.6,
       "steel": 0.45,
       "bunker": 0.5,
-      "infantry": 1.5
+      "infantry": 1.5,
+      "thatch": 2.04,
+      "sandstone": 1.15,
+      "brick": 1.1,
+      "glass": 1.8,
+      "corrugated": 0.62,
+      "iron": 0.5
     },
     "unlock_level": 15,
     "upgrade_cost": 1200,
@@ -99,7 +111,13 @@
       "reinforced": 0.35,
       "steel": 0.4,
       "bunker": 0.35,
-      "infantry": 1.7
+      "infantry": 1.7,
+      "thatch": 2.31,
+      "sandstone": 0.7,
+      "brick": 0.65,
+      "glass": 1.8,
+      "corrugated": 0.43,
+      "iron": 0.35
     },
     "unlock_level": 35,
     "upgrade_cost": 2000,
@@ -138,7 +156,13 @@
       "reinforced": 1.6,
       "steel": 1.75,
       "bunker": 1.45,
-      "infantry": 1.1
+      "infantry": 1.1,
+      "thatch": 0.77,
+      "sandstone": 1.67,
+      "brick": 1.75,
+      "glass": 1.8,
+      "corrugated": 1.77,
+      "iron": 1.45
     },
     "unlock_level": 55,
     "upgrade_cost": 2500,
@@ -176,7 +200,13 @@
       "reinforced": 0.5,
       "steel": 0.4,
       "bunker": 0.5,
-      "infantry": 1.6
+      "infantry": 1.6,
+      "thatch": 1.21,
+      "sandstone": 0.73,
+      "brick": 0.7,
+      "glass": 1.8,
+      "corrugated": 0.5,
+      "iron": 0.5
     },
     "unlock_level": 80,
     "upgrade_cost": 900,
@@ -215,7 +245,13 @@
       "reinforced": 0.35,
       "steel": 0.35,
       "bunker": 0.35,
-      "infantry": 1.9
+      "infantry": 1.9,
+      "thatch": 1.04,
+      "sandstone": 0.58,
+      "brick": 0.55,
+      "glass": 1.8,
+      "corrugated": 0.4,
+      "iron": 0.35
     },
     "unlock_level": 105,
     "upgrade_cost": 1100,
@@ -252,7 +288,13 @@
       "reinforced": 0.5,
       "steel": 0.4,
       "bunker": 0.4,
-      "infantry": 1.75
+      "infantry": 1.75,
+      "thatch": 1.49,
+      "sandstone": 0.85,
+      "brick": 0.8,
+      "glass": 1.8,
+      "corrugated": 0.5,
+      "iron": 0.4
     },
     "unlock_level": 130,
     "upgrade_cost": 3500,
@@ -290,7 +332,13 @@
       "reinforced": 1.55,
       "steel": 2,
       "bunker": 1.55,
-      "infantry": 1.25
+      "infantry": 1.25,
+      "thatch": 0.61,
+      "sandstone": 0.93,
+      "brick": 0.95,
+      "glass": 1.8,
+      "corrugated": 1.55,
+      "iron": 1.55
     },
     "unlock_level": 155,
     "upgrade_cost": 1800,
@@ -327,7 +375,13 @@
       "reinforced": 2.05,
       "steel": 2.4,
       "bunker": 1.95,
-      "infantry": 1.45
+      "infantry": 1.45,
+      "thatch": 1.65,
+      "sandstone": 1.36,
+      "brick": 1.4,
+      "glass": 1.8,
+      "corrugated": 2.02,
+      "iron": 1.95
     },
     "unlock_level": 180,
     "upgrade_cost": 4200,
@@ -364,7 +418,13 @@
       "reinforced": 2.4,
       "steel": 1.9,
       "bunker": 2.5,
-      "infantry": 1.4
+      "infantry": 1.4,
+      "thatch": 1.43,
+      "sandstone": 1.84,
+      "brick": 1.9,
+      "glass": 1.8,
+      "corrugated": 2.0,
+      "iron": 2.5
     },
     "unlock_level": 200,
     "upgrade_cost": 8000,

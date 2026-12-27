@@ -111,5 +111,65 @@
     "explosive": true,
     "blast_radius": 2.3,
     "blast_damage": 120
+  },
+  "thatch": {
+    "name": "Thatch & Light Planks",
+    "hp": 70,
+    "mass": 0.8,
+    "friction": 0.8,
+    "bounce": 0.05,
+    "color": "#C9A45C",
+    "armor": 0,
+    "tier": 1
+  },
+  "sandstone": {
+    "name": "Dressed Sandstone",
+    "hp": 210,
+    "mass": 3.4,
+    "friction": 0.87,
+    "bounce": 0.04,
+    "color": "#D8B27A",
+    "armor": 10,
+    "tier": 2
+  },
+  "brick": {
+    "name": "Fired Brick",
+    "hp": 280,
+    "mass": 3.8,
+    "friction": 0.88,
+    "bounce": 0.04,
+    "color": "#B5563A",
+    "armor": 18,
+    "tier": 2
+  },
+  "glass": {
+    "name": "Desert Glass",
+    "hp": 40,
+    "mass": 0.6,
+    "friction": 0.5,
+    "bounce": 0.02,
+    "color": "#8FD3E8",
+    "armor": 0,
+    "tier": 2
+  },
+  "corrugated": {
+    "name": "Corrugated Metal",
+    "hp": 300,
+    "mass": 2.6,
+    "friction": 0.7,
+    "bounce": 0.06,
+    "color": "#8C8F86",
+    "armor": 22,
+    "tier": 2
+  },
+  "iron": {
+    "name": "Armored Iron Plate",
+    "hp": 620,
+    "mass": 7.2,
+    "friction": 0.74,
+    "bounce": 0.05,
+    "color": "#3B3F46",
+    "armor": 70,
+    "tier": 3
   }
 }
