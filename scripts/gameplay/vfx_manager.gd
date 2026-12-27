@@ -122,7 +122,8 @@ func spawn_rubble(pos: Vector3, mat_color: Color) -> void:
 		rb.mass = 0.35
 		rb.axis_lock_linear_z = true
 		rb.collision_layer = 0
-		rb.collision_mask = 1
+		# Decorative rubble only collides with the ground; it must never hold up blocks.
+		rb.collision_mask = 1 << 15
 		rb.position = pos + Vector3(randf_range(-0.35, 0.35), randf_range(-0.2, 0.3), randf_range(-0.15, 0.15))
 
 		var sz := Vector3(randf_range(0.24, 0.42), randf_range(0.20, 0.36), randf_range(0.24, 0.40))

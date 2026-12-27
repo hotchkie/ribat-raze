@@ -342,6 +342,8 @@ func _setup_camera() -> void:
 func _setup_ground() -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "DesertGround"
+	# Layer 16 lets decorative rubble land without colliding with the fortress.
+	ground.collision_layer = 1 | (1 << 15)
 	var phys_mat := PhysicsMaterial.new()
 	phys_mat.friction = 0.95
 	phys_mat.bounce = 0.04

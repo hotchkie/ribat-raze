@@ -36,6 +36,14 @@ var _initial_support_area: float = 0.0
 var _initial_balanced: bool = true
 var _initial_support_min: float = 0.0
 var _initial_support_max: float = 0.0
+var _overlap_exceptions: Array = []
+var _dependents: Array = []
+var _released_time: float = 0.0
+var _interaction_timer: float = 0.0
+var _tip_direction: float = 0.0
+var _tip_pivot_x: float = 0.0
+var _slide_direction: float = 0.0
+var _stall_time: float = 0.0
 
 func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, custom_model: String = "", rot_y_deg: float = 0.0) -> void:
 	material_id = mat_id
@@ -75,15 +83,15 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 	is_explosive = bool(mdata.get("explosive", false))
 
 	var pmat := PhysicsMaterial.new()
-	pmat.friction = maxf(1.0, float(mdata.get("friction", 0.85)))
+	pmat.friction = clampf(float(mdata.get("friction", 0.85)) * 0.85, 0.45, 0.80)
 	pmat.bounce = 0.0
 	physics_material_override = pmat
 
 	axis_lock_linear_z = false
 	axis_lock_angular_x = false
 	axis_lock_angular_y = false
-	linear_damp = 0.25
-	angular_damp = 0.32
+	linear_damp = 0.08
+	angular_damp = 0.10
 	can_sleep = true
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
@@ -143,12 +151,76 @@ func setup(mat_id: String, sz: Vector3, pos: Vector3, pillar: bool = false, cust
 	fit_visual_to_collider()
 	add_to_group("fortress_blocks")
 	contact_monitor = true
-	max_contacts_reported = 4
+	max_contacts_reported = 12
 
 func wake_physics() -> void:
-	if freeze and not _fade_started:
+	if is_removed():
+		return
+	if freeze:
 		freeze = false
 		sleeping = false
+		_released_time = 0.0
+		can_sleep = false
+		if is_inside_tree() and get_parent() != null:
+			for n in get_parent().get_children():
+				if n.is_in_group("enemy_fighters") and n.has_method("on_block_released"):
+					n.on_block_released(self)
+	else:
+		sleeping = false
+
+func world_bounds() -> AABB:
+	return global_transform * AABB(-block_size * 0.5, block_size)
+
+static func bounds_overlap(a: AABB, b: AABB, tolerance: float = 0.0) -> bool:
+	return (
+		minf(a.end.x, b.end.x) - maxf(a.position.x, b.position.x) > tolerance
+		and minf(a.end.y, b.end.y) - maxf(a.position.y, b.position.y) > tolerance
+		and minf(a.end.z, b.end.z) - maxf(a.position.z, b.position.z) > tolerance
+	)
+
+func _update_dynamic_interactions(delta: float) -> void:
+	_released_time += delta
+	_interaction_timer += delta
+	if _interaction_timer < 0.05:
+		return
+	_interaction_timer = 0.0
+	var mine := world_bounds()
+	for i in range(_overlap_exceptions.size() - 1, -1, -1):
+		var o = _overlap_exceptions[i]
+		if o == null or not is_instance_valid(o):
+			_overlap_exceptions.remove_at(i)
+			continue
+		if not bounds_overlap(mine, (o as FortressBlock).world_bounds(), -0.02):
+			remove_collision_exception_with(o)
+			(o as FortressBlock).remove_collision_exception_with(self)
+			(o as FortressBlock)._overlap_exceptions.erase(self)
+			_overlap_exceptions.remove_at(i)
+
+	if get_parent() != null:
+		for n in get_parent().get_children():
+			if n.is_in_group("enemy_fighters") and n.has_method("on_moving_block"):
+				n.on_moving_block(self)
+
+	# Heavy falling debris can knock loose pieces above the ground.
+	var speed := linear_velocity.length()
+	if _is_collapsed and speed >= 3.0:
+		for c in get_colliding_bodies():
+			if c is FortressBlock:
+				var other := c as FortressBlock
+				if other.is_removed():
+					continue
+				if other.freeze:
+					var grounded := other._initial_pos.y - other.block_size.y * 0.5 <= 0.03
+					if not grounded and mass * speed >= other.mass * 2.2:
+						other.wake_physics()
+						var push := linear_velocity
+						push.y = minf(push.y, 0.0)
+						other.apply_central_impulse(push.limit_length(5.0) * other.mass * 0.18)
+				elif other.sleeping:
+					other.sleeping = false
+
+	if not can_sleep and _released_time >= 2.0:
+		can_sleep = true
 
 func is_collapsed() -> bool:
 	return _is_collapsed
@@ -244,6 +316,48 @@ func _physics_process(delta: float) -> void:
 			check_structural_support()
 		return
 
+	_update_dynamic_interactions(delta)
+
+	# Help an unbalanced released beam pivot over its remaining support edge.
+	if absf(_tip_direction) > 0.1:
+		var tilt := rad_to_deg(acos(clampf(global_transform.basis.y.normalized().dot(Vector3.UP), -1.0, 1.0)))
+		var beyond := (global_position.x - _tip_pivot_x) * _tip_direction
+		if _released_time > 1.2 or tilt > 30.0 or beyond < 0.0:
+			_tip_direction = 0.0
+		elif tilt < 12.0 and -angular_velocity.z * _tip_direction < 0.8:
+			var inertia_z := mass * (block_size.x * block_size.x + block_size.y * block_size.y) / 12.0
+			apply_torque(Vector3(0.0, 0.0, -_tip_direction * inertia_z * 1.8))
+
+	# An off-balance beam that catches on debris slides onward toward its
+	# unsupported side instead of remaining suspended above the ground.
+	if absf(_slide_direction) > 0.1:
+		if global_position.y < block_size.y + 1.5 or _released_time > 4.5:
+			_slide_direction = 0.0
+		elif _released_time > 0.45:
+			var slide_tilt := acos(clampf(global_transform.basis.y.normalized().dot(Vector3.UP), -1.0, 1.0))
+			if slide_tilt > deg_to_rad(12.0) and linear_velocity.length() < 2.5:
+				sleeping = false
+				apply_central_force(Vector3(_slide_direction * mass * 5.0, 0.0, 0.0))
+				if -angular_velocity.z * _slide_direction < 1.2 and slide_tilt < deg_to_rad(80.0):
+					var iz := mass * (block_size.x * block_size.x + block_size.y * block_size.y) / 12.0
+					apply_torque(Vector3(0.0, 0.0, -_slide_direction * iz * 2.0))
+
+	# Loose rubble cannot permanently hold up a much heavier, unbalanced piece.
+	if absf(_slide_direction) > 0.1 and _released_time > 0.6 and linear_velocity.length() < 1.0:
+		_stall_time += delta
+	else:
+		_stall_time = maxf(0.0, _stall_time - delta)
+	if _stall_time >= 0.35:
+		for c in get_colliding_bodies():
+			if c is FortressBlock:
+				var debris := c as FortressBlock
+				if debris.is_removed() or debris.freeze:
+					continue
+				if debris.mass < mass * 0.5 and debris.global_position.y < global_position.y:
+					debris._begin_collapse_fade()
+		_stall_time = 0.0
+		sleeping = false
+
 	var drop := _initial_pos.y - global_position.y
 	var horiz := Vector2(global_position.x - _initial_pos.x, global_position.z - _initial_pos.z).length()
 	var up_dot := global_transform.basis.y.normalized().dot(Vector3.UP)
@@ -256,16 +370,23 @@ func _physics_process(delta: float) -> void:
 
 	if _is_collapsed:
 		if _fade_wait_timer < 0.0:
-			var settled := linear_velocity.length() < 1.35 and angular_velocity.length() < 1.8
+			var settled := linear_velocity.length() < 1.35 and angular_velocity.length() < 1.8 and get_contact_count() > 0
 			if global_position.y < 1.4:
 				_ground_tumble_time += delta
-			if settled or _ground_tumble_time >= 0.5:
+			var minimum_time := 0.8
+			if absf(_slide_direction) > 0.1 and global_position.y > 2.0:
+				minimum_time = 3.0
+			if (_released_time >= minimum_time and settled) or _ground_tumble_time >= 0.5:
 				_fade_wait_timer = 1.0
 		else:
-			_fade_wait_timer -= delta
-			if _fade_wait_timer <= 0.0:
-				_begin_collapse_fade()
-				return
+			if global_position.y > 2.0 and linear_velocity.length() > 2.5:
+				# Resume physics cleanup later if the piece starts falling again.
+				_fade_wait_timer = -1.0
+			else:
+				_fade_wait_timer -= delta
+				if _fade_wait_timer <= 0.0:
+					_begin_collapse_fade()
+					return
 
 	if linear_velocity.length() > 9.0 and get_contact_count() > 0:
 		take_damage(linear_velocity.length() * 1.4 * delta * 8.0, "impact", 1.0, false)
@@ -274,9 +395,13 @@ func _begin_collapse_fade() -> void:
 	if _fade_started or _destroyed:
 		return
 	_fade_started = true
+	var former_contacts := get_colliding_bodies()
 	collision_layer = 0
 	collision_mask = 0
 	freeze = true
+	for c in former_contacts:
+		if c is FortressBlock and not (c as FortressBlock).is_removed() and not (c as FortressBlock).freeze:
+			(c as FortressBlock).sleeping = false
 	if not _mesh_materials.is_empty():
 		var tw := create_tween()
 		tw.set_parallel(true)
@@ -425,6 +550,7 @@ func register_structure(all_blocks: Array, bounds: Array, index: int) -> void:
 	_supports_below.clear()
 	_lateral_left.clear()
 	_lateral_right.clear()
+	_dependents.clear()
 	var a: AABB = bounds[index]
 	for j in range(all_blocks.size()):
 		if j == index:
@@ -436,6 +562,12 @@ func register_structure(all_blocks: Array, bounds: Array, index: int) -> void:
 		var oy := minf(a.end.y, b.end.y) - maxf(a.position.y, b.position.y)
 		if ox > 0.03 and oz > 0.03 and absf(a.position.y - b.end.y) <= 0.03 and not o.has_meta("decorative_pane"):
 			_supports_below.append({"block": o, "min": maxf(a.position.x, b.position.x), "max": minf(a.end.x, b.end.x), "area": ox * oz})
+		if j > index and bounds_overlap(a, b, 0.04):
+			# Authored decorative overlaps must not wedge released pieces.
+			add_collision_exception_with(o)
+			o.add_collision_exception_with(self)
+			_overlap_exceptions.append(o)
+			o._overlap_exceptions.append(self)
 		if oy > 0.05 and oz > 0.02 and not o.has_meta("decorative_pane"):
 			if absf(a.position.x - b.end.x) <= 0.04:
 				_lateral_left.append(o)
@@ -448,8 +580,28 @@ func register_structure(all_blocks: Array, bounds: Array, index: int) -> void:
 		_initial_support_area += float(sup["area"])
 		_initial_support_min = minf(_initial_support_min, float(sup["min"]))
 		_initial_support_max = maxf(_initial_support_max, float(sup["max"]))
+	for sup in _supports_below:
+		(sup["block"] as FortressBlock)._dependents.append(self)
 	var margin := maxf(0.10, block_size.x * 0.035)
 	_initial_balanced = position.x >= _initial_support_min - margin and position.x <= _initial_support_max + margin
+
+func _loaded_center_x(visited: Dictionary) -> Vector2:
+	# x = weighted mass moment, y = total mass.
+	var id := get_instance_id()
+	if visited.has(id):
+		return Vector2.ZERO
+	visited[id] = true
+	var result := Vector2(global_position.x * mass, mass)
+	for d in _dependents:
+		if d != null and is_instance_valid(d) and not (d as FortressBlock).is_removed():
+			var child := d as FortressBlock
+			var carriers := 0
+			for sup in child._supports_below:
+				if _standing(sup["block"]):
+					carriers += 1
+			var load_value := child._loaded_center_x(visited)
+			result += load_value / float(maxi(1, carriers))
+	return result
 
 static func _standing(o) -> bool:
 	if o == null or not is_instance_valid(o):
@@ -493,8 +645,11 @@ func check_structural_support() -> void:
 		if remaining == _supports_below.size():
 			stable = true
 		else:
-			var margin := maxf(0.10, block_size.x * 0.035)
+			var margin := 0.03
 			var cx := _initial_pos.x
+			var loaded := _loaded_center_x({})
+			if loaded.y > 0.0:
+				cx = loaded.x / loaded.y
 			if _initial_balanced:
 				stable = cx >= lo - margin and cx <= hi + margin
 			else:
@@ -534,3 +689,17 @@ func check_structural_support() -> void:
 			if absf(dir) < 0.1:
 				dir = 1.0
 			angular_velocity = Vector3(0.0, 0.0, -dir * 0.65)
+			var pivot := hi if dir > 0.0 else lo
+			if (global_position.x - pivot) * dir > 0.0:
+				_tip_direction = dir
+				_tip_pivot_x = pivot
+				_slide_direction = dir
+		elif not _supports_below.is_empty() and not has_meta("layout_ornament"):
+			# A section that loses everything beneath it buckles outward instead
+			# of dropping straight down and restacking into a new support.
+			var outward := signf(_initial_pos.x)
+			if absf(outward) < 0.1:
+				outward = 1.0 if int(absf(_initial_pos.y) * 10.0) % 2 == 0 else -1.0
+			var variation := 0.85 + 0.15 * sin(_initial_pos.y * 1.7)
+			linear_velocity = Vector3(outward * 1.8 * variation, 0.0, 0.35)
+			angular_velocity = Vector3(0.0, 0.0, -outward * 1.1 * variation)

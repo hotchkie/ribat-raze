@@ -340,36 +340,13 @@ func _build_shell() -> void:
 	_top_bar = top_bar
 	top_bar.name = "TopInfoBar"
 	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_left = 16
-	top_bar.offset_right = -16
+	top_bar.offset_left = 24
+	top_bar.offset_right = -24
 	top_bar.offset_top = 24
 	top_bar.offset_bottom = 86
-	top_bar.add_theme_constant_override("separation", 10)
+	top_bar.add_theme_constant_override("separation", 18)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(top_bar)
-
-	var brand := Control.new()
-	brand.name = "RibatRaidBrand"
-	brand.custom_minimum_size = Vector2(184, 0)
-	brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var brand_text := ShopStyle.vbox(-3)
-	brand_text.set_anchors_preset(Control.PRESET_FULL_RECT)
-	brand_text.offset_left = 4
-	brand_text.offset_right = -4
-	brand_text.offset_top = -6
-	brand_text.offset_bottom = 55
-	brand_text.alignment = BoxContainer.ALIGNMENT_CENTER
-	brand_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var swords := ShopStyle.art(load("res://assets/ui/shop/brand_scimitars.png"), Vector2(68, 30))
-	swords.name = "BrandCrossedScimitars"
-	brand_text.add_child(swords)
-	for word in ["RIBAT", "RAID"]:
-		var word_label: Label = ShopStyle.label(word, 29, ShopStyle.GOLD, true, true)
-		word_label.add_theme_color_override("font_outline_color", Color("#100A05"))
-		word_label.add_theme_constant_override("outline_size", 3)
-		brand_text.add_child(word_label)
-	brand.add_child(brand_text)
-	top_bar.add_child(brand)
 
 	_dinar_label = _build_resource_pill(top_bar, "coin_dinar", "1200", true, func(): switch_tab("shop"))
 	_aqeeq_label = _build_resource_pill(top_bar, "gem_aqeeq", "15", true, func(): switch_tab("shop"))

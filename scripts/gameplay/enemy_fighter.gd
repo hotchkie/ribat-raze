@@ -94,6 +94,10 @@ var _spawn_y: float = 0.0
 var _knockdown_start_y: float = 0.0
 var _peak_fall_speed: float = 0.0
 var _height: float = 2.14
+var _carrier: FortressBlock = null
+var _carrier_foot: Vector3 = Vector3.ZERO
+var _ride_start_y: float = 0.0
+var _ignored_blocks: Array = []
 
 static func _load_fighter_sheet(id_str: String, boss: bool) -> Texture2D:
 	var candidates: Array[String] = [
@@ -279,7 +283,7 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if body is FortressBlock:
 		var blk: FortressBlock = body
-		if not blk.freeze:
+		if not blk.freeze and not blk.is_removed():
 			var rel_vel := (blk.linear_velocity - linear_velocity).length()
 			var momentum := blk.mass * rel_vel
 			var downward_crush := blk.linear_velocity.y < -2.2 and blk.global_position.y > global_position.y + 0.15
@@ -335,28 +339,22 @@ func _block_bottom_at(blk: FortressBlock, px: float, pz: float) -> float:
 	return tmin
 
 func _block_presses_on_head(blk: FortressBlock) -> bool:
-	if blk == null or not is_instance_valid(blk) or blk.freeze:
+	if blk == null or not is_instance_valid(blk) or blk.freeze or blk.is_removed():
 		return false
-	if blk.model_alias == "wooden_ladder":
+	if blk.model_alias == "wooden_ladder" or blk == _carrier:
 		return false
 	var foot := global_position.y - _height * 0.5
-	var head := foot + _height
-	var shoulder := foot + _height * 0.55
-	# Sample the fighter's footprint; the block must be above the shoulders, not the floor underneath.
-	for off in [Vector3.ZERO, Vector3(0.22, 0, 0), Vector3(-0.22, 0, 0), Vector3(0, 0, 0.18), Vector3(0, 0, -0.18)]:
-		var px: float = global_position.x + off.x
-		var pz: float = global_position.z + off.z
-		var by := _block_bottom_at(blk, px, pz)
-		if by == INF:
-			continue
-		if by >= shoulder and by <= head + 0.30:
-			return true
-		# Block engulfing the head (bottom below shoulders is the floor case only if its top is near feet)
-	var aabb := _block_world_aabb(blk)
-	if aabb.position.y >= shoulder and aabb.position.y <= head + 0.30:
-		var r := 0.30
-		if global_position.x + r > aabb.position.x and global_position.x - r < aabb.end.x and global_position.z + r > aabb.position.z and global_position.z - r < aabb.end.z:
-			return true
+	var h := blk.block_size * 0.5
+	# Test the actual oriented block against the fighter's upper body.
+	# A long tilted beam's bounding box covers a lot of empty space.
+	for height_frac in [0.62, 0.78, 0.94, 1.04]:
+		for off in [Vector3.ZERO, Vector3(0.18, 0, 0), Vector3(-0.18, 0, 0), Vector3(0, 0, 0.15), Vector3(0, 0, -0.15)]:
+			var point: Vector3 = Vector3(global_position.x, foot + _height * float(height_frac), global_position.z) + off
+			var l := blk.to_local(point)
+			if absf(l.x) <= h.x + 0.04 and absf(l.y) <= h.y + 0.04 and absf(l.z) <= h.z + 0.04:
+				var point_vel := blk.linear_velocity + blk.angular_velocity.cross(point - blk.global_position)
+				if point_vel.y < -0.6:
+					return true
 	return false
 
 func _check_overhead_crush() -> void:
@@ -365,7 +363,12 @@ func _check_overhead_crush() -> void:
 	for n in get_tree().get_nodes_in_group("fortress_blocks"):
 		if n is FortressBlock:
 			var blk: FortressBlock = n
-			if blk.freeze:
+			if blk.freeze or blk.is_removed() or blk == _carrier:
+				continue
+			if blk.get_parent() != get_parent():
+				continue
+			# Releasing a stable-looking ceiling is harmless until it actually moves.
+			if blk.global_position.distance_to(blk._initial_pos) < 0.20 and blk.global_transform.basis.y.normalized().dot(Vector3.UP) > 0.995:
 				continue
 			if _block_presses_on_head(blk):
 				crush_kill()
@@ -438,7 +441,156 @@ func _start_ladder_climb(info: Dictionary) -> void:
 	global_position.z = blk.global_position.z + blk.block_size.z * 0.5 + 0.24
 	_set_action(AnimState.CLIMB, ROW_CLIMB, 7.8, true, 6.0)
 
+
+# --- Riding released structures ------------------------------------------------
+
+func _fighter_bounds() -> AABB:
+	var r := 0.42 if is_boss else 0.35
+	return AABB(global_position - Vector3(r, _height * 0.5, r), Vector3(r * 2.0, _height, r * 2.0))
+
+func _intersects_block(blk: FortressBlock, tolerance: float = 0.04) -> bool:
+	var fb := _fighter_bounds()
+	if not FortressBlock.bounds_overlap(fb, blk.world_bounds(), tolerance):
+		return false
+	# Compare in the block's local space so tilted beams are handled accurately.
+	var inv := blk.global_transform.affine_inverse()
+	var local_box: AABB = inv * fb
+	var own := AABB(-blk.block_size * 0.5, blk.block_size)
+	return FortressBlock.bounds_overlap(local_box, own, tolerance)
+
+func _stands_on(blk: FortressBlock) -> bool:
+	var foot := global_position - Vector3.UP * _height * 0.5
+	var l := blk.to_local(foot)
+	var h := blk.block_size * 0.5
+	return absf(l.x) <= h.x + 0.18 and absf(l.z) <= h.z + 0.18 and l.y >= h.y - 0.30 and l.y <= h.y + 0.50
+
+func _ignore_block(blk: FortressBlock) -> void:
+	if not _ignored_blocks.has(blk):
+		_ignored_blocks.append(blk)
+	add_collision_exception_with(blk)
+	blk.add_collision_exception_with(self)
+
+func _restore_separated_blocks() -> void:
+	for i in range(_ignored_blocks.size() - 1, -1, -1):
+		var o = _ignored_blocks[i]
+		if o == null or not is_instance_valid(o):
+			_ignored_blocks.remove_at(i)
+			continue
+		var blk := o as FortressBlock
+		if blk == _carrier and not blk.is_removed():
+			continue
+		if blk.is_removed() or not _intersects_block(blk, -0.03):
+			remove_collision_exception_with(blk)
+			blk.remove_collision_exception_with(self)
+			_ignored_blocks.remove_at(i)
+
+func on_block_released(blk: FortressBlock) -> void:
+	if not is_alive() or not is_inside_tree():
+		return
+	if _state == AnimState.CLIMB:
+		if _active_ladder == blk:
+			_ignore_block(blk)
+			_release_ladder()
+			_knockdown_physics(AnimState.FALLING)
+		elif _intersects_block(blk):
+			_ignore_block(blk)
+		return
+	if freeze and _state != AnimState.RECOVERING and _carrier == null and _stands_on(blk):
+		_carrier = blk
+		var foot := global_position - Vector3.UP * _height * 0.5
+		_carrier_foot = blk.to_local(foot)
+		_ride_start_y = global_position.y
+		_ignore_block(blk)
+		return
+	if _intersects_block(blk):
+		_ignore_block(blk)
+
+func on_moving_block(blk: FortressBlock) -> void:
+	if not is_alive() or not is_inside_tree() or blk.is_removed():
+		return
+	if blk == _carrier or _ignored_blocks.has(blk):
+		return
+	var moved := blk.global_position.distance_to(blk._initial_pos)
+	var tilted := blk.global_transform.basis.y.normalized().dot(Vector3.UP) < 0.999
+	if moved < 0.015 and not tilted:
+		return
+	if not FortressBlock.bounds_overlap(blk.world_bounds().grow(0.15), _fighter_bounds()):
+		return
+	if not _actual_fighter_contact(blk):
+		return
+	if freeze and _state != AnimState.RECOVERING:
+		if _carrier == null and _stands_on(blk):
+			on_block_released(blk)
+			return
+		if _block_presses_on_head(blk):
+			_ignore_block(blk)
+			crush_kill()
+			return
+		# A standing fighter must never act as an immovable support for debris.
+		_ignore_block(blk)
+		if _carrier != null:
+			_detach_from_carrier()
+		else:
+			_knockdown_physics(AnimState.STAGGERED)
+		linear_velocity += blk.linear_velocity * 0.35
+	elif not freeze and _actual_fighter_contact(blk, -0.12):
+		# Deep overlap: let the fighter pass out rather than stopping the block.
+		_ignore_block(blk)
+
+func _actual_fighter_contact(blk: FortressBlock, margin: float = 0.04) -> bool:
+	var h := blk.block_size * 0.5
+	var r := 0.30 if is_boss else 0.25
+	for k in range(5):
+		var y := -_height * 0.5 + 0.20 + (_height - 0.40) * float(k) / 4.0
+		for off in [Vector3.ZERO, Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r)]:
+			var point: Vector3 = global_position + Vector3(0, y, 0) + off
+			var l := blk.to_local(point)
+			if absf(l.x) <= h.x + margin and absf(l.y) <= h.y + margin and absf(l.z) <= h.z + margin:
+				return true
+	return false
+
+func _update_carrier() -> void:
+	if _carrier == null:
+		return
+	if not is_instance_valid(_carrier) or _carrier.is_removed():
+		_detach_from_carrier()
+		return
+	var foot: Vector3 = _carrier.global_transform * _carrier_foot
+	global_position = foot + Vector3.UP * _height * 0.5
+	var tilt := rad_to_deg(acos(clampf(_carrier.global_transform.basis.y.normalized().dot(Vector3.UP), -1.0, 1.0)))
+	var drop := _ride_start_y - global_position.y
+	if tilt >= 26.0 or drop >= 1.1 or _carrier.linear_velocity.y < -3.5:
+		_detach_from_carrier()
+		return
+	# Once a mildly shifted carrier comes to rest, stand normally again.
+	if _carrier._released_time > 0.6 and _carrier.linear_velocity.length() < 0.08 and _carrier.angular_velocity.length() < 0.08:
+		var settled_carrier := _carrier
+		_carrier = null
+		_patrol_bounds_ready = false
+		_spawn_y = global_position.y
+		# Restore contact with the settled floor; the fighter is standing on it.
+		remove_collision_exception_with(settled_carrier)
+		settled_carrier.remove_collision_exception_with(self)
+		_ignored_blocks.erase(settled_carrier)
+
+func _detach_from_carrier() -> void:
+	var carrier = _carrier
+	_carrier = null
+	if not is_alive():
+		return
+	var velocity := Vector3.ZERO
+	if carrier != null and is_instance_valid(carrier):
+		var blk := carrier as FortressBlock
+		velocity = blk.linear_velocity + blk.angular_velocity.cross(global_position - blk.global_position)
+	_knockdown_physics(AnimState.FALLING)
+	_knockdown_start_y = maxf(_knockdown_start_y, _ride_start_y)
+	linear_velocity = velocity
+	_peak_fall_speed = maxf(0.0, -velocity.y)
+
+# ------------------------------------------------------------------------------
+
 func _knockdown_physics(target_state: AnimState) -> void:
+	_carrier = null
 	_release_ladder()
 	if _state == AnimState.DEAD:
 		return
@@ -612,6 +764,7 @@ func _query_recovery_surface() -> Dictionary:
 func _begin_get_up(surface_y: float) -> void:
 	if _state == AnimState.DEAD or _state == AnimState.RECOVERING:
 		return
+	_carrier = null
 	_state = AnimState.RECOVERING
 	freeze = true
 	linear_velocity = Vector3.ZERO
@@ -692,6 +845,8 @@ func _process(delta: float) -> void:
 
 	if _state == AnimState.DEAD or _state == AnimState.RECOVERING:
 		return
+	if _carrier != null:
+		return
 
 	if _state == AnimState.PANIC:
 		_panic_timer -= delta
@@ -761,7 +916,18 @@ func _process(delta: float) -> void:
 		_pick_next_random_pre_attack_action()
 
 func _physics_process(delta: float) -> void:
-	if _state == AnimState.DEAD or _state == AnimState.RECOVERING:
+	if _state == AnimState.DEAD:
+		return
+	_restore_separated_blocks()
+	if _state == AnimState.RECOVERING:
+		return
+
+	if _carrier != null:
+		_update_carrier()
+		_crush_check_timer += delta
+		if _crush_check_timer >= 0.08:
+			_crush_check_timer = 0.0
+			_check_overhead_crush()
 		return
 
 	if freeze:
@@ -859,6 +1025,7 @@ func apply_dot(_dps: float, _duration: float) -> void:
 	_dot_timer = 0.0
 
 func _die() -> void:
+	_carrier = null
 	_release_ladder()
 	if _state == AnimState.DEAD:
 		return

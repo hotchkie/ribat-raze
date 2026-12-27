@@ -470,16 +470,25 @@ func _blocks_touch(a: FortressBlock, b: FortressBlock) -> bool:
 	return d.length() <= 0.06
 
 func _refresh_structure() -> void:
-	# Bottom-up propagation releases only pieces whose supports were removed.
+	# Bottom-up propagation releases every piece whose balance was lost.
+	# Balanced towers remain fixed so a local hit cannot topple the whole ribat.
 	var ordered: Array = []
 	for b in blocks:
-		if is_instance_valid(b) and not b.is_removed() and b.freeze:
-			ordered.append(b)
+		if is_instance_valid(b) and not b.is_removed():
+			if b.freeze:
+				ordered.append(b)
+			else:
+				b.wake_physics()
 	ordered.sort_custom(func(a, b): return a._initial_pos.y < b._initial_pos.y)
-	for _pass in range(2):
+	for _pass in range(maxi(2, ordered.size())):
+		var changed := false
 		for b in ordered:
 			if is_instance_valid(b) and b.freeze:
 				b.check_structural_support()
+				if not b.freeze:
+					changed = true
+		if not changed:
+			break
 
 func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, impact_dir: Vector3 = Vector3(0, 0, -1), direct_hit_body: Object = null) -> void:
 	var radius := float(wdata.get("radius", 0.65))
