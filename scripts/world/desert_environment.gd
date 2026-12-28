@@ -233,10 +233,15 @@ func set_level_backdrop(level_num: int) -> void:
 		_sky_mat.set_shader_parameter("ground_color", sand_col)
 
 	if _sand_mat != null:
+		if tex != null:
+			_sand_mat.set_shader_parameter("vista_tex", tex)
+			_sand_mat.set_shader_parameter("use_vista_tex", true)
 		_sand_mat.set_shader_parameter("sand_base", Color(sand_col.r * 0.78, sand_col.g * 0.72, sand_col.b * 0.68))
 		_sand_mat.set_shader_parameter("sand_warm", Color(sand_col.r * 0.70, sand_col.g * 0.64, sand_col.b * 0.58))
 		_sand_mat.set_shader_parameter("horizon_sand", sand_col)
 		_sand_mat.set_shader_parameter("shadow_tint", shad_tint)
+		if _sun_light != null:
+			_sand_mat.set_shader_parameter("sun_dir", _sun_light.global_transform.basis.z.normalized())
 
 	if _sun_light != null:
 		_sun_light.light_color = bd["sun_color"]
@@ -303,9 +308,9 @@ void sky() {
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.70, 0.64, 0.56)
 	env.ambient_light_energy = 0.22
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.96
-	env.tonemap_white = 2.4
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.90
+	env.tonemap_white = 2.8
 	env.glow_enabled = false
 	env.fog_enabled = false
 

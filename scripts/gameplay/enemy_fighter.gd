@@ -610,7 +610,7 @@ func _knockdown_physics(target_state: AnimState) -> void:
 		if _sprite != null:
 			_sprite.position.y = _base_sprite_y
 		_update_sprite_frame()
-		AudioManager.play_sfx("fighter_fall", -6.0, 0.12, 240)
+		AudioManager.play_sfx("fighter_fall", -8.0, 0.06, 260)
 
 
 func _floor_ray(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:

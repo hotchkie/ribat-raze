@@ -29,8 +29,8 @@ const OGG_STREAMS := [
 
 const MUSIC_HOME_DB := -10.5
 const MUSIC_BATTLE_DB := -11.5
-const AMBIENT_HOME_DB := -18.5
-const AMBIENT_BATTLE_DB := -13.5
+const AMBIENT_HOME_DB := -28.5
+const AMBIENT_BATTLE_DB := -23.5
 const SILENT_DB := -50.0
 const CROSSFADE_SEC := 0.85
 

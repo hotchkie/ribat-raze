@@ -25,6 +25,14 @@ const NON_BOSS_BLUEPRINTS := [
 	"tall_scaffolding_keep",
 	"twin_high_towers_lintel",
 	"stepped_five_story_citadel",
+	"central_spire_keep",
+	"asymmetric_aqueduct_fort",
+	"hanging_valley_monastery",
+	"stepped_amphitheater_wall",
+	"grand_bazaar_colonnade",
+	"oasis_watertower_citadel",
+	"desert_lighthouse_bastion",
+	"citadel_gate_barbican",
 ]
 
 # v0.15.4 concealed / tactical desert ribat archetypes inspired by the player's references.
@@ -221,6 +229,22 @@ static func build_level(parent: Node3D, level_data: Dictionary, on_block_destroy
 			_build_enclosed_desert_compound(ctx, primary, secondary, accent, target_figs, is_boss)
 		"cliff_canyon_outpost":
 			_build_cliff_canyon_outpost(ctx, primary, secondary, accent, target_figs)
+		"central_spire_keep":
+			_build_central_spire_keep(ctx, primary, secondary, accent, target_figs)
+		"asymmetric_aqueduct_fort":
+			_build_asymmetric_aqueduct_fort(ctx, primary, secondary, accent, target_figs)
+		"hanging_valley_monastery":
+			_build_hanging_valley_monastery(ctx, primary, secondary, accent, target_figs)
+		"stepped_amphitheater_wall":
+			_build_stepped_amphitheater_wall(ctx, primary, secondary, accent, target_figs)
+		"grand_bazaar_colonnade":
+			_build_grand_bazaar_colonnade(ctx, primary, secondary, accent, target_figs)
+		"oasis_watertower_citadel":
+			_build_oasis_watertower_citadel(ctx, primary, secondary, accent, target_figs)
+		"desert_lighthouse_bastion":
+			_build_desert_lighthouse_bastion(ctx, primary, secondary, accent, target_figs)
+		"citadel_gate_barbican":
+			_build_citadel_gate_barbican(ctx, primary, secondary, accent, target_figs)
 		"boss_citadel":
 			_build_boss_citadel_spec(ctx, primary, accent, target_figs, spec)
 		_:
@@ -255,6 +279,13 @@ static func _slab_model(wall_mat: String) -> String:
 	return "slab_stone" if (wall_mat == "stone" or wall_mat == "concrete" or wall_mat == "bunker") else "slab_mudbrick"
 
 static func _spawn_block(ctx: Dictionary, mat_id: String, sz: Vector3, pos: Vector3, is_pillar: bool = false, custom_model: String = "", rot_y_deg: float = 0.0) -> FortressBlock:
+	# Never spawn an oversized single-body tall tower/column block (>2.25m pre-stretch,
+	# ~3.87m post-stretch). Split automatically into stacked, individually simulated courses
+	# so hits chip/break sections and cause realistic partial collapses instead of tipping as one stick.
+	var splittable_model := custom_model in ["", "block_mudbrick", "block_adobe", "block_stone", "block_bunker", "block_armor", "beam_wood", "heavy_beam"]
+	if splittable_model and sz.y > 2.25:
+		var courses := _spawn_stacked_column(ctx, mat_id, sz, pos, is_pillar, 1.75, custom_model, rot_y_deg)
+		return courses[0]
 	var b := FortressBlock.new()
 	var tier: int = int(ctx.get("tier", 0))
 	# Higher tiers swap light timber framing for dark steel I-beam / truss bracing.
@@ -270,6 +301,17 @@ static func _spawn_block(ctx: Dictionary, mat_id: String, sz: Vector3, pos: Vect
 	ctx["parent"].add_child(b)
 	ctx["blocks"].append(b)
 	return b
+
+static func _spawn_stacked_column(ctx: Dictionary, mat_id: String, sz: Vector3, pos: Vector3, is_pillar: bool = true, max_course_h: float = 1.65, custom_model: String = "", rot_y_deg: float = 0.0) -> Array[FortressBlock]:
+	var courses := maxi(1, int(ceil(sz.y / max_course_h)))
+	var ch := sz.y / float(courses)
+	var y0 := pos.y - sz.y * 0.5
+	var out: Array[FortressBlock] = []
+	for i in range(courses):
+		var cy := y0 + (float(i) + 0.5) * ch
+		var blk := _spawn_block(ctx, mat_id, Vector3(sz.x, ch, sz.z), Vector3(pos.x, cy, pos.z), is_pillar, custom_model, rot_y_deg)
+		out.append(blk)
+	return out
 
 static func _build_shuffled_roster(rng: RandomNumberGenerator) -> Array[String]:
 	var roster: Array[String] = EnemyFighter.REGULAR_MODELS.duplicate()
@@ -1387,39 +1429,74 @@ static func _build_fortified_bunker_keep(ctx: Dictionary, wall_mat: String, _bea
 static func _build_minaret_braced_ramps(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
 	var slab := _slab_model(wall_mat)
 	var spots: Array[Vector3] = []
-	var mx := -3.0
-	var minaret_mat := wall_mat
-	# Stepped heavy minaret base + shaft
-	_spawn_block(ctx, accent_mat, Vector3(2.9, 0.45, 2.7), Vector3(mx, 0.225, 0.0), true, slab)
-	var y := 0.45
-	var shaft_h := 8.2
-	_spawn_block(ctx, minaret_mat, Vector3(2.2, shaft_h, 2.2), Vector3(mx, y + shaft_h * 0.5, 0.0), true)
-	y += shaft_h
-	_spawn_block(ctx, accent_mat, Vector3(2.6, 0.36, 2.6), Vector3(mx, y + 0.18, 0.0), false, slab)
-	_spawn_merlon(ctx, wall_mat, mx, y + 0.36, 0.9, 1.6)
-	spots.append(Vector3(mx, y + 0.36, -0.1))
+	# RIGHT: Tall segmented Minaret Spire (paired foundation blocks + 5 stacked masonry courses)
+	# Hitting one base block destabilizes/partially collapses upper courses instead of tipping as one stick.
+	var mx := 3.3
+	_spawn_block(ctx, accent_mat, Vector3(1.55, 0.48, 2.6), Vector3(mx - 0.78, 0.24, 0.0), true, slab)
+	_spawn_block(ctx, accent_mat, Vector3(1.55, 0.48, 2.6), Vector3(mx + 0.78, 0.24, 0.0), true, slab)
+	var y := 0.48
+	# Lower tower base split into 2 side-by-side masonry piers (2 courses high)
+	for c_i in range(2):
+		var ch := 1.45
+		_spawn_block(ctx, wall_mat, Vector3(1.12, ch, 2.2), Vector3(mx - 0.58, y + ch * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(1.12, ch, 2.2), Vector3(mx + 0.58, y + ch * 0.5, 0.0), true)
+		y += ch
+	_spawn_block(ctx, accent_mat, Vector3(2.65, 0.30, 2.55), Vector3(mx, y + 0.15, 0.0), false, slab)
+	y += 0.30
+	# Upper minaret shaft: 3 individually simulated stacked courses tapering slightly
+	var upper_courses := [
+		{"w": 2.15, "h": 1.50},
+		{"w": 1.98, "h": 1.50},
+		{"w": 1.82, "h": 1.45},
+	]
+	for uc in upper_courses:
+		var uw: float = uc["w"]
+		var uh: float = uc["h"]
+		_spawn_block(ctx, wall_mat, Vector3(uw, uh, uw), Vector3(mx, y + uh * 0.5, 0.0), true)
+		y += uh
+	# Lantern balcony & merlons atop the spire
+	_spawn_block(ctx, accent_mat, Vector3(2.45, 0.32, 2.45), Vector3(mx, y + 0.16, 0.0), false, slab)
+	y += 0.32
+	_spawn_merlon(ctx, wall_mat, mx, y, 0.92, 1.55)
+	spots.append(Vector3(mx, y, -0.15))
 
-	# Four ramp decks stepping up to the right, each carried by the minaret side and a diagonal brace
-	var deck_levels := [1.55, 3.35, 5.15, 6.95]
-	for i in range(deck_levels.size()):
-		var dy: float = deck_levels[i]
-		var x0 := -1.95
-		var w := 5.2 - float(i) * 0.35
-		var cx := x0 + w * 0.5
-		# diagonal brace from minaret face up to the deck underside
-		_spawn_kneebrace(ctx, cx + 0.2, dy - 1.55, 0.0, 1.55, false)
-		var deck := _spawn_block(ctx, "wood", Vector3(w, 0.26, 2.1), Vector3(cx, dy + 0.13, 0.0), false, "beam_wood")
-		var fy := dy + 0.26
-		_spawn_railing(ctx, cx + 0.3, fy, 0.92, w * 0.72)
-		if i == 1:
-			_spawn_banner(ctx, Vector3(cx, dy - 0.55, 1.12), deck)
-		spots.append(Vector3(cx + 0.4, fy, -0.1))
-		if i == 2:
-			spots.append(Vector3(cx - 1.1, fy, -0.1))
-	_spawn_ladder(ctx, 3.4, 0.0, 1.2, 1.81)
-	_spawn_crate(ctx, -0.6, 0.0, 1.2, 0.72)
-	_spawn_barrel(ctx, 1.2, 0.0, 1.1)
-	spots.append(Vector3(0.3, 0.0, 0.5))
+	# LEFT: Low 2-story vaulted courtyard gatehouse (completely distinct massing on the left)
+	var lx := -3.1
+	var gh := 1.65
+	_spawn_block(ctx, wall_mat, Vector3(1.25, gh, 2.2), Vector3(lx - 1.55, gh * 0.5, 0.0), true)
+	_spawn_block(ctx, wall_mat, Vector3(1.25, gh, 2.2), Vector3(lx + 1.55, gh * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(4.65, 0.30, 2.4), Vector3(lx, gh + 0.15, 0.0), false, slab)
+	var ly1 := gh + 0.30
+	_spawn_sandbag(ctx, lx - 0.95, ly1, 0.85, 1.45)
+	spots.append(Vector3(lx - 0.95, ly1, -0.15))
+	spots.append(Vector3(lx + 0.85, ly1, -0.15))
+	# Second story guardhouse on the far-left corner
+	var gh2 := 1.55
+	_spawn_block(ctx, wall_mat, Vector3(0.45, gh2, 2.0), Vector3(lx - 1.85, ly1 + gh2 * 0.5, 0.0), true)
+	_spawn_block(ctx, wall_mat, Vector3(0.45, gh2, 2.0), Vector3(lx + 0.05, ly1 + gh2 * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(2.65, 0.28, 2.3), Vector3(lx - 0.90, ly1 + gh2 + 0.14, 0.0), false, slab)
+	var ly2 := ly1 + gh2 + 0.28
+	_spawn_railing(ctx, lx - 0.90, ly2, 0.88, 1.95)
+	spots.append(Vector3(lx - 0.90, ly2, -0.15))
+
+	# CENTER: High timber skybridge linking the courtyard gatehouse to the minaret mid-balcony
+	var by := 3.38
+	_spawn_block(ctx, "wood", Vector3(0.36, 1.43, 0.36), Vector3(-0.75, ly1 + 0.715, -0.65), true)
+	_spawn_block(ctx, "wood", Vector3(0.36, 1.43, 0.36), Vector3(-0.75, ly1 + 0.715, 0.65), true)
+	_spawn_block(ctx, "wood", Vector3(0.36, by, 0.36), Vector3(1.15, by * 0.5, -0.65), true)
+	_spawn_block(ctx, "wood", Vector3(0.36, by, 0.36), Vector3(1.15, by * 0.5, 0.65), true)
+	var bridge := _spawn_block(ctx, "wood", Vector3(4.15, 0.28, 2.05), Vector3(0.25, by + 0.14, 0.0), false, "beam_wood")
+	var bfy := by + 0.28
+	_spawn_railing(ctx, 0.25, bfy, 0.85, 3.2)
+	_spawn_banner(ctx, Vector3(0.25, by - 0.55, 1.05), bridge)
+	spots.append(Vector3(0.25, bfy, -0.15))
+
+	# Ground courtyard props & defender
+	_spawn_ladder(ctx, -0.95, 0.0, 1.20, ly1)
+	_spawn_crate(ctx, -3.1, 0.0, 0.55, 0.74)
+	_spawn_barrel(ctx, 0.15, 0.0, 0.85)
+	spots.append(Vector3(-3.1, 0.0, -0.25))
+	spots.append(Vector3(1.35, 0.0, 0.45))
 	_place_fighters(ctx, spots, clampi(fig_count, 5, 7))
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1669,66 +1746,349 @@ static func _build_cliff_canyon_outpost(ctx: Dictionary, wall_mat: String, _beam
 	var slab := _slab_model(wall_mat)
 	var spots: Array[Vector3] = []
 	var cliff_mat := "sandstone" if int(ctx.get("tier", 0)) < 5 else wall_mat
-	# Sheer cliff face on the left (stacked rock strata, slightly stepped)
-	_spawn_block(ctx, cliff_mat, Vector3(2.3, 4.6, 3.2), Vector3(-5.0, 2.3, -0.2), true)
-	_spawn_block(ctx, cliff_mat, Vector3(2.0, 4.2, 2.9), Vector3(-5.05, 4.6 + 2.1, -0.3), true)
-	_spawn_block(ctx, cliff_mat, Vector3(1.6, 1.8, 2.5), Vector3(-5.1, 8.8 + 0.9, -0.4), true)
 
-	var story := 1.8
+	# RIGHT BANK: Stepped sandstone cliff strata (5 individually simulated stacked courses, NO giant monolith!)
+	var cx_r := 4.75
+	var c0 := _spawn_block(ctx, cliff_mat, Vector3(2.5, 1.55, 3.0), Vector3(cx_r, 0.775, -0.15), true)
+	var c1 := _spawn_block(ctx, cliff_mat, Vector3(2.3, 1.55, 2.85), Vector3(cx_r + 0.08, 1.55 + 0.775, -0.18), true)
+	var c2 := _spawn_block(ctx, cliff_mat, Vector3(2.1, 1.55, 2.7), Vector3(cx_r + 0.14, 3.10 + 0.775, -0.22), true)
+	var c3 := _spawn_block(ctx, cliff_mat, Vector3(1.85, 1.50, 2.5), Vector3(cx_r + 0.22, 4.65 + 0.75, -0.26), true)
+	_spawn_block(ctx, accent_mat, Vector3(2.15, 0.28, 2.55), Vector3(cx_r + 0.20, 6.15 + 0.14, -0.26), false, slab)
+	_spawn_merlon(ctx, wall_mat, cx_r + 0.20, 6.43, 0.75, 1.45)
+	spots.append(Vector3(cx_r + 0.15, 6.43, -0.25))
+
+	# LEFT BANK: Wide low fortified sandstone bunker platform (2 stories, flat battlement roof)
+	var lx := -3.85
+	var bh1 := 1.60
+	_spawn_block(ctx, cliff_mat, Vector3(1.45, bh1, 2.6), Vector3(lx - 1.15, bh1 * 0.5, -0.1), true)
+	_spawn_block(ctx, cliff_mat, Vector3(1.45, bh1, 2.6), Vector3(lx + 1.15, bh1 * 0.5, -0.1), true)
+	_spawn_block(ctx, accent_mat, Vector3(4.15, 0.30, 2.65), Vector3(lx, bh1 + 0.15, -0.1), false, slab)
+	var lfy1 := bh1 + 0.30
+	_spawn_block(ctx, wall_mat, Vector3(1.35, 0.90, 0.42), Vector3(lx - 0.95, lfy1 + 0.45, 0.95), false)
+	_spawn_sandbag(ctx, lx + 0.85, lfy1, 0.92, 1.45)
+	spots.append(Vector3(lx - 0.85, lfy1, -0.2))
+	spots.append(Vector3(lx + 0.85, lfy1, -0.2))
+
+	# CENTER GORGE: Elevated timber trestle bridge + central 2-story watch-loft spanning x = -1.7 .. +3.5
 	var slab_t := 0.26
-	var x0 := -3.9
-	# deck index, underside height, right edge
-	var deck_specs := [
-		{"y": 1.9, "x1": 2.4},
-		{"y": 1.9 + story + slab_t, "x1": 2.4},
-		{"y": 1.9 + 2.0 * (story + slab_t), "x1": 0.6},
+	var d1_y := 1.90
+	var d2_y := 3.95
+	# Central canyon trestle timber posts carrying the bridge span
+	for px in [-1.55, 0.85, 3.05]:
+		_spawn_block(ctx, "wood", Vector3(0.36, d1_y, 0.36), Vector3(px, d1_y * 0.5, -0.72), true)
+		_spawn_block(ctx, "wood", Vector3(0.36, d1_y, 0.36), Vector3(px, d1_y * 0.5, 0.72), true)
+	# Steel anchor bracket + diagonal knee-brace bolted into the right sandstone cliff strata
+	var br0 := _spawn_kneebrace(ctx, 2.95, d1_y - 1.40, 0.65, 1.40, false)
+	br0.set_meta("anchored", true)
+	br0.set_meta("anchor_host", c0)
+	var bk0 := _spawn_block(ctx, "steel", Vector3(0.22, 0.62, 1.45), Vector3(3.45, d1_y - 0.31, -0.15), false)
+	bk0.set_meta("anchored", true)
+	bk0.set_meta("anchor_host", c0)
+	# Lower canyon trestle deck
+	_spawn_block(ctx, "wood", Vector3(5.30, slab_t, 2.25), Vector3(0.85, d1_y + slab_t * 0.5, 0.0), false, "beam_wood")
+	var df1 := d1_y + slab_t
+	_spawn_railing(ctx, 0.85, df1, 0.95, 3.6)
+	spots.append(Vector3(-0.35, df1, -0.15))
+	spots.append(Vector3(1.95, df1, -0.15))
+
+	# Upper central watch-loft sitting over the canyon center (x = -0.9 .. +3.5)
+	var post2_h := d2_y - df1
+	for px2 in [-0.75, 1.15, 3.05]:
+		_spawn_block(ctx, "wood", Vector3(0.36, post2_h, 0.36), Vector3(px2, df1 + post2_h * 0.5, -0.70), true)
+		_spawn_block(ctx, "wood", Vector3(0.36, post2_h, 0.36), Vector3(px2, df1 + post2_h * 0.5, 0.70), true)
+	var br1 := _spawn_kneebrace(ctx, 3.00, d2_y - 1.45, 0.65, 1.45, false)
+	br1.set_meta("anchored", true)
+	br1.set_meta("anchor_host", c2)
+	var bk1 := _spawn_block(ctx, "steel", Vector3(0.22, 0.62, 1.45), Vector3(3.55, d2_y - 0.31, -0.20), false)
+	bk1.set_meta("anchored", true)
+	bk1.set_meta("anchor_host", c2)
+	_spawn_block(ctx, "wood", Vector3(4.65, slab_t, 2.20), Vector3(1.25, d2_y + slab_t * 0.5, 0.0), false, "beam_wood")
+	var df2 := d2_y + slab_t
+	# Enclosed watch room perched atop the center bridge
+	var rh := 1.65
+	_spawn_block(ctx, wall_mat, Vector3(0.38, rh, 1.95), Vector3(-0.35, df2 + rh * 0.5, 0.0), true)
+	_spawn_block(ctx, wall_mat, Vector3(0.38, rh, 1.95), Vector3(2.35, df2 + rh * 0.5, 0.0), true)
+	_spawn_block(ctx, wall_mat, Vector3(2.32, rh, 0.26), Vector3(1.00, df2 + rh * 0.5, -0.88), true)
+	_spawn_window_wall(ctx, wall_mat, 1.00, df2, 2.32, rh, 0.22, 1.15, 0.88)
+	spots.append(Vector3(1.00, df2, -0.25))
+	var ry := df2 + rh
+	_spawn_block(ctx, accent_mat, Vector3(3.35, 0.28, 2.30), Vector3(1.00, ry + 0.14, 0.0), false, slab)
+	spots.append(Vector3(1.00, ry + 0.28, 0.0))
+
+	_spawn_ladder(ctx, 1.85, 0.0, 1.18, df1)
+	_spawn_barrel(ctx, -0.35, 0.0, 0.90)
+	_spawn_crate(ctx, 0.85, 0.0, 0.85, 0.72)
+	spots.append(Vector3(-3.85, 0.0, 0.55))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 8 ADDITIONAL DISTINCT ARCHETYPES (ensuring zero repeats within 30 levels!)
+# ─────────────────────────────────────────────────────────────────────────────
+
+static func _build_central_spire_keep(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Wide 2-story stepped base flanking a tall central 5-story segmented spire
+	var h1 := 1.60
+	for px in [-4.4, -2.0, 2.0, 4.4]:
+		_spawn_block(ctx, wall_mat, Vector3(1.15, h1, 2.2), Vector3(px, h1 * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(4.1, 0.30, 2.4), Vector3(-3.2, h1 + 0.15, 0.0), false, slab)
+	_spawn_block(ctx, accent_mat, Vector3(4.1, 0.30, 2.4), Vector3(3.2, h1 + 0.15, 0.0), false, slab)
+	_spawn_block(ctx, accent_mat, Vector3(3.2, 0.30, 2.4), Vector3(0.0, h1 + 0.15, 0.0), false, slab)
+	var y1 := h1 + 0.30
+	_spawn_sandbag(ctx, -3.5, y1, 0.85, 1.5)
+	_spawn_sandbag(ctx, 3.5, y1, 0.85, 1.5)
+	spots.append(Vector3(-3.5, y1, -0.15))
+	spots.append(Vector3(3.5, y1, -0.15))
+	# Central segmented spire (4 upper stories)
+	var y := y1
+	var spire_widths := [2.5, 2.1, 1.75]
+	for sw in spire_widths:
+		var sh := 1.50
+		_spawn_block(ctx, wall_mat, Vector3(sw * 0.45, sh, 2.0), Vector3(-sw * 0.28, y + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(sw * 0.45, sh, 2.0), Vector3(sw * 0.28, y + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(sw + 0.45, 0.28, 2.25), Vector3(0.0, y + sh + 0.14, 0.0), false, slab)
+		y += sh + 0.28
+		spots.append(Vector3(0.0, y, -0.15))
+	_spawn_merlon(ctx, wall_mat, 0.0, y, 0.85, 1.5)
+	_spawn_barrel(ctx, 0.0, 0.0, 0.85)
+	spots.append(Vector3(-1.2, 0.0, 0.4))
+	spots.append(Vector3(1.2, 0.0, 0.4))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_asymmetric_aqueduct_fort(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# 3-arch masonry aqueduct spanning left-to-right + tall 4-story gate tower on far RIGHT
+	var ah := 1.85
+	for px in [-5.0, -2.0, 1.0, 4.0]:
+		_spawn_block(ctx, wall_mat, Vector3(1.10, ah, 2.2), Vector3(px, ah * 0.5, 0.0), true)
+	for cx in [-3.5, -0.5, 2.5]:
+		_spawn_block(ctx, accent_mat, Vector3(3.15, 0.34, 2.35), Vector3(cx, ah + 0.17, 0.0), false, slab)
+	var y1 := ah + 0.34
+	# Open upper timber catwalk on the left two arches
+	_spawn_railing(ctx, -3.5, y1, 0.90, 2.4)
+	_spawn_railing(ctx, -0.5, y1, 0.90, 2.4)
+	spots.append(Vector3(-3.5, y1, -0.15))
+	spots.append(Vector3(-0.5, y1, -0.15))
+	# Tall 3-story tower perched ONLY on the far-right piers (x = 1.0 .. 4.0)
+	var ty := y1
+	for s in range(3):
+		var sh := 1.45
+		_spawn_block(ctx, wall_mat, Vector3(0.55, sh, 2.0), Vector3(1.35, ty + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(0.55, sh, 2.0), Vector3(3.85, ty + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(3.40, 0.28, 2.30), Vector3(2.60, ty + sh + 0.14, 0.0), false, slab)
+		ty += sh + 0.28
+		spots.append(Vector3(2.60, ty, -0.15))
+	_spawn_merlon(ctx, wall_mat, 2.60, ty, 0.88, 1.8)
+	_spawn_barrel(ctx, -3.5, 0.0, 0.7)
+	_spawn_crate(ctx, -0.5, 0.0, 0.7, 0.75)
+	spots.append(Vector3(2.5, 0.0, 0.5))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_hanging_valley_monastery(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Twin outer masonry bastions supporting a high central 2-story suspended timber hall
+	var bh := 1.75
+	for side in [-1.0, 1.0]:
+		var bx: float = float(side) * 4.4
+		_spawn_block(ctx, wall_mat, Vector3(2.2, bh, 2.4), Vector3(bx, bh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(2.5, 0.30, 2.55), Vector3(bx, bh + 0.15, 0.0), false, slab)
+		_spawn_sandbag(ctx, bx, bh + 0.30, 0.90, 1.55)
+		spots.append(Vector3(bx, bh + 0.30, -0.15))
+	# Tall timber stilts in the center carrying the elevated hall
+	var hy := 2.95
+	for px in [-2.6, 0.0, 2.6]:
+		_spawn_block(ctx, "wood", Vector3(0.40, hy, 0.40), Vector3(px, hy * 0.5, -0.75), true)
+		_spawn_block(ctx, "wood", Vector3(0.40, hy, 0.40), Vector3(px, hy * 0.5, 0.75), true)
+	_spawn_block(ctx, "wood", Vector3(6.8, 0.30, 2.3), Vector3(0.0, hy + 0.15, 0.0), false, "beam_wood")
+	var fy1 := hy + 0.30
+	spots.append(Vector3(-1.5, fy1, -0.15))
+	spots.append(Vector3(1.5, fy1, -0.15))
+	# Upper sanctuary deck above the suspended hall
+	var sh := 1.55
+	for px2 in [-2.4, 2.4]:
+		_spawn_block(ctx, wall_mat, Vector3(0.48, sh, 2.0), Vector3(px2, fy1 + sh * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(5.6, 0.30, 2.35), Vector3(0.0, fy1 + sh + 0.15, 0.0), false, slab)
+	var fy2 := fy1 + sh + 0.30
+	_spawn_railing(ctx, 0.0, fy2, 0.90, 3.8)
+	spots.append(Vector3(0.0, fy2, -0.15))
+	_spawn_barrel(ctx, -1.2, 0.0, 0.75)
+	_spawn_barrel(ctx, 1.2, 0.0, 0.75)
+	spots.append(Vector3(0.0, 0.0, 0.45))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_stepped_amphitheater_wall(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Ascending 4-tier staircase rising steadily from far left (1 story) to far right (4 stories)
+	var cols := [
+		{"x": -4.2, "stories": 1},
+		{"x": -1.4, "stories": 2},
+		{"x": 1.4, "stories": 3},
+		{"x": 4.2, "stories": 4},
 	]
-	for i in range(deck_specs.size()):
-		var dy: float = deck_specs[i]["y"]
-		var x1: float = deck_specs[i]["x1"]
-		var w := x1 - x0
-		var cx := (x0 + x1) * 0.5
-		var base_y := 0.0 if i == 0 else float(deck_specs[i - 1]["y"]) + slab_t
-		var post_h := dy - base_y
-		# outer timber posts carrying the deck's right edge, inner post mid-span
-		_spawn_block(ctx, "wood", Vector3(0.36, post_h, 0.36), Vector3(x1 - 0.35, base_y + post_h * 0.5, -0.7), true)
-		_spawn_block(ctx, "wood", Vector3(0.36, post_h, 0.36), Vector3(x1 - 0.35, base_y + post_h * 0.5, 0.7), true)
-		if i > 0:
-			_spawn_block(ctx, "wood", Vector3(0.34, post_h, 0.34), Vector3(cx + 0.2, base_y + post_h * 0.5, -0.7), true)
-		# diagonal knee-brace from the cliff face up to the deck underside
-		var brace := _spawn_kneebrace(ctx, x0 + 0.85, dy - 1.45, 0.75, 1.45, true)
-		brace.set_meta("anchored", true)
-		# steel anchor bracket bolted into the cliff beside the deck
-		var bracket := _spawn_block(ctx, "steel", Vector3(0.2, 0.62, 1.4), Vector3(x0 - 0.1, dy - 0.31, -0.2), false)
-		bracket.set_meta("anchored", true)
-		_spawn_block(ctx, "wood", Vector3(w + 0.1, slab_t, 2.3), Vector3(cx, dy + slab_t * 0.5, 0.0), false, "beam_wood")
-		var fy := dy + slab_t
-		if i == 0:
-			_spawn_block(ctx, wall_mat, Vector3(1.3, 0.95, 0.42), Vector3(x1 - 1.0, fy + 0.475, 0.85), false)
-			spots.append(Vector3(x1 - 1.0, fy, -0.3))
-			spots.append(Vector3(cx - 0.6, fy, -0.1))
-		elif i == 1:
-			_spawn_block(ctx, wall_mat, Vector3(1.3, 0.95, 0.42), Vector3(x1 - 0.9, fy + 0.475, 0.85), false)
-			_spawn_block(ctx, wall_mat, Vector3(1.2, 0.95, 0.42), Vector3(cx - 1.3, fy + 0.475, 0.85), false)
-			spots.append(Vector3(x1 - 0.9, fy, -0.3))
-			spots.append(Vector3(cx - 1.3, fy, -0.3))
-		else:
-			var rh := 1.75
-			_spawn_block(ctx, wall_mat, Vector3(0.36, rh, 2.0), Vector3(x0 + 0.3, fy + rh * 0.5, 0.0), true)
-			_spawn_block(ctx, wall_mat, Vector3(0.36, rh, 2.0), Vector3(x1 - 0.3, fy + rh * 0.5, 0.0), true)
-			_spawn_block(ctx, wall_mat, Vector3(x1 - x0 - 0.6, rh, 0.26), Vector3(cx, fy + rh * 0.5, -0.95), true)
-			_spawn_window_wall(ctx, wall_mat, cx, fy, x1 - x0 - 0.72, rh, 0.22, 1.2, 0.95)
-			spots.append(Vector3(cx, fy, -0.3))
-			var ry := fy + rh
-			_spawn_block(ctx, accent_mat, Vector3(x1 - x0 + 0.4, 0.26, 2.4), Vector3(cx, ry + 0.13, 0.0), false, slab)
-			var mast := _spawn_block(ctx, "wood", Vector3(0.12, 0.9, 0.12), Vector3(cx, ry + 0.26 + 0.45, 0.0), false)
-			var spar := _spawn_block(ctx, "wood", Vector3(1.1, 0.12, 0.12), Vector3(cx, ry + 0.26 + 0.8, 0.0), false)
-			spar.set_meta("anchored", true)
-			spar.set_meta("anchor_host", mast)
-			spots.append(Vector3(cx + 1.2, ry + 0.26, 0.0))
-	_spawn_ladder(ctx, 1.6, 0.0, 1.25, float(deck_specs[0]["y"]) + slab_t)
-	_spawn_barrel(ctx, 3.4, 0.0, 0.9)
-	spots.append(Vector3(-2.0, 0.0, 0.6))
+	for col in cols:
+		var cx: float = col["x"]
+		var st: int = col["stories"]
+		var y := 0.0
+		for s in range(st):
+			var h := 1.48
+			_spawn_block(ctx, wall_mat, Vector3(0.65, h, 2.15), Vector3(cx - 0.85, y + h * 0.5, 0.0), true)
+			_spawn_block(ctx, wall_mat, Vector3(0.65, h, 2.15), Vector3(cx + 0.85, y + h * 0.5, 0.0), true)
+			_spawn_block(ctx, accent_mat, Vector3(2.65, 0.28, 2.35), Vector3(cx, y + h + 0.14, 0.0), false, slab)
+			y += h + 0.28
+			if s == st - 1 or (st >= 3 and s == st - 2):
+				spots.append(Vector3(cx, y, -0.15))
+		_spawn_merlon(ctx, wall_mat, cx, y, 0.88, 1.55)
+	_spawn_crate(ctx, -4.2, 0.0, 0.85, 0.72)
+	_spawn_barrel(ctx, -1.4, 0.0, 0.85)
+	spots.append(Vector3(1.4, 0.0, 0.5))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_grand_bazaar_colonnade(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Full-width 5-pillar ground colonnade carrying a continuous masonry entablature,
+	# topped by two asymmetric offset pavilions (tall left, mid right)
+	var h1 := 1.70
+	for px in [-4.8, -2.4, 0.0, 2.4, 4.8]:
+		_spawn_block(ctx, wall_mat, Vector3(0.85, h1, 2.15), Vector3(px, h1 * 0.5, 0.0), true)
+	for cx in [-3.6, -1.2, 1.2, 3.6]:
+		_spawn_block(ctx, accent_mat, Vector3(2.50, 0.30, 2.35), Vector3(cx, h1 + 0.15, 0.0), false, slab)
+	var y1 := h1 + 0.30
+	spots.append(Vector3(0.0, y1, -0.15))
+	# Tall 3-story pavilion on LEFT (x = -3.4)
+	var ly := y1
+	for _s in range(2):
+		var sh := 1.48
+		_spawn_block(ctx, wall_mat, Vector3(0.55, sh, 2.0), Vector3(-4.5, ly + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(0.55, sh, 2.0), Vector3(-2.3, ly + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(3.0, 0.28, 2.3), Vector3(-3.4, ly + sh + 0.14, 0.0), false, slab)
+		ly += sh + 0.28
+		spots.append(Vector3(-3.4, ly, -0.15))
+	_spawn_merlon(ctx, wall_mat, -3.4, ly, 0.85, 1.6)
+	# Compact 1-story timber watch pavilion on RIGHT (x = +2.8)
+	var rh := 1.50
+	_spawn_block(ctx, "wood", Vector3(0.38, rh, 1.9), Vector3(1.6, y1 + rh * 0.5, 0.0), true)
+	_spawn_block(ctx, "wood", Vector3(0.38, rh, 1.9), Vector3(4.0, y1 + rh * 0.5, 0.0), true)
+	_spawn_block(ctx, "wood", Vector3(3.1, 0.26, 2.2), Vector3(2.8, y1 + rh + 0.13, 0.0), false, "beam_wood")
+	spots.append(Vector3(2.8, y1 + rh + 0.26, -0.15))
+	spots.append(Vector3(2.8, y1, -0.15))
+	_spawn_barrel(ctx, -1.2, 0.0, 0.85)
+	_spawn_crate(ctx, 1.2, 0.0, 0.85, 0.72)
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_oasis_watertower_citadel(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Central elevated water-tower cistern on 4-story frame, low bunker left, timber watch scaffold right
+	var h1 := 1.65
+	for px in [-1.8, 0.4]:
+		_spawn_block(ctx, wall_mat, Vector3(0.65, h1, 2.1), Vector3(px, h1 * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(3.1, 0.30, 2.35), Vector3(-0.7, h1 + 0.15, 0.0), false, slab)
+	var y := h1 + 0.30
+	for _s in range(2):
+		var sh := 1.45
+		_spawn_block(ctx, "wood", Vector3(0.38, sh, 1.9), Vector3(-1.7, y + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, "wood", Vector3(0.38, sh, 1.9), Vector3(0.3, y + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(2.8, 0.28, 2.25), Vector3(-0.7, y + sh + 0.14, 0.0), false, slab)
+		y += sh + 0.28
+		spots.append(Vector3(-0.7, y, -0.15))
+	_spawn_cistern(ctx, -0.7, y, 0.95, 1.35)
+	# Left low supply bastion
+	_spawn_block(ctx, wall_mat, Vector3(2.1, 1.45, 2.2), Vector3(-4.4, 0.725, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(2.4, 0.28, 2.4), Vector3(-4.4, 1.59, 0.0), false, slab)
+	_spawn_sandbag(ctx, -4.4, 1.73, 0.85, 1.5)
+	spots.append(Vector3(-4.4, 1.73, -0.15))
+	# Right 3-story timber watch scaffold
+	var ry := 0.0
+	for _r in range(3):
+		var rh := 1.50
+		_spawn_block(ctx, "wood", Vector3(0.36, rh, 1.95), Vector3(2.5, ry + rh * 0.5, 0.0), true)
+		_spawn_block(ctx, "wood", Vector3(0.36, rh, 1.95), Vector3(4.9, ry + rh * 0.5, 0.0), true)
+		_spawn_block(ctx, "wood", Vector3(3.0, 0.26, 2.2), Vector3(3.7, ry + rh + 0.13, 0.0), false, "beam_wood")
+		ry += rh + 0.26
+		spots.append(Vector3(3.7, ry, -0.15))
+	_spawn_railing(ctx, 3.7, ry, 0.88, 2.2)
+	_spawn_barrel(ctx, 1.4, 0.0, 0.85)
+	spots.append(Vector3(-0.7, 0.0, 0.5))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_desert_lighthouse_bastion(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Massive 5-story segmented stepped beacon tower on far LEFT + ground curtain wall + 2-story depot RIGHT
+	var lx := -4.0
+	var ly := 0.0
+	var tiers := [
+		{"w": 2.8, "h": 1.55},
+		{"w": 2.5, "h": 1.50},
+		{"w": 2.2, "h": 1.45},
+		{"w": 1.9, "h": 1.45},
+	]
+	for t in tiers:
+		var tw: float = t["w"]
+		var th: float = t["h"]
+		_spawn_block(ctx, wall_mat, Vector3(tw * 0.46, th, 2.2), Vector3(lx - tw * 0.26, ly + th * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(tw * 0.46, th, 2.2), Vector3(lx + tw * 0.26, ly + th * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(tw + 0.35, 0.28, 2.4), Vector3(lx, ly + th + 0.14, 0.0), false, slab)
+		ly += th + 0.28
+		if tw <= 2.2:
+			spots.append(Vector3(lx, ly, -0.15))
+	_spawn_merlon(ctx, wall_mat, lx, ly, 0.88, 1.55)
+	# Ground-level fortified curtain wall connecting left lighthouse to right depot
+	_spawn_block(ctx, wall_mat, Vector3(4.2, 1.45, 1.85), Vector3(0.0, 0.725, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(4.5, 0.28, 2.15), Vector3(0.0, 1.59, 0.0), false, slab)
+	_spawn_sandbag(ctx, 0.0, 1.73, 0.75, 1.8)
+	spots.append(Vector3(0.0, 1.73, -0.15))
+	# Compact 2-story ammo depot on far RIGHT
+	var rx := 4.1
+	var ry := 0.0
+	for _s in range(2):
+		var rh := 1.55
+		_spawn_block(ctx, wall_mat, Vector3(0.65, rh, 2.1), Vector3(rx - 0.95, ry + rh * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(0.65, rh, 2.1), Vector3(rx + 0.95, ry + rh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(2.85, 0.28, 2.3), Vector3(rx, ry + rh + 0.14, 0.0), false, slab)
+		ry += rh + 0.28
+		spots.append(Vector3(rx, ry, -0.15))
+	_spawn_barrel(ctx, rx, 0.0, 0.65)
+	_spawn_crate(ctx, -1.6, 0.0, 1.15, 0.72)
+	spots.append(Vector3(1.6, 0.0, 1.05))
+	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
+
+static func _build_citadel_gate_barbican(ctx: Dictionary, wall_mat: String, _beam_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Tall twin-pier central gatehouse (4 stories with central portal) flanked by low outer wing walls
+	var h1 := 1.75
+	_spawn_block(ctx, wall_mat, Vector3(1.35, h1, 2.35), Vector3(-1.65, h1 * 0.5, 0.0), true)
+	_spawn_block(ctx, wall_mat, Vector3(1.35, h1, 2.35), Vector3(1.65, h1 * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(5.0, 0.34, 2.55), Vector3(0.0, h1 + 0.17, 0.0), false, slab)
+	var y := h1 + 0.34
+	spots.append(Vector3(0.0, y, -0.15))
+	# Two more upper gatehouse stories
+	for s in range(2):
+		var sh := 1.50
+		var dx := 1.55 - float(s) * 0.22
+		_spawn_block(ctx, wall_mat, Vector3(0.95, sh, 2.15), Vector3(-dx, y + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(0.95, sh, 2.15), Vector3(dx, y + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(dx * 2.0 + 1.45, 0.30, 2.35), Vector3(0.0, y + sh + 0.15, 0.0), false, slab)
+		y += sh + 0.30
+		spots.append(Vector3(0.0, y, -0.15))
+	_spawn_merlon(ctx, wall_mat, -0.9, y, 0.88, 1.35)
+	_spawn_merlon(ctx, wall_mat, 0.9, y, 0.88, 1.35)
+	# Low outer flanking bastions (left & right)
+	for side in [-1.0, 1.0]:
+		var fx: float = float(side) * 4.7
+		_spawn_block(ctx, wall_mat, Vector3(2.1, 1.35, 2.1), Vector3(fx, 0.675, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(2.35, 0.26, 2.3), Vector3(fx, 1.48, 0.0), false, slab)
+		_spawn_sandbag(ctx, fx, 1.61, 0.82, 1.45)
+		spots.append(Vector3(fx, 1.61, -0.15))
+	_spawn_barrel(ctx, 0.0, 0.0, 0.55)
+	spots.append(Vector3(-3.2, 0.0, 0.5))
+	spots.append(Vector3(3.2, 0.0, 0.5))
 	_place_fighters(ctx, spots, clampi(fig_count, 5, 8))
 
 static func shot_budget_for(lv: int, figs: int, bp: String, boss: bool) -> int:
@@ -2079,7 +2439,143 @@ static func _boss_tower(ctx: Dictionary, tx: float, bays: int, wall_mat: String,
 		_spawn_merlon(ctx, accent_mat, tx, y, 0.92, 2.1)
 	return y
 
+
+static func _build_boss_ziggurat_citadel(ctx: Dictionary, wall_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Broad 1-story outer terraces + tall 5-story central stepped pyramid peak
+	var h1 := 1.55
+	for px in [-5.0, -2.5, 0.0, 2.5, 5.0]:
+		_spawn_block(ctx, wall_mat, Vector3(1.15, h1, 2.3), Vector3(px, h1 * 0.5, 0.0), true)
+	for cx in [-3.75, -1.25, 1.25, 3.75]:
+		_spawn_block(ctx, accent_mat, Vector3(2.55, 0.30, 2.45), Vector3(cx, h1 + 0.15, 0.0), false, slab)
+	var y := h1 + 0.30
+	_spawn_sandbag(ctx, -4.4, y, 0.85, 1.5)
+	_spawn_sandbag(ctx, 4.4, y, 0.85, 1.5)
+	spots.append(Vector3(-4.4, y, -0.15))
+	spots.append(Vector3(4.4, y, -0.15))
+	# Step 2 (width ~6.6)
+	var h2 := 1.50
+	for px2 in [-2.8, 0.0, 2.8]:
+		_spawn_block(ctx, wall_mat, Vector3(1.0, h2, 2.2), Vector3(px2, y + h2 * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(6.8, 0.30, 2.4), Vector3(0.0, y + h2 + 0.15, 0.0), false, slab)
+	y += h2 + 0.30
+	spots.append(Vector3(-2.3, y, -0.15))
+	spots.append(Vector3(2.3, y, -0.15))
+	# Step 3 (width ~4.4)
+	var h3 := 1.50
+	for px3 in [-1.5, 1.5]:
+		_spawn_block(ctx, wall_mat, Vector3(0.95, h3, 2.1), Vector3(px3, y + h3 * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(4.4, 0.30, 2.3), Vector3(0.0, y + h3 + 0.15, 0.0), false, slab)
+	y += h3 + 0.30
+	spots.append(Vector3(-1.3, y, -0.15))
+	spots.append(Vector3(1.3, y, -0.15))
+	# Step 4 summit throne (width ~2.6)
+	var h4 := 1.45
+	_spawn_block(ctx, wall_mat, Vector3(0.65, h4, 2.0), Vector3(-0.85, y + h4 * 0.5, 0.0), true)
+	_spawn_block(ctx, wall_mat, Vector3(0.65, h4, 2.0), Vector3(0.85, y + h4 * 0.5, 0.0), true)
+	_spawn_block(ctx, accent_mat, Vector3(2.8, 0.32, 2.25), Vector3(0.0, y + h4 + 0.16, 0.0), false, slab)
+	y += h4 + 0.32
+	_spawn_merlon(ctx, wall_mat, 0.0, y, 0.88, 1.8)
+	var boss_spot := Vector3(0.0, y, -0.15)
+	_spawn_barrel(ctx, -1.25, 0.0, 0.85)
+	_spawn_barrel(ctx, 1.25, 0.0, 0.85)
+	spots.append(Vector3(-3.75, 0.0, 0.45))
+	spots.append(Vector3(3.75, 0.0, 0.45))
+	_place_fighters(ctx, spots, clampi(fig_count, 7, 11), boss_spot)
+
+static func _build_boss_asymmetric_megakeep(ctx: Dictionary, wall_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Colossal 5-story segmented fortress keep on far LEFT stepping down to a right gatehouse
+	var lx := -3.85
+	var ly := 0.0
+	for s in range(4):
+		var sh := 1.50
+		var w := 3.1 - float(s) * 0.25
+		_spawn_block(ctx, wall_mat, Vector3(w * 0.45, sh, 2.25), Vector3(lx - w * 0.26, ly + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(w * 0.45, sh, 2.25), Vector3(lx + w * 0.26, ly + sh * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(w + 0.45, 0.30, 2.45), Vector3(lx, ly + sh + 0.15, 0.0), false, slab)
+		ly += sh + 0.30
+		if s >= 1:
+			spots.append(Vector3(lx, ly, -0.15))
+	_spawn_merlon(ctx, wall_mat, lx, ly, 0.90, 1.8)
+	var boss_spot := Vector3(lx, ly, -0.15)
+	# Mid-center 3-story stepped garrison
+	var my := 0.0
+	for s2 in range(3):
+		var sh2 := 1.48
+		_spawn_block(ctx, wall_mat, Vector3(0.65, sh2, 2.15), Vector3(-1.1, my + sh2 * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(0.65, sh2, 2.15), Vector3(1.5, my + sh2 * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(3.45, 0.28, 2.35), Vector3(0.2, my + sh2 + 0.14, 0.0), false, slab)
+		my += sh2 + 0.28
+		spots.append(Vector3(0.2, my, -0.15))
+	# Right 2-story flanking battery
+	var ry := 0.0
+	for _s3 in range(2):
+		var sh3 := 1.50
+		_spawn_block(ctx, wall_mat, Vector3(0.65, sh3, 2.15), Vector3(2.8, ry + sh3 * 0.5, 0.0), true)
+		_spawn_block(ctx, wall_mat, Vector3(0.65, sh3, 2.15), Vector3(5.0, ry + sh3 * 0.5, 0.0), true)
+		_spawn_block(ctx, accent_mat, Vector3(3.05, 0.28, 2.35), Vector3(3.9, ry + sh3 + 0.14, 0.0), false, slab)
+		ry += sh3 + 0.28
+		spots.append(Vector3(3.9, ry, -0.15))
+	_spawn_sandbag(ctx, 3.9, ry, 0.85, 1.6)
+	_spawn_barrel(ctx, 0.2, 0.0, 0.85)
+	_spawn_barrel(ctx, 3.9, 0.0, 0.85)
+	spots.append(Vector3(0.2, 0.0, 0.45))
+	spots.append(Vector3(3.9, 0.0, 0.45))
+	_place_fighters(ctx, spots, clampi(fig_count, 7, 11), boss_spot)
+
+static func _build_boss_twin_spire_skybridge(ctx: Dictionary, wall_mat: String, accent_mat: String, fig_count: int) -> void:
+	var slab := _slab_model(wall_mat)
+	var spots: Array[Vector3] = []
+	# Two tall 4-story outer spires far apart at x = -4.6 and +4.6 with a high skybridge over an open plaza
+	var spire_top := 0.0
+	for side in [-1.0, 1.0]:
+		var sx: float = float(side) * 4.55
+		var y := 0.0
+		for s in range(4):
+			var sh := 1.48
+			_spawn_block(ctx, wall_mat, Vector3(0.85, sh, 2.15), Vector3(sx - 0.52, y + sh * 0.5, 0.0), true)
+			_spawn_block(ctx, wall_mat, Vector3(0.85, sh, 2.15), Vector3(sx + 0.52, y + sh * 0.5, 0.0), true)
+			_spawn_block(ctx, accent_mat, Vector3(2.35, 0.28, 2.35), Vector3(sx, y + sh + 0.14, 0.0), false, slab)
+			y += sh + 0.28
+			if s >= 1:
+				spots.append(Vector3(sx, y, -0.15))
+		_spawn_merlon(ctx, wall_mat, sx, y, 0.88, 1.6)
+		spire_top = y
+	# Central tall timber trestle piers supporting a high skybridge at y = 3.52 (2nd-story level)
+	var by := 3.52
+	for px in [-2.2, 2.2]:
+		_spawn_block(ctx, "wood", Vector3(0.42, by, 0.42), Vector3(px, by * 0.5, -0.72), true)
+		_spawn_block(ctx, "wood", Vector3(0.42, by, 0.42), Vector3(px, by * 0.5, 0.72), true)
+	var bridge := _spawn_block(ctx, accent_mat, Vector3(7.2, 0.36, 2.25), Vector3(0.0, by + 0.18, 0.0), false, "heavy_beam")
+	var bfy := by + 0.36
+	_spawn_railing(ctx, 0.0, bfy, 0.90, 4.8)
+	_spawn_banner(ctx, Vector3(0.0, by - 0.65, 1.12), bridge)
+	spots.append(Vector3(-1.6, bfy, -0.15))
+	spots.append(Vector3(1.6, bfy, -0.15))
+	var boss_spot := Vector3(0.0, bfy, -0.15)
+	# Open ground plaza with barrels & defenders
+	_spawn_barrel(ctx, -1.0, 0.0, 0.75)
+	_spawn_barrel(ctx, 1.0, 0.0, 0.75)
+	spots.append(Vector3(0.0, 0.0, 0.35))
+	spots.append(Vector3(-2.6, 0.0, 0.45))
+	spots.append(Vector3(2.6, 0.0, 0.45))
+	_place_fighters(ctx, spots, clampi(fig_count, 7, 11), boss_spot)
+
 static func _build_boss_citadel_spec(ctx: Dictionary, wall_mat: String, accent_mat: String, fig_count: int, spec: Dictionary) -> void:
+	var lv_num: int = int(ctx.get("level", 10))
+	var boss_style := posmod(maxi(0, int(lv_num / 10) - 1), 4)
+	if boss_style == 1:
+		_build_boss_ziggurat_citadel(ctx, wall_mat, accent_mat, fig_count)
+		return
+	elif boss_style == 2:
+		_build_boss_asymmetric_megakeep(ctx, wall_mat, accent_mat, fig_count)
+		return
+	elif boss_style == 3:
+		_build_boss_twin_spire_skybridge(ctx, wall_mat, accent_mat, fig_count)
+		return
 	var slab := _slab_model(wall_mat)
 	var rng: RandomNumberGenerator = ctx["rng"]
 	var spots: Array[Vector3] = []

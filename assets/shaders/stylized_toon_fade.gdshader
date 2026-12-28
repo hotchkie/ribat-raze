@@ -8,12 +8,17 @@ uniform vec3 uv1_scale = vec3(1.0, 1.0, 1.0);
 uniform bool use_triplanar = false;
 uniform float alpha : hint_range(0.0, 1.0) = 1.0;
 
-varying vec3 v_world_pos;
-varying vec3 v_world_normal;
+varying vec3 v_obj_pos;
+varying vec3 v_obj_normal;
 
 void vertex() {
-	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 obj_scale = vec3(
+		length(MODEL_MATRIX[0].xyz),
+		length(MODEL_MATRIX[1].xyz),
+		length(MODEL_MATRIX[2].xyz)
+	);
+	v_obj_pos = VERTEX * obj_scale;
+	v_obj_normal = normalize(NORMAL / max(obj_scale, vec3(0.0001)));
 }
 
 vec3 sample_triplanar(sampler2D tex, vec3 wpos, vec3 wnrm, vec3 scale_v) {
@@ -28,7 +33,7 @@ void fragment() {
 	vec3 base_col = albedo_color.rgb;
 	if (use_albedo_texture) {
 		if (use_triplanar) {
-			base_col *= sample_triplanar(albedo_texture, v_world_pos, v_world_normal, uv1_scale);
+			base_col *= sample_triplanar(albedo_texture, v_obj_pos, v_obj_normal, uv1_scale);
 		} else {
 			base_col *= texture(albedo_texture, UV * uv1_scale.xy).rgb;
 		}

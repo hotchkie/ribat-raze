@@ -257,6 +257,7 @@ func load_level(level_num: int) -> void:
 	blocks = built["blocks"]
 	for b in blocks:
 		b.block_chipped.connect(_on_block_chipped)
+		b.block_crumbled.connect(_on_block_crumbled)
 	fighters = built["fighters"]
 	total_fighters = fighters.size()
 	# v0.15.4: tight tactical ammo — shots actually needed to clear the ribat plus 1-2 spares.
@@ -586,8 +587,11 @@ func _on_projectile_detonated(pos: Vector3, wdata: Dictionary, base_dmg: float, 
 	_refresh_structure()
 	_refresh_hud()
 
-func _on_block_chipped(pos: Vector3, color: Color) -> void:
-	vfx.spawn_chip_chunks(pos, color)
+func _on_block_chipped(pos: Vector3, color: Color, mat_id: String = "mudbrick") -> void:
+	vfx.spawn_chip_chunks(pos, color, mat_id)
+
+func _on_block_crumbled(block: FortressBlock, pos: Vector3, vel: Vector3) -> void:
+	vfx.spawn_material_break(pos, block.block_size, block.material_id, block.base_color, vel, true)
 
 func _on_block_damaged(amount: float) -> void:
 	if armor > 0.0:
@@ -600,7 +604,7 @@ func _on_block_damaged(amount: float) -> void:
 	# Victory is only awarded when every fighter is eliminated.
 
 func _on_block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool) -> void:
-	vfx.spawn_rubble(pos, block.base_color)
+	vfx.spawn_material_break(pos, block.block_size, block.material_id, block.base_color, block.linear_velocity, false)
 	SaveManager.add_stat("blocks_destroyed", 1)
 
 	block.collision_layer = 0
@@ -621,7 +625,7 @@ func _on_block_destroyed(block: FortressBlock, pos: Vector3, is_explosive: bool)
 
 func _on_fighter_eliminated(fighter: EnemyFighter, pos: Vector3) -> void:
 	vfx.spawn_ghost(pos)
-	AudioManager.play_sfx("fighter_defeat", -4.5, 0.07, 100)
+	AudioManager.play_sfx("fighter_defeat", -7.0, 0.06, 160)
 	SaveManager.add_stat("fighters_eliminated", 1)
 	eliminated_fighters += 1
 	fighters.erase(fighter)

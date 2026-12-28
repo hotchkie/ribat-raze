@@ -10,13 +10,19 @@ const INK_OUTLINE_SHADER_PATH := "res://assets/shaders/ink_outline.gdshader"
 const MATERIAL_TEXTURE_MAP := {
 	"mudbrick": ["mudbrick"],
 	"adobe": ["adobe"],
+	"sandstone": ["sandstone_mesa", "stone"],
+	"brick": ["mudbrick", "stone"],
 	"wood": ["wood"],
-	"sandbag": ["adobe", "desert_sand"],
+	"thatch": ["burlap", "wood"],
+	"sandbag": ["burlap", "adobe"],
 	"stone": ["stone"],
 	"concrete": ["bunker_concrete", "stone"],
 	"reinforced": ["bunker_concrete", "armor_metal"],
+	"corrugated": ["armor_metal", "bunker_concrete"],
 	"steel": ["armor_metal"],
+	"iron": ["armor_metal"],
 	"bunker": ["bunker_concrete"],
+	"glass": ["stone"],
 	"crate": ["wood"],
 	"barrel": ["armor_metal"],
 	"desert_sand": ["desert_sand"],
@@ -243,9 +249,32 @@ func get_block_material(mat_id: String, base_color: Color) -> StandardMaterial3D
 	var albedo_tex := load_texture(albedo_aliases, "textures")
 	if albedo_tex != null:
 		mat.albedo_texture = albedo_tex
-		mat.albedo_color = Color.WHITE if mat_id != "barrel" and mat_id != "sandbag" else base_color.lightened(0.25)
+		match mat_id:
+			"barrel":
+				mat.albedo_color = base_color.lightened(0.18)
+			"sandbag":
+				mat.albedo_color = Color(0.92, 0.87, 0.78)
+			"brick":
+				mat.albedo_color = Color(0.86, 0.64, 0.54)
+			"sandstone":
+				mat.albedo_color = Color(0.96, 0.92, 0.85)
+			"adobe":
+				mat.albedo_color = Color(0.94, 0.90, 0.83)
+			"wood":
+				mat.albedo_color = Color(0.94, 0.89, 0.82)
+			"thatch":
+				mat.albedo_color = Color(0.90, 0.84, 0.68)
+			"glass":
+				mat.albedo_color = Color(0.62, 0.78, 0.84)
+			_:
+				mat.albedo_color = Color(0.95, 0.93, 0.89)
 		mat.uv1_triplanar = true
-		mat.uv1_scale = Vector3(0.48, 0.48, 0.48)
+		var tile := 0.42
+		if mat_id in ["wood", "thatch", "brick", "mudbrick"]:
+			tile = 0.48
+		elif mat_id in ["sandstone", "adobe", "stone"]:
+			tile = 0.38
+		mat.uv1_scale = Vector3(tile, tile, tile)
 	var normal_tex := load_texture(normal_aliases, "textures")
 	if normal_tex != null:
 		mat.normal_enabled = true

@@ -387,7 +387,7 @@
     "level": 11,
     "chapter": 2,
     "name": "Ribat Sector 2-1",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "adobe",
       "wood"
@@ -402,7 +402,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "tall_scaffolding_keep",
       "bespoke": "opening",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -615,14 +615,14 @@
     "level": 17,
     "chapter": 2,
     "name": "Ribat Sector 2-7",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "adobe",
       "wood"
     ],
     "figures": 9,
     "nominal_figures": 9,
-    "shot_budget": 8,
+    "shot_budget": 7,
     "stronghold_hp": 1720,
     "armor": 420,
     "base_dinar": 150,
@@ -630,7 +630,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "oasis_watertower_citadel",
       "bespoke": "opening",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -644,7 +644,7 @@
       "fighters": 9,
       "shots_needed": 7,
       "spares": 1,
-      "shots": 8,
+      "shots": 7,
       "flank_left": 0,
       "flank_right": 16
     }
@@ -771,7 +771,7 @@
     "level": 21,
     "chapter": 3,
     "name": "Ribat Sector 3-1",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "stone",
       "mudbrick",
@@ -787,7 +787,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -849,7 +849,7 @@
     "level": 23,
     "chapter": 3,
     "name": "Ribat Sector 3-3",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "stone",
       "mudbrick",
@@ -865,7 +865,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -888,7 +888,7 @@
     "level": 24,
     "chapter": 3,
     "name": "Ribat Sector 3-4",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "stone",
       "mudbrick",
@@ -896,7 +896,7 @@
     ],
     "figures": 8,
     "nominal_figures": 8,
-    "shot_budget": 8,
+    "shot_budget": 7,
     "stronghold_hp": 2035,
     "armor": 496,
     "base_dinar": 200,
@@ -904,7 +904,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -918,7 +918,7 @@
       "fighters": 8,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 7,
       "flank_left": 23,
       "flank_right": 0
     }
@@ -927,7 +927,7 @@
     "level": 25,
     "chapter": 3,
     "name": "Ribat Sector 3-5",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "stone",
       "mudbrick",
@@ -935,7 +935,7 @@
     ],
     "figures": 9,
     "nominal_figures": 9,
-    "shot_budget": 6,
+    "shot_budget": 7,
     "stronghold_hp": 2080,
     "armor": 501,
     "base_dinar": 200,
@@ -943,7 +943,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -957,7 +957,7 @@
       "fighters": 9,
       "shots_needed": 5,
       "spares": 1,
-      "shots": 6,
+      "shots": 7,
       "flank_left": 0,
       "flank_right": 24
     }
@@ -1005,7 +1005,7 @@
     "level": 27,
     "chapter": 3,
     "name": "Ribat Sector 3-7",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "central_spire_keep",
     "materials": [
       "stone",
       "mudbrick",
@@ -1013,7 +1013,7 @@
     ],
     "figures": 9,
     "nominal_figures": 9,
-    "shot_budget": 8,
+    "shot_budget": 7,
     "stronghold_hp": 2170,
     "armor": 511,
     "base_dinar": 200,
@@ -1021,7 +1021,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -1035,7 +1035,7 @@
       "fighters": 9,
       "shots_needed": 7,
       "spares": 1,
-      "shots": 8,
+      "shots": 7,
       "flank_left": 1,
       "flank_right": 3
     }
@@ -1044,7 +1044,7 @@
     "level": 28,
     "chapter": 3,
     "name": "Ribat Sector 3-8",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "stone",
       "mudbrick",
@@ -1060,7 +1060,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -1083,7 +1083,7 @@
     "level": 29,
     "chapter": 3,
     "name": "Ribat Sector 3-9",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "stone",
       "mudbrick",
@@ -1091,7 +1091,7 @@
     ],
     "figures": 9,
     "nominal_figures": 9,
-    "shot_budget": 8,
+    "shot_budget": 7,
     "stronghold_hp": 2260,
     "armor": 521,
     "base_dinar": 200,
@@ -1099,7 +1099,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -1113,7 +1113,7 @@
       "fighters": 9,
       "shots_needed": 7,
       "spares": 1,
-      "shots": 8,
+      "shots": 7,
       "flank_left": 1,
       "flank_right": 5
     }
@@ -1165,7 +1165,7 @@
     "level": 31,
     "chapter": 4,
     "name": "Ribat Sector 4-1",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "fortified_caravan_arch",
     "materials": [
       "stone",
       "mudbrick",
@@ -1173,7 +1173,7 @@
     ],
     "figures": 9,
     "nominal_figures": 9,
-    "shot_budget": 7,
+    "shot_budget": 6,
     "stronghold_hp": 2350,
     "armor": 532,
     "base_dinar": 200,
@@ -1181,7 +1181,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "fortified_caravan_arch",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -1195,7 +1195,7 @@
       "fighters": 9,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 6,
       "flank_left": 1,
       "flank_right": 7
     }
@@ -1204,7 +1204,7 @@
     "level": 32,
     "chapter": 4,
     "name": "Ribat Sector 4-2",
-    "archetype": "tri_tower_wall",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "stone",
       "mudbrick",
@@ -1220,7 +1220,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -1243,7 +1243,7 @@
     "level": 33,
     "chapter": 4,
     "name": "Ribat Sector 4-3",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "stone",
       "mudbrick",
@@ -1259,7 +1259,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 1,
@@ -1282,7 +1282,7 @@
     "level": 34,
     "chapter": 4,
     "name": "Ribat Sector 4-4",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "stone",
       "mudbrick",
@@ -1290,7 +1290,7 @@
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 9,
+    "shot_budget": 7,
     "stronghold_hp": 2485,
     "armor": 547,
     "base_dinar": 200,
@@ -1298,7 +1298,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -1312,7 +1312,7 @@
       "fighters": 10,
       "shots_needed": 7,
       "spares": 2,
-      "shots": 9,
+      "shots": 7,
       "flank_left": 10,
       "flank_right": 1
     }
@@ -1321,7 +1321,7 @@
     "level": 35,
     "chapter": 4,
     "name": "Ribat Sector 4-5",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "stone",
       "mudbrick",
@@ -1329,7 +1329,7 @@
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 8,
+    "shot_budget": 7,
     "stronghold_hp": 2530,
     "armor": 552,
     "base_dinar": 200,
@@ -1337,7 +1337,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -1351,7 +1351,7 @@
       "fighters": 10,
       "shots_needed": 7,
       "spares": 1,
-      "shots": 8,
+      "shots": 7,
       "flank_left": 1,
       "flank_right": 11
     }
@@ -1360,7 +1360,7 @@
     "level": 36,
     "chapter": 4,
     "name": "Ribat Sector 4-6",
-    "archetype": "split_compound_bunker",
+    "archetype": "courtyard_arch_twin_parapets",
     "materials": [
       "stone",
       "mudbrick",
@@ -1368,7 +1368,7 @@
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 9,
+    "shot_budget": 7,
     "stronghold_hp": 2575,
     "armor": 558,
     "base_dinar": 200,
@@ -1376,7 +1376,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "courtyard_arch_twin_parapets",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -1390,7 +1390,7 @@
       "fighters": 10,
       "shots_needed": 7,
       "spares": 2,
-      "shots": 9,
+      "shots": 7,
       "flank_left": 12,
       "flank_right": 1
     }
@@ -1399,7 +1399,7 @@
     "level": 37,
     "chapter": 4,
     "name": "Ribat Sector 4-7",
-    "archetype": "l_corner_watchtower",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "stone",
       "mudbrick",
@@ -1415,7 +1415,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -1438,7 +1438,7 @@
     "level": 38,
     "chapter": 4,
     "name": "Ribat Sector 4-8",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "tiered_cistern_compound",
     "materials": [
       "stone",
       "mudbrick",
@@ -1446,7 +1446,7 @@
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 2665,
     "armor": 568,
     "base_dinar": 200,
@@ -1454,7 +1454,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "tiered_cistern_compound",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -1468,7 +1468,7 @@
       "fighters": 10,
       "shots_needed": 7,
       "spares": 2,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 14,
       "flank_right": 1
     }
@@ -1477,7 +1477,7 @@
     "level": 39,
     "chapter": 4,
     "name": "Ribat Sector 4-9",
-    "archetype": "staggered_split_outpost",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "stone",
       "mudbrick",
@@ -1485,7 +1485,7 @@
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 6,
+    "shot_budget": 8,
     "stronghold_hp": 2710,
     "armor": 573,
     "base_dinar": 200,
@@ -1493,7 +1493,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "staggered_split_outpost",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -1507,7 +1507,7 @@
       "fighters": 10,
       "shots_needed": 5,
       "spares": 1,
-      "shots": 6,
+      "shots": 8,
       "flank_left": 1,
       "flank_right": 15
     }
@@ -1559,7 +1559,7 @@
     "level": 41,
     "chapter": 5,
     "name": "Ribat Sector 5-1",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "stone",
       "mudbrick",
@@ -1567,7 +1567,7 @@
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 2800,
     "armor": 583,
     "base_dinar": 200,
@@ -1575,7 +1575,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -1589,7 +1589,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 1,
       "flank_right": 17
     }
@@ -1598,7 +1598,7 @@
     "level": 42,
     "chapter": 5,
     "name": "Ribat Sector 5-2",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "stone",
       "mudbrick",
@@ -1606,7 +1606,7 @@
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 2845,
     "armor": 589,
     "base_dinar": 200,
@@ -1614,7 +1614,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -1628,7 +1628,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 18,
       "flank_right": 1
     }
@@ -1637,7 +1637,7 @@
     "level": 43,
     "chapter": 5,
     "name": "Ribat Sector 5-3",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "stone",
       "mudbrick",
@@ -1645,7 +1645,7 @@
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 2890,
     "armor": 594,
     "base_dinar": 200,
@@ -1653,7 +1653,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -1667,7 +1667,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 1,
       "flank_right": 19
     }
@@ -1676,7 +1676,7 @@
     "level": 44,
     "chapter": 5,
     "name": "Ribat Sector 5-4",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "stone",
       "mudbrick",
@@ -1684,7 +1684,7 @@
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 2935,
     "armor": 599,
     "base_dinar": 200,
@@ -1692,7 +1692,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -1706,7 +1706,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 20,
       "flank_right": 1
     }
@@ -1715,7 +1715,7 @@
     "level": 45,
     "chapter": 5,
     "name": "Ribat Sector 5-5",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "stone",
       "mudbrick",
@@ -1723,7 +1723,7 @@
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 2980,
     "armor": 604,
     "base_dinar": 200,
@@ -1731,7 +1731,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 1,
@@ -1745,7 +1745,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 1,
       "flank_right": 21
     }
@@ -1754,7 +1754,7 @@
     "level": 46,
     "chapter": 5,
     "name": "Ribat Sector 5-6",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "stone",
       "mudbrick",
@@ -1762,7 +1762,7 @@
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 3025,
     "armor": 609,
     "base_dinar": 200,
@@ -1770,7 +1770,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -1784,7 +1784,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 22,
       "flank_right": 1
     }
@@ -1832,7 +1832,7 @@
     "level": 48,
     "chapter": 5,
     "name": "Ribat Sector 5-8",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "stone",
       "mudbrick",
@@ -1840,7 +1840,7 @@
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 3115,
     "armor": 620,
     "base_dinar": 200,
@@ -1848,7 +1848,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 1,
@@ -1862,7 +1862,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 24,
       "flank_right": 1
     }
@@ -1871,7 +1871,7 @@
     "level": 49,
     "chapter": 5,
     "name": "Ribat Sector 5-9",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "split_compound_bunker",
     "materials": [
       "stone",
       "mudbrick",
@@ -1879,7 +1879,7 @@
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 3160,
     "armor": 625,
     "base_dinar": 200,
@@ -1887,7 +1887,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -1901,7 +1901,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 3,
       "flank_right": 2
     }
@@ -1953,14 +1953,14 @@
     "level": 51,
     "chapter": 6,
     "name": "Ribat Sector 6-1",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "enclosed_desert_compound",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 6,
+    "shot_budget": 8,
     "stronghold_hp": 3250,
     "armor": 700,
     "base_dinar": 300,
@@ -1968,7 +1968,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "enclosed_desert_compound",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -1982,7 +1982,7 @@
       "fighters": 10,
       "shots_needed": 5,
       "spares": 1,
-      "shots": 6,
+      "shots": 8,
       "flank_left": 5,
       "flank_right": 2
     }
@@ -1991,14 +1991,14 @@
     "level": 52,
     "chapter": 6,
     "name": "Ribat Sector 6-2",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 3295,
     "armor": 703,
     "base_dinar": 300,
@@ -2006,7 +2006,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -2020,7 +2020,7 @@
       "fighters": 10,
       "shots_needed": 7,
       "spares": 2,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 2,
       "flank_right": 6
     }
@@ -2029,7 +2029,7 @@
     "level": 53,
     "chapter": 6,
     "name": "Ribat Sector 6-3",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "stepped_five_story_citadel",
     "materials": [
       "stone",
       "concrete"
@@ -2044,7 +2044,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "stepped_five_story_citadel",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -2067,14 +2067,14 @@
     "level": 54,
     "chapter": 6,
     "name": "Ribat Sector 6-4",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 10,
     "nominal_figures": 10,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 3385,
     "armor": 709,
     "base_dinar": 300,
@@ -2082,7 +2082,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -2096,7 +2096,7 @@
       "fighters": 10,
       "shots_needed": 7,
       "spares": 2,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 2,
       "flank_right": 8
     }
@@ -2105,7 +2105,7 @@
     "level": 55,
     "chapter": 6,
     "name": "Ribat Sector 6-5",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "stone",
       "concrete"
@@ -2120,7 +2120,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -2143,14 +2143,14 @@
     "level": 56,
     "chapter": 6,
     "name": "Ribat Sector 6-6",
-    "archetype": "tri_tower_wall",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 3475,
     "armor": 715,
     "base_dinar": 300,
@@ -2158,7 +2158,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -2172,7 +2172,7 @@
       "fighters": 11,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 2,
       "flank_right": 10
     }
@@ -2181,14 +2181,14 @@
     "level": 57,
     "chapter": 6,
     "name": "Ribat Sector 6-7",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "tri_tower_wall",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 3520,
     "armor": 718,
     "base_dinar": 300,
@@ -2196,7 +2196,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -2210,7 +2210,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 11,
       "flank_right": 2
     }
@@ -2219,14 +2219,14 @@
     "level": 58,
     "chapter": 6,
     "name": "Ribat Sector 6-8",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "central_spire_keep",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 3565,
     "armor": 721,
     "base_dinar": 300,
@@ -2234,7 +2234,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -2248,7 +2248,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 2,
       "flank_right": 12
     }
@@ -2257,7 +2257,7 @@
     "level": 59,
     "chapter": 6,
     "name": "Ribat Sector 6-9",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "stone",
       "concrete"
@@ -2272,7 +2272,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -2337,7 +2337,7 @@
     "level": 61,
     "chapter": 7,
     "name": "Ribat Sector 7-1",
-    "archetype": "l_corner_watchtower",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "stone",
       "concrete"
@@ -2352,7 +2352,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -2375,14 +2375,14 @@
     "level": 62,
     "chapter": 7,
     "name": "Ribat Sector 7-2",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "staggered_split_outpost",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 3745,
     "armor": 734,
     "base_dinar": 300,
@@ -2390,7 +2390,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "staggered_split_outpost",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -2404,7 +2404,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 2,
       "flank_right": 16
     }
@@ -2413,14 +2413,14 @@
     "level": 63,
     "chapter": 7,
     "name": "Ribat Sector 7-3",
-    "archetype": "staggered_split_outpost",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 7,
+    "shot_budget": 8,
     "stronghold_hp": 3790,
     "armor": 737,
     "base_dinar": 300,
@@ -2428,7 +2428,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "staggered_split_outpost",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -2442,7 +2442,7 @@
       "fighters": 11,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 8,
       "flank_left": 17,
       "flank_right": 2
     }
@@ -2451,14 +2451,14 @@
     "level": 64,
     "chapter": 7,
     "name": "Ribat Sector 7-4",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "bridged_twin_bastions",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 3835,
     "armor": 740,
     "base_dinar": 300,
@@ -2466,7 +2466,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "bridged_twin_bastions",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -2480,7 +2480,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 2,
       "flank_right": 18
     }
@@ -2489,14 +2489,14 @@
     "level": 65,
     "chapter": 7,
     "name": "Ribat Sector 7-5",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 11,
     "nominal_figures": 11,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 3880,
     "armor": 743,
     "base_dinar": 300,
@@ -2504,7 +2504,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -2518,7 +2518,7 @@
       "fighters": 11,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 19,
       "flank_right": 2
     }
@@ -2527,14 +2527,14 @@
     "level": 66,
     "chapter": 7,
     "name": "Ribat Sector 7-6",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 3925,
     "armor": 746,
     "base_dinar": 300,
@@ -2542,7 +2542,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -2556,7 +2556,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 2,
       "flank_right": 20
     }
@@ -2565,14 +2565,14 @@
     "level": 67,
     "chapter": 7,
     "name": "Ribat Sector 7-7",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "elevated_rampart_battery",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 3970,
     "armor": 749,
     "base_dinar": 300,
@@ -2580,7 +2580,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "elevated_rampart_battery",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -2594,7 +2594,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 21,
       "flank_right": 2
     }
@@ -2603,14 +2603,14 @@
     "level": 68,
     "chapter": 7,
     "name": "Ribat Sector 7-8",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 4015,
     "armor": 752,
     "base_dinar": 300,
@@ -2618,7 +2618,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -2632,7 +2632,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 2,
       "flank_right": 22
     }
@@ -2641,14 +2641,14 @@
     "level": 69,
     "chapter": 7,
     "name": "Ribat Sector 7-9",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "courtyard_arch_twin_parapets",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 4060,
     "armor": 755,
     "base_dinar": 300,
@@ -2656,7 +2656,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "courtyard_arch_twin_parapets",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -2670,7 +2670,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 23,
       "flank_right": 2
     }
@@ -2721,7 +2721,7 @@
     "level": 71,
     "chapter": 8,
     "name": "Ribat Sector 8-1",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "stone",
       "concrete"
@@ -2736,7 +2736,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -2759,7 +2759,7 @@
     "level": 72,
     "chapter": 8,
     "name": "Ribat Sector 8-2",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "stone",
       "concrete"
@@ -2774,7 +2774,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -2797,14 +2797,14 @@
     "level": 73,
     "chapter": 8,
     "name": "Ribat Sector 8-3",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 4240,
     "armor": 767,
     "base_dinar": 300,
@@ -2812,7 +2812,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -2826,7 +2826,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 6,
       "flank_right": 3
     }
@@ -2835,7 +2835,7 @@
     "level": 74,
     "chapter": 8,
     "name": "Ribat Sector 8-4",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "stone",
       "concrete"
@@ -2850,7 +2850,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -2873,14 +2873,14 @@
     "level": 75,
     "chapter": 8,
     "name": "Ribat Sector 8-5",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 4330,
     "armor": 773,
     "base_dinar": 300,
@@ -2888,7 +2888,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -2902,7 +2902,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 8,
       "flank_right": 3
     }
@@ -2911,7 +2911,7 @@
     "level": 76,
     "chapter": 8,
     "name": "Ribat Sector 8-6",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "stone",
       "concrete"
@@ -2926,7 +2926,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -2949,14 +2949,14 @@
     "level": 77,
     "chapter": 8,
     "name": "Ribat Sector 8-7",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 4420,
     "armor": 780,
     "base_dinar": 300,
@@ -2964,7 +2964,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -2978,7 +2978,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 10,
       "flank_right": 3
     }
@@ -2987,14 +2987,14 @@
     "level": 78,
     "chapter": 8,
     "name": "Ribat Sector 8-8",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 4465,
     "armor": 783,
     "base_dinar": 300,
@@ -3002,7 +3002,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -3016,7 +3016,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 3,
       "flank_right": 11
     }
@@ -3025,7 +3025,7 @@
     "level": 79,
     "chapter": 8,
     "name": "Ribat Sector 8-9",
-    "archetype": "split_compound_bunker",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "stone",
       "concrete"
@@ -3040,7 +3040,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -3105,14 +3105,14 @@
     "level": 81,
     "chapter": 9,
     "name": "Ribat Sector 9-1",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "split_compound_bunker",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 4600,
     "armor": 792,
     "base_dinar": 300,
@@ -3120,7 +3120,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -3134,7 +3134,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 14,
       "flank_right": 3
     }
@@ -3143,14 +3143,14 @@
     "level": 82,
     "chapter": 9,
     "name": "Ribat Sector 9-2",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 4645,
     "armor": 795,
     "base_dinar": 300,
@@ -3158,7 +3158,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -3172,7 +3172,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 3,
       "flank_right": 15
     }
@@ -3181,14 +3181,14 @@
     "level": 83,
     "chapter": 9,
     "name": "Ribat Sector 9-3",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 4690,
     "armor": 798,
     "base_dinar": 300,
@@ -3196,7 +3196,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 0,
@@ -3210,7 +3210,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 16,
       "flank_right": 3
     }
@@ -3219,14 +3219,14 @@
     "level": 84,
     "chapter": 9,
     "name": "Ribat Sector 9-4",
-    "archetype": "split_compound_bunker",
+    "archetype": "tiered_cistern_compound",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 4735,
     "armor": 801,
     "base_dinar": 300,
@@ -3234,7 +3234,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "tiered_cistern_compound",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -3248,7 +3248,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 3,
       "flank_right": 17
     }
@@ -3257,7 +3257,7 @@
     "level": 85,
     "chapter": 9,
     "name": "Ribat Sector 9-5",
-    "archetype": "l_corner_watchtower",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "stone",
       "concrete"
@@ -3272,7 +3272,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -3295,14 +3295,14 @@
     "level": 86,
     "chapter": 9,
     "name": "Ribat Sector 9-6",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 4825,
     "armor": 807,
     "base_dinar": 300,
@@ -3310,7 +3310,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -3324,7 +3324,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 3,
       "flank_right": 19
     }
@@ -3333,14 +3333,14 @@
     "level": 87,
     "chapter": 9,
     "name": "Ribat Sector 9-7",
-    "archetype": "staggered_split_outpost",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 7,
+    "shot_budget": 9,
     "stronghold_hp": 4870,
     "armor": 810,
     "base_dinar": 300,
@@ -3348,7 +3348,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "staggered_split_outpost",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -3362,7 +3362,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 9,
       "flank_left": 20,
       "flank_right": 3
     }
@@ -3371,14 +3371,14 @@
     "level": 88,
     "chapter": 9,
     "name": "Ribat Sector 9-8",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "tri_tower_wall",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 4915,
     "armor": 813,
     "base_dinar": 300,
@@ -3386,7 +3386,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -3400,7 +3400,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 3,
       "flank_right": 21
     }
@@ -3409,7 +3409,7 @@
     "level": 89,
     "chapter": 9,
     "name": "Ribat Sector 9-9",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "central_spire_keep",
     "materials": [
       "stone",
       "concrete"
@@ -3424,7 +3424,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -3489,7 +3489,7 @@
     "level": 91,
     "chapter": 10,
     "name": "Ribat Sector 10-1",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "stone",
       "concrete"
@@ -3504,7 +3504,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -3527,14 +3527,14 @@
     "level": 92,
     "chapter": 10,
     "name": "Ribat Sector 10-2",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 5095,
     "armor": 826,
     "base_dinar": 300,
@@ -3542,7 +3542,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -3556,7 +3556,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 5,
       "flank_right": 4
     }
@@ -3565,7 +3565,7 @@
     "level": 93,
     "chapter": 10,
     "name": "Ribat Sector 10-3",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "enclosed_desert_compound",
     "materials": [
       "stone",
       "concrete"
@@ -3580,7 +3580,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "enclosed_desert_compound",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -3603,14 +3603,14 @@
     "level": 94,
     "chapter": 10,
     "name": "Ribat Sector 10-4",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 5185,
     "armor": 832,
     "base_dinar": 300,
@@ -3618,7 +3618,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -3632,7 +3632,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 7,
       "flank_right": 4
     }
@@ -3641,14 +3641,14 @@
     "level": 95,
     "chapter": 10,
     "name": "Ribat Sector 10-5",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "bridged_twin_bastions",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 5230,
     "armor": 835,
     "base_dinar": 300,
@@ -3656,7 +3656,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "bridged_twin_bastions",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -3670,7 +3670,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 4,
       "flank_right": 8
     }
@@ -3679,7 +3679,7 @@
     "level": 96,
     "chapter": 10,
     "name": "Ribat Sector 10-6",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "stone",
       "concrete"
@@ -3694,7 +3694,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -3717,14 +3717,14 @@
     "level": 97,
     "chapter": 10,
     "name": "Ribat Sector 10-7",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 5320,
     "armor": 841,
     "base_dinar": 300,
@@ -3732,7 +3732,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -3746,7 +3746,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 4,
       "flank_right": 10
     }
@@ -3755,7 +3755,7 @@
     "level": 98,
     "chapter": 10,
     "name": "Ribat Sector 10-8",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "staggered_split_outpost",
     "materials": [
       "stone",
       "concrete"
@@ -3770,7 +3770,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "staggered_split_outpost",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -3793,14 +3793,14 @@
     "level": 99,
     "chapter": 10,
     "name": "Ribat Sector 10-9",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "stone",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 5410,
     "armor": 847,
     "base_dinar": 300,
@@ -3808,7 +3808,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -3822,7 +3822,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 4,
       "flank_right": 12
     }
@@ -3873,14 +3873,14 @@
     "level": 101,
     "chapter": 11,
     "name": "Ribat Sector 11-1",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "courtyard_arch_twin_parapets",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 5500,
     "armor": 1000,
     "base_dinar": 400,
@@ -3888,7 +3888,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "courtyard_arch_twin_parapets",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -3902,7 +3902,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 4,
       "flank_right": 14
     }
@@ -3911,14 +3911,14 @@
     "level": 102,
     "chapter": 11,
     "name": "Ribat Sector 11-2",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 5545,
     "armor": 1003,
     "base_dinar": 400,
@@ -3926,7 +3926,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -3940,7 +3940,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 15,
       "flank_right": 4
     }
@@ -3949,14 +3949,14 @@
     "level": 103,
     "chapter": 11,
     "name": "Ribat Sector 11-3",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 5590,
     "armor": 1006,
     "base_dinar": 400,
@@ -3964,7 +3964,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -3978,7 +3978,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 4,
       "flank_right": 16
     }
@@ -3987,14 +3987,14 @@
     "level": 104,
     "chapter": 11,
     "name": "Ribat Sector 11-4",
-    "archetype": "tri_tower_wall",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 5635,
     "armor": 1009,
     "base_dinar": 400,
@@ -4002,7 +4002,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -4016,7 +4016,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 17,
       "flank_right": 4
     }
@@ -4025,14 +4025,14 @@
     "level": 105,
     "chapter": 11,
     "name": "Ribat Sector 11-5",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 12,
-    "shot_budget": 7,
+    "shot_budget": 8,
     "stronghold_hp": 5680,
     "armor": 1012,
     "base_dinar": 400,
@@ -4040,7 +4040,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -4054,7 +4054,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 8,
       "flank_left": 4,
       "flank_right": 18
     }
@@ -4063,14 +4063,14 @@
     "level": 106,
     "chapter": 11,
     "name": "Ribat Sector 11-6",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 5725,
     "armor": 1015,
     "base_dinar": 400,
@@ -4078,7 +4078,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -4092,7 +4092,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 19,
       "flank_right": 4
     }
@@ -4101,14 +4101,14 @@
     "level": 107,
     "chapter": 11,
     "name": "Ribat Sector 11-7",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 5770,
     "armor": 1018,
     "base_dinar": 400,
@@ -4116,7 +4116,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -4130,7 +4130,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 4,
       "flank_right": 20
     }
@@ -4139,14 +4139,14 @@
     "level": 108,
     "chapter": 11,
     "name": "Ribat Sector 11-8",
-    "archetype": "split_compound_bunker",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 5815,
     "armor": 1021,
     "base_dinar": 400,
@@ -4154,7 +4154,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -4168,7 +4168,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 21,
       "flank_right": 4
     }
@@ -4177,7 +4177,7 @@
     "level": 109,
     "chapter": 11,
     "name": "Ribat Sector 11-9",
-    "archetype": "l_corner_watchtower",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "concrete",
       "stone"
@@ -4192,7 +4192,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -4257,14 +4257,14 @@
     "level": 111,
     "chapter": 12,
     "name": "Ribat Sector 12-1",
-    "archetype": "staggered_split_outpost",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 7,
+    "shot_budget": 9,
     "stronghold_hp": 5950,
     "armor": 1031,
     "base_dinar": 400,
@@ -4272,7 +4272,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "staggered_split_outpost",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -4286,7 +4286,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 9,
       "flank_left": 4,
       "flank_right": 24
     }
@@ -4295,14 +4295,14 @@
     "level": 112,
     "chapter": 12,
     "name": "Ribat Sector 12-2",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "split_compound_bunker",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 13,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 5995,
     "armor": 1034,
     "base_dinar": 400,
@@ -4310,7 +4310,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -4324,7 +4324,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 6,
       "flank_right": 5
     }
@@ -4333,7 +4333,7 @@
     "level": 113,
     "chapter": 12,
     "name": "Ribat Sector 12-3",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "concrete",
       "stone"
@@ -4348,7 +4348,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -4371,14 +4371,14 @@
     "level": 114,
     "chapter": 12,
     "name": "Ribat Sector 12-4",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 6085,
     "armor": 1040,
     "base_dinar": 400,
@@ -4386,7 +4386,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -4400,7 +4400,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 8,
       "flank_right": 5
     }
@@ -4409,7 +4409,7 @@
     "level": 115,
     "chapter": 12,
     "name": "Ribat Sector 12-5",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "tiered_cistern_compound",
     "materials": [
       "concrete",
       "stone"
@@ -4424,7 +4424,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "tiered_cistern_compound",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -4447,14 +4447,14 @@
     "level": 116,
     "chapter": 12,
     "name": "Ribat Sector 12-6",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 6175,
     "armor": 1046,
     "base_dinar": 400,
@@ -4462,7 +4462,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -4476,7 +4476,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 10,
       "flank_right": 5
     }
@@ -4485,7 +4485,7 @@
     "level": 117,
     "chapter": 12,
     "name": "Ribat Sector 12-7",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "concrete",
       "stone"
@@ -4500,7 +4500,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -4523,14 +4523,14 @@
     "level": 118,
     "chapter": 12,
     "name": "Ribat Sector 12-8",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 6265,
     "armor": 1052,
     "base_dinar": 400,
@@ -4538,7 +4538,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -4552,7 +4552,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 12,
       "flank_right": 5
     }
@@ -4561,14 +4561,14 @@
     "level": 119,
     "chapter": 12,
     "name": "Ribat Sector 12-9",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "tri_tower_wall",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 14,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 6310,
     "armor": 1055,
     "base_dinar": 400,
@@ -4576,7 +4576,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -4590,7 +4590,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 5,
       "flank_right": 13
     }
@@ -4641,7 +4641,7 @@
     "level": 121,
     "chapter": 13,
     "name": "Ribat Sector 13-1",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "central_spire_keep",
     "materials": [
       "concrete",
       "stone"
@@ -4656,7 +4656,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -4679,14 +4679,14 @@
     "level": 122,
     "chapter": 13,
     "name": "Ribat Sector 13-2",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 6445,
     "armor": 1064,
     "base_dinar": 400,
@@ -4694,7 +4694,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -4708,7 +4708,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 16,
       "flank_right": 5
     }
@@ -4717,14 +4717,14 @@
     "level": 123,
     "chapter": 13,
     "name": "Ribat Sector 13-3",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 6490,
     "armor": 1067,
     "base_dinar": 400,
@@ -4732,7 +4732,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -4746,7 +4746,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 5,
       "flank_right": 17
     }
@@ -4755,7 +4755,7 @@
     "level": 124,
     "chapter": 13,
     "name": "Ribat Sector 13-4",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "elevated_rampart_battery",
     "materials": [
       "concrete",
       "stone"
@@ -4770,7 +4770,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "elevated_rampart_battery",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -4793,14 +4793,14 @@
     "level": 125,
     "chapter": 13,
     "name": "Ribat Sector 13-5",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 6580,
     "armor": 1073,
     "base_dinar": 400,
@@ -4808,7 +4808,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -4822,7 +4822,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 5,
       "flank_right": 19
     }
@@ -4831,14 +4831,14 @@
     "level": 126,
     "chapter": 13,
     "name": "Ribat Sector 13-6",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "stepped_five_story_citadel",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 6625,
     "armor": 1077,
     "base_dinar": 400,
@@ -4846,7 +4846,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "stepped_five_story_citadel",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -4860,7 +4860,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 20,
       "flank_right": 5
     }
@@ -4869,14 +4869,14 @@
     "level": 127,
     "chapter": 13,
     "name": "Ribat Sector 13-7",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 6670,
     "armor": 1080,
     "base_dinar": 400,
@@ -4884,7 +4884,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -4898,7 +4898,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 5,
       "flank_right": 21
     }
@@ -4907,7 +4907,7 @@
     "level": 128,
     "chapter": 13,
     "name": "Ribat Sector 13-8",
-    "archetype": "tri_tower_wall",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "concrete",
       "stone"
@@ -4922,7 +4922,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -4945,14 +4945,14 @@
     "level": 129,
     "chapter": 13,
     "name": "Ribat Sector 13-9",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "enclosed_desert_compound",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 6760,
     "armor": 1086,
     "base_dinar": 400,
@@ -4960,7 +4960,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "enclosed_desert_compound",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -4974,7 +4974,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 5,
       "flank_right": 23
     }
@@ -5025,7 +5025,7 @@
     "level": 131,
     "chapter": 14,
     "name": "Ribat Sector 14-1",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "concrete",
       "stone"
@@ -5040,7 +5040,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -5063,7 +5063,7 @@
     "level": 132,
     "chapter": 14,
     "name": "Ribat Sector 14-2",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "courtyard_arch_twin_parapets",
     "materials": [
       "concrete",
       "stone"
@@ -5078,7 +5078,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "courtyard_arch_twin_parapets",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -5101,14 +5101,14 @@
     "level": 133,
     "chapter": 14,
     "name": "Ribat Sector 14-3",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 16,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 6940,
     "armor": 1098,
     "base_dinar": 400,
@@ -5116,7 +5116,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -5130,7 +5130,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 9,
       "flank_right": 6
     }
@@ -5139,14 +5139,14 @@
     "level": 134,
     "chapter": 14,
     "name": "Ribat Sector 14-4",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 16,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 6985,
     "armor": 1101,
     "base_dinar": 400,
@@ -5154,7 +5154,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -5168,7 +5168,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 6,
       "flank_right": 10
     }
@@ -5215,14 +5215,14 @@
     "level": 136,
     "chapter": 14,
     "name": "Ribat Sector 14-6",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 16,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 7075,
     "armor": 1107,
     "base_dinar": 400,
@@ -5230,7 +5230,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 1,
@@ -5244,7 +5244,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 6,
       "flank_right": 12
     }
@@ -5291,14 +5291,14 @@
     "level": 138,
     "chapter": 14,
     "name": "Ribat Sector 14-8",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 17,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 7165,
     "armor": 1113,
     "base_dinar": 400,
@@ -5306,7 +5306,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -5320,7 +5320,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 6,
       "flank_right": 14
     }
@@ -5329,14 +5329,14 @@
     "level": 139,
     "chapter": 14,
     "name": "Ribat Sector 14-9",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 17,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 7210,
     "armor": 1116,
     "base_dinar": 400,
@@ -5344,7 +5344,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -5358,7 +5358,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 15,
       "flank_right": 6
     }
@@ -5409,7 +5409,7 @@
     "level": 141,
     "chapter": 15,
     "name": "Ribat Sector 15-1",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "concrete",
       "stone"
@@ -5424,7 +5424,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -5447,14 +5447,14 @@
     "level": 142,
     "chapter": 15,
     "name": "Ribat Sector 15-2",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 17,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 7345,
     "armor": 1126,
     "base_dinar": 400,
@@ -5462,7 +5462,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -5476,7 +5476,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 6,
       "flank_right": 18
     }
@@ -5485,14 +5485,14 @@
     "level": 143,
     "chapter": 15,
     "name": "Ribat Sector 15-3",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "split_compound_bunker",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 17,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 7390,
     "armor": 1129,
     "base_dinar": 400,
@@ -5500,7 +5500,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -5514,7 +5514,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 19,
       "flank_right": 6
     }
@@ -5523,7 +5523,7 @@
     "level": 144,
     "chapter": 15,
     "name": "Ribat Sector 15-4",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "concrete",
       "stone"
@@ -5538,7 +5538,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -5561,7 +5561,7 @@
     "level": 145,
     "chapter": 15,
     "name": "Ribat Sector 15-5",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "concrete",
       "stone"
@@ -5576,7 +5576,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -5599,7 +5599,7 @@
     "level": 146,
     "chapter": 15,
     "name": "Ribat Sector 15-6",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "bridged_twin_bastions",
     "materials": [
       "concrete",
       "stone"
@@ -5614,7 +5614,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "bridged_twin_bastions",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -5637,14 +5637,14 @@
     "level": 147,
     "chapter": 15,
     "name": "Ribat Sector 15-7",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 7570,
     "armor": 1141,
     "base_dinar": 400,
@@ -5652,7 +5652,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -5666,7 +5666,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 23,
       "flank_right": 6
     }
@@ -5675,14 +5675,14 @@
     "level": 148,
     "chapter": 15,
     "name": "Ribat Sector 15-8",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 7615,
     "armor": 1144,
     "base_dinar": 400,
@@ -5690,7 +5690,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -5704,7 +5704,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 6,
       "flank_right": 24
     }
@@ -5713,14 +5713,14 @@
     "level": 149,
     "chapter": 15,
     "name": "Ribat Sector 15-9",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "concrete",
       "stone"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 7660,
     "armor": 1147,
     "base_dinar": 400,
@@ -5728,7 +5728,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -5742,7 +5742,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 8,
       "flank_right": 7
     }
@@ -5793,14 +5793,14 @@
     "level": 151,
     "chapter": 16,
     "name": "Ribat Sector 16-1",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "tri_tower_wall",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 7750,
     "armor": 1400,
     "base_dinar": 550,
@@ -5808,7 +5808,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -5822,7 +5822,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 10,
       "flank_right": 7
     }
@@ -5831,14 +5831,14 @@
     "level": 152,
     "chapter": 16,
     "name": "Ribat Sector 16-2",
-    "archetype": "tri_tower_wall",
+    "archetype": "central_spire_keep",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 7795,
     "armor": 1403,
     "base_dinar": 550,
@@ -5846,7 +5846,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -5860,7 +5860,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 7,
       "flank_right": 11
     }
@@ -5869,7 +5869,7 @@
     "level": 153,
     "chapter": 16,
     "name": "Ribat Sector 16-3",
-    "archetype": "l_corner_watchtower",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "reinforced",
       "concrete"
@@ -5884,7 +5884,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -5907,14 +5907,14 @@
     "level": 154,
     "chapter": 16,
     "name": "Ribat Sector 16-4",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 15,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 7885,
     "armor": 1409,
     "base_dinar": 550,
@@ -5922,7 +5922,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -5936,7 +5936,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 7,
       "flank_right": 13
     }
@@ -5945,14 +5945,14 @@
     "level": 155,
     "chapter": 16,
     "name": "Ribat Sector 16-5",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "fortified_caravan_arch",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 16,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 7930,
     "armor": 1412,
     "base_dinar": 550,
@@ -5960,7 +5960,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "fortified_caravan_arch",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -5974,7 +5974,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 14,
       "flank_right": 7
     }
@@ -5983,14 +5983,14 @@
     "level": 156,
     "chapter": 16,
     "name": "Ribat Sector 16-6",
-    "archetype": "split_compound_bunker",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 16,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 7975,
     "armor": 1415,
     "base_dinar": 550,
@@ -5998,7 +5998,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -6012,7 +6012,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 7,
       "flank_right": 15
     }
@@ -6021,7 +6021,7 @@
     "level": 157,
     "chapter": 16,
     "name": "Ribat Sector 16-7",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "reinforced",
       "concrete"
@@ -6036,7 +6036,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -6059,14 +6059,14 @@
     "level": 158,
     "chapter": 16,
     "name": "Ribat Sector 16-8",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 16,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 8065,
     "armor": 1421,
     "base_dinar": 550,
@@ -6074,7 +6074,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -6088,7 +6088,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 7,
       "flank_right": 17
     }
@@ -6177,14 +6177,14 @@
     "level": 161,
     "chapter": 17,
     "name": "Ribat Sector 17-1",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 16,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 8200,
     "armor": 1431,
     "base_dinar": 550,
@@ -6192,7 +6192,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -6206,7 +6206,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 20,
       "flank_right": 7
     }
@@ -6215,14 +6215,14 @@
     "level": 162,
     "chapter": 17,
     "name": "Ribat Sector 17-2",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 17,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 8245,
     "armor": 1434,
     "base_dinar": 550,
@@ -6230,7 +6230,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -6244,7 +6244,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 7,
       "flank_right": 21
     }
@@ -6253,7 +6253,7 @@
     "level": 163,
     "chapter": 17,
     "name": "Ribat Sector 17-3",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "stepped_five_story_citadel",
     "materials": [
       "reinforced",
       "concrete"
@@ -6268,7 +6268,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "stepped_five_story_citadel",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -6291,14 +6291,14 @@
     "level": 164,
     "chapter": 17,
     "name": "Ribat Sector 17-4",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 17,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 8335,
     "armor": 1440,
     "base_dinar": 550,
@@ -6306,7 +6306,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -6320,7 +6320,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 7,
       "flank_right": 23
     }
@@ -6329,7 +6329,7 @@
     "level": 165,
     "chapter": 17,
     "name": "Ribat Sector 17-5",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "enclosed_desert_compound",
     "materials": [
       "reinforced",
       "concrete"
@@ -6344,7 +6344,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "enclosed_desert_compound",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -6367,14 +6367,14 @@
     "level": 166,
     "chapter": 17,
     "name": "Ribat Sector 17-6",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "staggered_split_outpost",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 17,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 8425,
     "armor": 1446,
     "base_dinar": 550,
@@ -6382,7 +6382,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "staggered_split_outpost",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -6396,7 +6396,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 9,
       "flank_right": 8
     }
@@ -6405,7 +6405,7 @@
     "level": 167,
     "chapter": 17,
     "name": "Ribat Sector 17-7",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "reinforced",
       "concrete"
@@ -6420,7 +6420,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -6443,7 +6443,7 @@
     "level": 168,
     "chapter": 17,
     "name": "Ribat Sector 17-8",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "reinforced",
       "concrete"
@@ -6458,7 +6458,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -6481,14 +6481,14 @@
     "level": 169,
     "chapter": 17,
     "name": "Ribat Sector 17-9",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 8560,
     "armor": 1455,
     "base_dinar": 550,
@@ -6496,7 +6496,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -6510,7 +6510,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 8,
       "flank_right": 12
     }
@@ -6561,14 +6561,14 @@
     "level": 171,
     "chapter": 18,
     "name": "Ribat Sector 18-1",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 8650,
     "armor": 1461,
     "base_dinar": 550,
@@ -6576,7 +6576,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -6590,7 +6590,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 8,
       "flank_right": 14
     }
@@ -6599,14 +6599,14 @@
     "level": 172,
     "chapter": 18,
     "name": "Ribat Sector 18-2",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 8695,
     "armor": 1464,
     "base_dinar": 550,
@@ -6614,7 +6614,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -6628,7 +6628,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 15,
       "flank_right": 8
     }
@@ -6637,14 +6637,14 @@
     "level": 173,
     "chapter": 18,
     "name": "Ribat Sector 18-3",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 8740,
     "armor": 1467,
     "base_dinar": 550,
@@ -6652,7 +6652,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -6666,7 +6666,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 8,
       "flank_right": 16
     }
@@ -6675,14 +6675,14 @@
     "level": 174,
     "chapter": 18,
     "name": "Ribat Sector 18-4",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "split_compound_bunker",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 8785,
     "armor": 1470,
     "base_dinar": 550,
@@ -6690,7 +6690,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -6704,7 +6704,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 17,
       "flank_right": 8
     }
@@ -6713,14 +6713,14 @@
     "level": 175,
     "chapter": 18,
     "name": "Ribat Sector 18-5",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 8830,
     "armor": 1473,
     "base_dinar": 550,
@@ -6728,7 +6728,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -6742,7 +6742,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 8,
       "flank_right": 18
     }
@@ -6751,14 +6751,14 @@
     "level": 176,
     "chapter": 18,
     "name": "Ribat Sector 18-6",
-    "archetype": "tri_tower_wall",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 8875,
     "armor": 1477,
     "base_dinar": 550,
@@ -6766,7 +6766,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -6780,7 +6780,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 19,
       "flank_right": 8
     }
@@ -6789,14 +6789,14 @@
     "level": 177,
     "chapter": 18,
     "name": "Ribat Sector 18-7",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "bridged_twin_bastions",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 8920,
     "armor": 1480,
     "base_dinar": 550,
@@ -6804,7 +6804,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "bridged_twin_bastions",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -6818,7 +6818,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 8,
       "flank_right": 20
     }
@@ -6827,14 +6827,14 @@
     "level": 178,
     "chapter": 18,
     "name": "Ribat Sector 18-8",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 8965,
     "armor": 1483,
     "base_dinar": 550,
@@ -6842,7 +6842,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -6856,7 +6856,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 21,
       "flank_right": 8
     }
@@ -6865,14 +6865,14 @@
     "level": 179,
     "chapter": 18,
     "name": "Ribat Sector 18-9",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 9010,
     "armor": 1486,
     "base_dinar": 550,
@@ -6880,7 +6880,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -6894,7 +6894,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 8,
       "flank_right": 22
     }
@@ -6945,7 +6945,7 @@
     "level": 181,
     "chapter": 19,
     "name": "Ribat Sector 19-1",
-    "archetype": "l_corner_watchtower",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "reinforced",
       "concrete"
@@ -6960,7 +6960,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 0,
@@ -6983,14 +6983,14 @@
     "level": 182,
     "chapter": 19,
     "name": "Ribat Sector 19-2",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "tri_tower_wall",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 9145,
     "armor": 1495,
     "base_dinar": 550,
@@ -6998,7 +6998,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -7012,7 +7012,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 10,
       "flank_right": 9
     }
@@ -7021,14 +7021,14 @@
     "level": 183,
     "chapter": 19,
     "name": "Ribat Sector 19-3",
-    "archetype": "staggered_split_outpost",
+    "archetype": "central_spire_keep",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 7,
+    "shot_budget": 9,
     "stronghold_hp": 9190,
     "armor": 1498,
     "base_dinar": 550,
@@ -7036,7 +7036,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "staggered_split_outpost",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -7050,7 +7050,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 9,
       "flank_left": 9,
       "flank_right": 11
     }
@@ -7059,14 +7059,14 @@
     "level": 184,
     "chapter": 19,
     "name": "Ribat Sector 19-4",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 9235,
     "armor": 1501,
     "base_dinar": 550,
@@ -7074,7 +7074,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -7088,7 +7088,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 12,
       "flank_right": 9
     }
@@ -7097,7 +7097,7 @@
     "level": 185,
     "chapter": 19,
     "name": "Ribat Sector 19-5",
-    "archetype": "split_compound_bunker",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "reinforced",
       "concrete"
@@ -7112,7 +7112,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -7135,7 +7135,7 @@
     "level": 186,
     "chapter": 19,
     "name": "Ribat Sector 19-6",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "reinforced",
       "concrete"
@@ -7150,7 +7150,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -7173,14 +7173,14 @@
     "level": 187,
     "chapter": 19,
     "name": "Ribat Sector 19-7",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 9370,
     "armor": 1510,
     "base_dinar": 550,
@@ -7188,7 +7188,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 0,
@@ -7202,7 +7202,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 9,
       "flank_right": 15
     }
@@ -7211,14 +7211,14 @@
     "level": 188,
     "chapter": 19,
     "name": "Ribat Sector 19-8",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "courtyard_arch_twin_parapets",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 9415,
     "armor": 1513,
     "base_dinar": 550,
@@ -7226,7 +7226,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "courtyard_arch_twin_parapets",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -7240,7 +7240,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 16,
       "flank_right": 9
     }
@@ -7249,14 +7249,14 @@
     "level": 189,
     "chapter": 19,
     "name": "Ribat Sector 19-9",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 9460,
     "armor": 1516,
     "base_dinar": 550,
@@ -7264,7 +7264,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -7278,7 +7278,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 9,
       "flank_right": 17
     }
@@ -7329,14 +7329,14 @@
     "level": 191,
     "chapter": 20,
     "name": "Ribat Sector 20-1",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "fortified_caravan_arch",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 9550,
     "armor": 1522,
     "base_dinar": 550,
@@ -7344,7 +7344,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "fortified_caravan_arch",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -7358,7 +7358,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 9,
       "flank_right": 19
     }
@@ -7367,7 +7367,7 @@
     "level": 192,
     "chapter": 20,
     "name": "Ribat Sector 20-2",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "reinforced",
       "concrete"
@@ -7382,7 +7382,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -7405,7 +7405,7 @@
     "level": 193,
     "chapter": 20,
     "name": "Ribat Sector 20-3",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "reinforced",
       "concrete"
@@ -7420,7 +7420,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -7443,14 +7443,14 @@
     "level": 194,
     "chapter": 20,
     "name": "Ribat Sector 20-4",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 9685,
     "armor": 1532,
     "base_dinar": 550,
@@ -7458,7 +7458,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -7472,7 +7472,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 22,
       "flank_right": 9
     }
@@ -7481,14 +7481,14 @@
     "level": 195,
     "chapter": 20,
     "name": "Ribat Sector 20-5",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 9730,
     "armor": 1535,
     "base_dinar": 550,
@@ -7496,7 +7496,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -7510,7 +7510,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 9,
       "flank_right": 23
     }
@@ -7519,14 +7519,14 @@
     "level": 196,
     "chapter": 20,
     "name": "Ribat Sector 20-6",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "stepped_five_story_citadel",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 9775,
     "armor": 1538,
     "base_dinar": 550,
@@ -7534,7 +7534,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "stepped_five_story_citadel",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -7548,7 +7548,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 24,
       "flank_right": 9
     }
@@ -7557,14 +7557,14 @@
     "level": 197,
     "chapter": 20,
     "name": "Ribat Sector 20-7",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "staggered_split_outpost",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 9820,
     "armor": 1541,
     "base_dinar": 550,
@@ -7572,7 +7572,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "staggered_split_outpost",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -7586,7 +7586,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 11,
       "flank_right": 10
     }
@@ -7595,14 +7595,14 @@
     "level": 198,
     "chapter": 20,
     "name": "Ribat Sector 20-8",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 9865,
     "armor": 1544,
     "base_dinar": 550,
@@ -7610,7 +7610,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -7624,7 +7624,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 10,
       "flank_right": 12
     }
@@ -7633,14 +7633,14 @@
     "level": 199,
     "chapter": 20,
     "name": "Ribat Sector 20-9",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "reinforced",
       "concrete"
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 9910,
     "armor": 1547,
     "base_dinar": 550,
@@ -7648,7 +7648,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -7662,7 +7662,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 13,
       "flank_right": 10
     }
@@ -7713,14 +7713,14 @@
     "level": 201,
     "chapter": 21,
     "name": "Ribat Sector 21-1",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 10000,
     "armor": 1850,
     "base_dinar": 700,
@@ -7728,7 +7728,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -7742,7 +7742,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 15,
       "flank_right": 10
     }
@@ -7751,14 +7751,14 @@
     "level": 202,
     "chapter": 21,
     "name": "Ribat Sector 21-2",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 10045,
     "armor": 1853,
     "base_dinar": 700,
@@ -7766,7 +7766,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -7780,7 +7780,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 10,
       "flank_right": 16
     }
@@ -7789,14 +7789,14 @@
     "level": 203,
     "chapter": 21,
     "name": "Ribat Sector 21-3",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 10090,
     "armor": 1856,
     "base_dinar": 700,
@@ -7804,7 +7804,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -7818,7 +7818,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 17,
       "flank_right": 10
     }
@@ -7827,14 +7827,14 @@
     "level": 204,
     "chapter": 21,
     "name": "Ribat Sector 21-4",
-    "archetype": "split_compound_bunker",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 18,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 10135,
     "armor": 1859,
     "base_dinar": 700,
@@ -7842,7 +7842,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -7856,7 +7856,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 10,
       "flank_right": 18
     }
@@ -7865,14 +7865,14 @@
     "level": 205,
     "chapter": 21,
     "name": "Ribat Sector 21-5",
-    "archetype": "l_corner_watchtower",
+    "archetype": "split_compound_bunker",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 10180,
     "armor": 1862,
     "base_dinar": 700,
@@ -7880,7 +7880,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -7894,7 +7894,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 19,
       "flank_right": 10
     }
@@ -7903,14 +7903,14 @@
     "level": 206,
     "chapter": 21,
     "name": "Ribat Sector 21-6",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 10225,
     "armor": 1865,
     "base_dinar": 700,
@@ -7918,7 +7918,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -7932,7 +7932,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 10,
       "flank_right": 20
     }
@@ -7941,14 +7941,14 @@
     "level": 207,
     "chapter": 21,
     "name": "Ribat Sector 21-7",
-    "archetype": "staggered_split_outpost",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 7,
+    "shot_budget": 9,
     "stronghold_hp": 10270,
     "armor": 1868,
     "base_dinar": 700,
@@ -7956,7 +7956,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "staggered_split_outpost",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -7970,7 +7970,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 9,
       "flank_left": 21,
       "flank_right": 10
     }
@@ -7979,14 +7979,14 @@
     "level": 208,
     "chapter": 21,
     "name": "Ribat Sector 21-8",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "tiered_cistern_compound",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 19,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 10315,
     "armor": 1871,
     "base_dinar": 700,
@@ -7994,7 +7994,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "tiered_cistern_compound",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -8008,7 +8008,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 10,
       "flank_right": 22
     }
@@ -8017,7 +8017,7 @@
     "level": 209,
     "chapter": 21,
     "name": "Ribat Sector 21-9",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "steel",
       "reinforced"
@@ -8032,7 +8032,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -8097,7 +8097,7 @@
     "level": 211,
     "chapter": 22,
     "name": "Ribat Sector 22-1",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "steel",
       "reinforced"
@@ -8112,7 +8112,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -8135,14 +8135,14 @@
     "level": 212,
     "chapter": 22,
     "name": "Ribat Sector 22-2",
-    "archetype": "tri_tower_wall",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 10495,
     "armor": 1884,
     "base_dinar": 700,
@@ -8150,7 +8150,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -8164,7 +8164,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 11,
       "flank_right": 13
     }
@@ -8173,14 +8173,14 @@
     "level": 213,
     "chapter": 22,
     "name": "Ribat Sector 22-3",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "tri_tower_wall",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 10540,
     "armor": 1887,
     "base_dinar": 700,
@@ -8188,7 +8188,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -8202,7 +8202,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 14,
       "flank_right": 11
     }
@@ -8211,14 +8211,14 @@
     "level": 214,
     "chapter": 22,
     "name": "Ribat Sector 22-4",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "central_spire_keep",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 10585,
     "armor": 1890,
     "base_dinar": 700,
@@ -8226,7 +8226,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -8240,7 +8240,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 11,
       "flank_right": 15
     }
@@ -8249,7 +8249,7 @@
     "level": 215,
     "chapter": 22,
     "name": "Ribat Sector 22-5",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "steel",
       "reinforced"
@@ -8264,7 +8264,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -8287,14 +8287,14 @@
     "level": 216,
     "chapter": 22,
     "name": "Ribat Sector 22-6",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 10675,
     "armor": 1896,
     "base_dinar": 700,
@@ -8302,7 +8302,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -8316,7 +8316,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 11,
       "flank_right": 17
     }
@@ -8325,7 +8325,7 @@
     "level": 217,
     "chapter": 22,
     "name": "Ribat Sector 22-7",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "enclosed_desert_compound",
     "materials": [
       "steel",
       "reinforced"
@@ -8340,7 +8340,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "enclosed_desert_compound",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -8363,7 +8363,7 @@
     "level": 218,
     "chapter": 22,
     "name": "Ribat Sector 22-8",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "steel",
       "reinforced"
@@ -8378,7 +8378,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -8401,14 +8401,14 @@
     "level": 219,
     "chapter": 22,
     "name": "Ribat Sector 22-9",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "bridged_twin_bastions",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 10810,
     "armor": 1905,
     "base_dinar": 700,
@@ -8416,7 +8416,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "bridged_twin_bastions",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -8430,7 +8430,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 20,
       "flank_right": 11
     }
@@ -8481,14 +8481,14 @@
     "level": 221,
     "chapter": 23,
     "name": "Ribat Sector 23-1",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 10900,
     "armor": 1911,
     "base_dinar": 700,
@@ -8496,7 +8496,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -8510,7 +8510,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 22,
       "flank_right": 11
     }
@@ -8519,14 +8519,14 @@
     "level": 222,
     "chapter": 23,
     "name": "Ribat Sector 23-2",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 10945,
     "armor": 1914,
     "base_dinar": 700,
@@ -8534,7 +8534,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -8548,7 +8548,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 11,
       "flank_right": 23
     }
@@ -8595,14 +8595,14 @@
     "level": 224,
     "chapter": 23,
     "name": "Ribat Sector 23-4",
-    "archetype": "tri_tower_wall",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 11035,
     "armor": 1920,
     "base_dinar": 700,
@@ -8610,7 +8610,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -8624,7 +8624,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 13,
       "flank_right": 12
     }
@@ -8633,14 +8633,14 @@
     "level": 225,
     "chapter": 23,
     "name": "Ribat Sector 23-5",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 11080,
     "armor": 1923,
     "base_dinar": 700,
@@ -8648,7 +8648,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -8662,7 +8662,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 12,
       "flank_right": 14
     }
@@ -8671,14 +8671,14 @@
     "level": 226,
     "chapter": 23,
     "name": "Ribat Sector 23-6",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 11125,
     "armor": 1927,
     "base_dinar": 700,
@@ -8686,7 +8686,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 1,
@@ -8700,7 +8700,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 15,
       "flank_right": 12
     }
@@ -8709,14 +8709,14 @@
     "level": 227,
     "chapter": 23,
     "name": "Ribat Sector 23-7",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "elevated_rampart_battery",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 11170,
     "armor": 1930,
     "base_dinar": 700,
@@ -8724,7 +8724,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "elevated_rampart_battery",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": -1,
@@ -8738,7 +8738,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 12,
       "flank_right": 16
     }
@@ -8747,14 +8747,14 @@
     "level": 228,
     "chapter": 23,
     "name": "Ribat Sector 23-8",
-    "archetype": "split_compound_bunker",
+    "archetype": "courtyard_arch_twin_parapets",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 11215,
     "armor": 1933,
     "base_dinar": 700,
@@ -8762,7 +8762,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "courtyard_arch_twin_parapets",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -8776,7 +8776,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 17,
       "flank_right": 12
     }
@@ -8785,7 +8785,7 @@
     "level": 229,
     "chapter": 23,
     "name": "Ribat Sector 23-9",
-    "archetype": "l_corner_watchtower",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "steel",
       "reinforced"
@@ -8800,7 +8800,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -8903,14 +8903,14 @@
     "level": 232,
     "chapter": 24,
     "name": "Ribat Sector 24-2",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 11395,
     "armor": 1945,
     "base_dinar": 700,
@@ -8918,7 +8918,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -8932,7 +8932,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 21,
       "flank_right": 12
     }
@@ -8941,14 +8941,14 @@
     "level": 233,
     "chapter": 24,
     "name": "Ribat Sector 24-3",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 11440,
     "armor": 1948,
     "base_dinar": 700,
@@ -8956,7 +8956,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -8970,7 +8970,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 12,
       "flank_right": 22
     }
@@ -8979,14 +8979,14 @@
     "level": 234,
     "chapter": 24,
     "name": "Ribat Sector 24-4",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 11485,
     "armor": 1951,
     "base_dinar": 700,
@@ -8994,7 +8994,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9008,7 +9008,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 23,
       "flank_right": 12
     }
@@ -9017,7 +9017,7 @@
     "level": 235,
     "chapter": 24,
     "name": "Ribat Sector 24-5",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "steel",
       "reinforced"
@@ -9032,7 +9032,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -9055,14 +9055,14 @@
     "level": 236,
     "chapter": 24,
     "name": "Ribat Sector 24-6",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 11575,
     "armor": 1957,
     "base_dinar": 700,
@@ -9070,7 +9070,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -9084,7 +9084,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 14,
       "flank_right": 13
     }
@@ -9093,14 +9093,14 @@
     "level": 237,
     "chapter": 24,
     "name": "Ribat Sector 24-7",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "split_compound_bunker",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 11620,
     "armor": 1960,
     "base_dinar": 700,
@@ -9108,7 +9108,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -9122,7 +9122,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 13,
       "flank_right": 15
     }
@@ -9131,14 +9131,14 @@
     "level": 238,
     "chapter": 24,
     "name": "Ribat Sector 24-8",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 11665,
     "armor": 1963,
     "base_dinar": 700,
@@ -9146,7 +9146,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9160,7 +9160,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 16,
       "flank_right": 13
     }
@@ -9169,14 +9169,14 @@
     "level": 239,
     "chapter": 24,
     "name": "Ribat Sector 24-9",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 7,
+    "shot_budget": 8,
     "stronghold_hp": 11710,
     "armor": 1966,
     "base_dinar": 700,
@@ -9184,7 +9184,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "stepped_dome",
       "crown_side": 0,
@@ -9198,7 +9198,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 8,
       "flank_left": 13,
       "flank_right": 17
     }
@@ -9249,7 +9249,7 @@
     "level": 241,
     "chapter": 25,
     "name": "Ribat Sector 25-1",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "steel",
       "reinforced"
@@ -9264,7 +9264,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -9287,14 +9287,14 @@
     "level": 242,
     "chapter": 25,
     "name": "Ribat Sector 25-2",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 11845,
     "armor": 1976,
     "base_dinar": 700,
@@ -9302,7 +9302,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9316,7 +9316,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 20,
       "flank_right": 13
     }
@@ -9325,14 +9325,14 @@
     "level": 243,
     "chapter": 25,
     "name": "Ribat Sector 25-3",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 11890,
     "armor": 1979,
     "base_dinar": 700,
@@ -9340,7 +9340,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -9354,7 +9354,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 13,
       "flank_right": 21
     }
@@ -9363,7 +9363,7 @@
     "level": 244,
     "chapter": 25,
     "name": "Ribat Sector 25-4",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "tri_tower_wall",
     "materials": [
       "steel",
       "reinforced"
@@ -9378,7 +9378,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9401,14 +9401,14 @@
     "level": 245,
     "chapter": 25,
     "name": "Ribat Sector 25-5",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "central_spire_keep",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 11980,
     "armor": 1985,
     "base_dinar": 700,
@@ -9416,7 +9416,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9430,7 +9430,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 13,
       "flank_right": 23
     }
@@ -9439,14 +9439,14 @@
     "level": 246,
     "chapter": 25,
     "name": "Ribat Sector 25-6",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 12025,
     "armor": 1988,
     "base_dinar": 700,
@@ -9454,7 +9454,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -9468,7 +9468,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 24,
       "flank_right": 13
     }
@@ -9477,7 +9477,7 @@
     "level": 247,
     "chapter": 25,
     "name": "Ribat Sector 25-7",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "steel",
       "reinforced"
@@ -9492,7 +9492,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": -1,
@@ -9515,14 +9515,14 @@
     "level": 248,
     "chapter": 25,
     "name": "Ribat Sector 25-8",
-    "archetype": "tri_tower_wall",
+    "archetype": "tiered_cistern_compound",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 25,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 12115,
     "armor": 1994,
     "base_dinar": 700,
@@ -9530,7 +9530,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "tiered_cistern_compound",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -9544,7 +9544,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 14,
       "flank_right": 16
     }
@@ -9553,14 +9553,14 @@
     "level": 249,
     "chapter": 25,
     "name": "Ribat Sector 25-9",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "steel",
       "reinforced"
     ],
     "figures": 12,
     "nominal_figures": 25,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 12160,
     "armor": 1997,
     "base_dinar": 700,
@@ -9568,7 +9568,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -9582,7 +9582,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 17,
       "flank_right": 14
     }
@@ -9633,7 +9633,7 @@
     "level": 251,
     "chapter": 26,
     "name": "Ribat Sector 26-1",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "bridged_twin_bastions",
     "materials": [
       "bunker",
       "steel",
@@ -9641,7 +9641,7 @@
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 12250,
     "armor": 2400,
     "base_dinar": 900,
@@ -9649,7 +9649,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "bridged_twin_bastions",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -9663,7 +9663,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 19,
       "flank_right": 14
     }
@@ -9672,7 +9672,7 @@
     "level": 252,
     "chapter": 26,
     "name": "Ribat Sector 26-2",
-    "archetype": "split_compound_bunker",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "bunker",
       "steel",
@@ -9680,7 +9680,7 @@
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 12295,
     "armor": 2403,
     "base_dinar": 900,
@@ -9688,7 +9688,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -9702,7 +9702,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 14,
       "flank_right": 20
     }
@@ -9711,7 +9711,7 @@
     "level": 253,
     "chapter": 26,
     "name": "Ribat Sector 26-3",
-    "archetype": "l_corner_watchtower",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "bunker",
       "steel",
@@ -9719,7 +9719,7 @@
     ],
     "figures": 12,
     "nominal_figures": 20,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 12340,
     "armor": 2406,
     "base_dinar": 900,
@@ -9727,7 +9727,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -9741,7 +9741,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 21,
       "flank_right": 14
     }
@@ -9750,7 +9750,7 @@
     "level": 254,
     "chapter": 26,
     "name": "Ribat Sector 26-4",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "bunker",
       "steel",
@@ -9758,7 +9758,7 @@
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 11,
+    "shot_budget": 8,
     "stronghold_hp": 12385,
     "armor": 2409,
     "base_dinar": 900,
@@ -9766,7 +9766,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9780,7 +9780,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 8,
       "flank_left": 14,
       "flank_right": 22
     }
@@ -9789,7 +9789,7 @@
     "level": 255,
     "chapter": 26,
     "name": "Ribat Sector 26-5",
-    "archetype": "staggered_split_outpost",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "bunker",
       "steel",
@@ -9797,7 +9797,7 @@
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 7,
+    "shot_budget": 9,
     "stronghold_hp": 12430,
     "armor": 2412,
     "base_dinar": 900,
@@ -9805,7 +9805,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "staggered_split_outpost",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 1,
@@ -9819,7 +9819,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 9,
       "flank_left": 23,
       "flank_right": 14
     }
@@ -9867,7 +9867,7 @@
     "level": 257,
     "chapter": 26,
     "name": "Ribat Sector 26-7",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "bunker",
       "steel",
@@ -9883,7 +9883,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9906,7 +9906,7 @@
     "level": 258,
     "chapter": 26,
     "name": "Ribat Sector 26-8",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "elevated_rampart_battery",
     "materials": [
       "bunker",
       "steel",
@@ -9914,7 +9914,7 @@
     ],
     "figures": 12,
     "nominal_figures": 21,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 12565,
     "armor": 2421,
     "base_dinar": 900,
@@ -9922,7 +9922,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "elevated_rampart_battery",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -9936,7 +9936,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 15,
       "flank_right": 17
     }
@@ -9945,7 +9945,7 @@
     "level": 259,
     "chapter": 26,
     "name": "Ribat Sector 26-9",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "bunker",
       "steel",
@@ -9961,7 +9961,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -10027,7 +10027,7 @@
     "level": 261,
     "chapter": 27,
     "name": "Ribat Sector 27-1",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "bunker",
       "steel",
@@ -10043,7 +10043,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -10105,7 +10105,7 @@
     "level": 263,
     "chapter": 27,
     "name": "Ribat Sector 27-3",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "bunker",
       "steel",
@@ -10113,7 +10113,7 @@
     ],
     "figures": 12,
     "nominal_figures": 22,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 12790,
     "armor": 2437,
     "base_dinar": 900,
@@ -10121,7 +10121,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -10135,7 +10135,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 22,
       "flank_right": 15
     }
@@ -10144,7 +10144,7 @@
     "level": 264,
     "chapter": 27,
     "name": "Ribat Sector 27-4",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "bunker",
       "steel",
@@ -10160,7 +10160,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -10183,7 +10183,7 @@
     "level": 265,
     "chapter": 27,
     "name": "Ribat Sector 27-5",
-    "archetype": "tiered_cistern_compound",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "bunker",
       "steel",
@@ -10191,7 +10191,7 @@
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 12880,
     "armor": 2443,
     "base_dinar": 900,
@@ -10199,7 +10199,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tiered_cistern_compound",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -10213,7 +10213,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 24,
       "flank_right": 15
     }
@@ -10222,7 +10222,7 @@
     "level": 266,
     "chapter": 27,
     "name": "Ribat Sector 27-6",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "bunker",
       "steel",
@@ -10230,7 +10230,7 @@
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 12925,
     "armor": 2446,
     "base_dinar": 900,
@@ -10238,7 +10238,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 0,
@@ -10252,7 +10252,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 17,
       "flank_right": 16
     }
@@ -10261,7 +10261,7 @@
     "level": 267,
     "chapter": 27,
     "name": "Ribat Sector 27-7",
-    "archetype": "twin_high_towers_lintel",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "bunker",
       "steel",
@@ -10269,7 +10269,7 @@
     ],
     "figures": 12,
     "nominal_figures": 23,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 12970,
     "armor": 2449,
     "base_dinar": 900,
@@ -10277,7 +10277,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_high_towers_lintel",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -10291,7 +10291,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 16,
       "flank_right": 18
     }
@@ -10300,7 +10300,7 @@
     "level": 268,
     "chapter": 27,
     "name": "Ribat Sector 27-8",
-    "archetype": "courtyard_arch_twin_parapets",
+    "archetype": "split_compound_bunker",
     "materials": [
       "bunker",
       "steel",
@@ -10316,7 +10316,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "courtyard_arch_twin_parapets",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -10339,7 +10339,7 @@
     "level": 269,
     "chapter": 27,
     "name": "Ribat Sector 27-9",
-    "archetype": "fortified_bunker_keep",
+    "archetype": "hanging_valley_monastery",
     "materials": [
       "bunker",
       "steel",
@@ -10347,7 +10347,7 @@
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 13060,
     "armor": 2455,
     "base_dinar": 900,
@@ -10355,7 +10355,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_bunker_keep",
+      "family": "hanging_valley_monastery",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": -1,
@@ -10369,7 +10369,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 16,
       "flank_right": 20
     }
@@ -10421,7 +10421,7 @@
     "level": 271,
     "chapter": 28,
     "name": "Ribat Sector 28-1",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "l_corner_watchtower",
     "materials": [
       "bunker",
       "steel",
@@ -10429,7 +10429,7 @@
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 13150,
     "armor": 2461,
     "base_dinar": 900,
@@ -10437,7 +10437,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "l_corner_watchtower",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -10451,7 +10451,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 16,
       "flank_right": 22
     }
@@ -10460,7 +10460,7 @@
     "level": 272,
     "chapter": 28,
     "name": "Ribat Sector 28-2",
-    "archetype": "tri_tower_wall",
+    "archetype": "grand_bazaar_colonnade",
     "materials": [
       "bunker",
       "steel",
@@ -10468,7 +10468,7 @@
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 13195,
     "armor": 2464,
     "base_dinar": 900,
@@ -10476,7 +10476,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "grand_bazaar_colonnade",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -10490,7 +10490,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 23,
       "flank_right": 16
     }
@@ -10499,7 +10499,7 @@
     "level": 273,
     "chapter": 28,
     "name": "Ribat Sector 28-3",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "asymmetric_aqueduct_fort",
     "materials": [
       "bunker",
       "steel",
@@ -10507,7 +10507,7 @@
     ],
     "figures": 12,
     "nominal_figures": 24,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 13240,
     "armor": 2467,
     "base_dinar": 900,
@@ -10515,7 +10515,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "asymmetric_aqueduct_fort",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 1,
@@ -10529,7 +10529,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 16,
       "flank_right": 24
     }
@@ -10538,7 +10538,7 @@
     "level": 274,
     "chapter": 28,
     "name": "Ribat Sector 28-4",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "desert_lighthouse_bastion",
     "materials": [
       "bunker",
       "steel",
@@ -10546,7 +10546,7 @@
     ],
     "figures": 12,
     "nominal_figures": 25,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 13285,
     "armor": 2470,
     "base_dinar": 900,
@@ -10554,7 +10554,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "desert_lighthouse_bastion",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -10568,7 +10568,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 18,
       "flank_right": 17
     }
@@ -10577,7 +10577,7 @@
     "level": 275,
     "chapter": 28,
     "name": "Ribat Sector 28-5",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "tri_tower_wall",
     "materials": [
       "bunker",
       "steel",
@@ -10585,7 +10585,7 @@
     ],
     "figures": 12,
     "nominal_figures": 25,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 13330,
     "armor": 2473,
     "base_dinar": 900,
@@ -10593,7 +10593,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "tri_tower_wall",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -10607,7 +10607,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 17,
       "flank_right": 19
     }
@@ -10616,7 +10616,7 @@
     "level": 276,
     "chapter": 28,
     "name": "Ribat Sector 28-6",
-    "archetype": "split_compound_bunker",
+    "archetype": "central_spire_keep",
     "materials": [
       "bunker",
       "steel",
@@ -10624,7 +10624,7 @@
     ],
     "figures": 12,
     "nominal_figures": 25,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 13375,
     "armor": 2477,
     "base_dinar": 900,
@@ -10632,7 +10632,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "split_compound_bunker",
+      "family": "central_spire_keep",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -10646,7 +10646,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 20,
       "flank_right": 17
     }
@@ -10655,7 +10655,7 @@
     "level": 277,
     "chapter": 28,
     "name": "Ribat Sector 28-7",
-    "archetype": "l_corner_watchtower",
+    "archetype": "citadel_gate_barbican",
     "materials": [
       "bunker",
       "steel",
@@ -10671,7 +10671,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "l_corner_watchtower",
+      "family": "citadel_gate_barbican",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": 0,
@@ -10694,7 +10694,7 @@
     "level": 278,
     "chapter": 28,
     "name": "Ribat Sector 28-8",
-    "archetype": "tall_scaffolding_keep",
+    "archetype": "stepped_amphitheater_wall",
     "materials": [
       "bunker",
       "steel",
@@ -10702,7 +10702,7 @@
     ],
     "figures": 12,
     "nominal_figures": 26,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 13465,
     "armor": 2483,
     "base_dinar": 900,
@@ -10710,7 +10710,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tall_scaffolding_keep",
+      "family": "stepped_amphitheater_wall",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -10724,7 +10724,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 22,
       "flank_right": 17
     }
@@ -10815,7 +10815,7 @@
     "level": 281,
     "chapter": 29,
     "name": "Ribat Sector 29-1",
-    "archetype": "stepped_mudbrick_ziggurat",
+    "archetype": "single_deck_gatehouse",
     "materials": [
       "bunker",
       "steel",
@@ -10823,7 +10823,7 @@
     ],
     "figures": 12,
     "nominal_figures": 26,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 13600,
     "armor": 2492,
     "base_dinar": 900,
@@ -10831,7 +10831,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_mudbrick_ziggurat",
+      "family": "single_deck_gatehouse",
       "bespoke": "parametric",
       "crown": "none",
       "crown_side": 0,
@@ -10845,7 +10845,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 19,
       "flank_right": 18
     }
@@ -10854,7 +10854,7 @@
     "level": 282,
     "chapter": 29,
     "name": "Ribat Sector 29-2",
-    "archetype": "minaret_braced_ramps",
+    "archetype": "courtyard_arch_twin_parapets",
     "materials": [
       "bunker",
       "steel",
@@ -10862,7 +10862,7 @@
     ],
     "figures": 12,
     "nominal_figures": 26,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 13645,
     "armor": 2495,
     "base_dinar": 900,
@@ -10870,7 +10870,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "minaret_braced_ramps",
+      "family": "courtyard_arch_twin_parapets",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -10884,7 +10884,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 18,
       "flank_right": 20
     }
@@ -10893,7 +10893,7 @@
     "level": 283,
     "chapter": 29,
     "name": "Ribat Sector 29-3",
-    "archetype": "double_deck_concept_ribat",
+    "archetype": "minaret_braced_ramps",
     "materials": [
       "bunker",
       "steel",
@@ -10901,7 +10901,7 @@
     ],
     "figures": 12,
     "nominal_figures": 27,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 13690,
     "armor": 2498,
     "base_dinar": 900,
@@ -10909,7 +10909,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "double_deck_concept_ribat",
+      "family": "minaret_braced_ramps",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 0,
@@ -10923,7 +10923,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 21,
       "flank_right": 18
     }
@@ -10971,7 +10971,7 @@
     "level": 285,
     "chapter": 29,
     "name": "Ribat Sector 29-5",
-    "archetype": "bridged_twin_bastions",
+    "archetype": "canyon_gorge_towers",
     "materials": [
       "bunker",
       "steel",
@@ -10979,7 +10979,7 @@
     ],
     "figures": 12,
     "nominal_figures": 27,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 13780,
     "armor": 2504,
     "base_dinar": 900,
@@ -10987,7 +10987,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "bridged_twin_bastions",
+      "family": "canyon_gorge_towers",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -11001,7 +11001,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 23,
       "flank_right": 18
     }
@@ -11010,7 +11010,7 @@
     "level": 286,
     "chapter": 29,
     "name": "Ribat Sector 29-6",
-    "archetype": "enclosed_desert_compound",
+    "archetype": "cliff_canyon_outpost",
     "materials": [
       "bunker",
       "steel",
@@ -11018,7 +11018,7 @@
     ],
     "figures": 12,
     "nominal_figures": 27,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 13825,
     "armor": 2507,
     "base_dinar": 900,
@@ -11026,7 +11026,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "enclosed_desert_compound",
+      "family": "cliff_canyon_outpost",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -11040,7 +11040,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 18,
       "flank_right": 24
     }
@@ -11049,7 +11049,7 @@
     "level": 287,
     "chapter": 29,
     "name": "Ribat Sector 29-7",
-    "archetype": "stacked_scaffolding_keep",
+    "archetype": "double_deck_concept_ribat",
     "materials": [
       "bunker",
       "steel",
@@ -11057,7 +11057,7 @@
     ],
     "figures": 12,
     "nominal_figures": 27,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 13870,
     "armor": 2510,
     "base_dinar": 900,
@@ -11065,7 +11065,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stacked_scaffolding_keep",
+      "family": "double_deck_concept_ribat",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -11079,7 +11079,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 20,
       "flank_right": 19
     }
@@ -11088,7 +11088,7 @@
     "level": 288,
     "chapter": 29,
     "name": "Ribat Sector 29-8",
-    "archetype": "single_deck_gatehouse",
+    "archetype": "highrise_partition_scaffold",
     "materials": [
       "bunker",
       "steel",
@@ -11096,7 +11096,7 @@
     ],
     "figures": 12,
     "nominal_figures": 28,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 13915,
     "armor": 2513,
     "base_dinar": 900,
@@ -11104,7 +11104,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "single_deck_gatehouse",
+      "family": "highrise_partition_scaffold",
       "bespoke": "parametric",
       "crown": "water_tank",
       "crown_side": -1,
@@ -11118,7 +11118,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 19,
       "flank_right": 21
     }
@@ -11127,7 +11127,7 @@
     "level": 289,
     "chapter": 29,
     "name": "Ribat Sector 29-9",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "bridged_twin_bastions",
     "materials": [
       "bunker",
       "steel",
@@ -11135,7 +11135,7 @@
     ],
     "figures": 12,
     "nominal_figures": 28,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 13960,
     "armor": 2516,
     "base_dinar": 900,
@@ -11143,7 +11143,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "bridged_twin_bastions",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -11157,7 +11157,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 22,
       "flank_right": 19
     }
@@ -11209,7 +11209,7 @@
     "level": 291,
     "chapter": 30,
     "name": "Ribat Sector 30-1",
-    "archetype": "twin_pillars_timber_bridge",
+    "archetype": "fortified_bunker_keep",
     "materials": [
       "bunker",
       "steel",
@@ -11217,7 +11217,7 @@
     ],
     "figures": 12,
     "nominal_figures": 28,
-    "shot_budget": 7,
+    "shot_budget": 9,
     "stronghold_hp": 14050,
     "armor": 2522,
     "base_dinar": 900,
@@ -11225,7 +11225,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "twin_pillars_timber_bridge",
+      "family": "fortified_bunker_keep",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 1,
@@ -11239,7 +11239,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 1,
-      "shots": 7,
+      "shots": 9,
       "flank_left": 24,
       "flank_right": 19
     }
@@ -11248,7 +11248,7 @@
     "level": 292,
     "chapter": 30,
     "name": "Ribat Sector 30-2",
-    "archetype": "stepped_five_story_citadel",
+    "archetype": "tall_scaffolding_keep",
     "materials": [
       "bunker",
       "steel",
@@ -11256,7 +11256,7 @@
     ],
     "figures": 12,
     "nominal_figures": 28,
-    "shot_budget": 11,
+    "shot_budget": 9,
     "stronghold_hp": 14095,
     "armor": 2526,
     "base_dinar": 900,
@@ -11264,7 +11264,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "stepped_five_story_citadel",
+      "family": "tall_scaffolding_keep",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": 0,
@@ -11278,7 +11278,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 2,
-      "shots": 11,
+      "shots": 9,
       "flank_left": 21,
       "flank_right": 20
     }
@@ -11287,7 +11287,7 @@
     "level": 293,
     "chapter": 30,
     "name": "Ribat Sector 30-3",
-    "archetype": "sniper_perch_supply_depot",
+    "archetype": "elevated_rampart_battery",
     "materials": [
       "bunker",
       "steel",
@@ -11295,7 +11295,7 @@
     ],
     "figures": 12,
     "nominal_figures": 29,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 14140,
     "armor": 2529,
     "base_dinar": 900,
@@ -11303,7 +11303,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "sniper_perch_supply_depot",
+      "family": "elevated_rampart_battery",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 1,
@@ -11317,7 +11317,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 20,
       "flank_right": 22
     }
@@ -11326,7 +11326,7 @@
     "level": 294,
     "chapter": 30,
     "name": "Ribat Sector 30-4",
-    "archetype": "elevated_rampart_battery",
+    "archetype": "twin_pillars_timber_bridge",
     "materials": [
       "bunker",
       "steel",
@@ -11334,7 +11334,7 @@
     ],
     "figures": 12,
     "nominal_figures": 29,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 14185,
     "armor": 2532,
     "base_dinar": 900,
@@ -11342,7 +11342,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "elevated_rampart_battery",
+      "family": "twin_pillars_timber_bridge",
       "bespoke": "parametric",
       "crown": "watch_hut",
       "crown_side": 0,
@@ -11356,7 +11356,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 23,
       "flank_right": 20
     }
@@ -11365,7 +11365,7 @@
     "level": 295,
     "chapter": 30,
     "name": "Ribat Sector 30-5",
-    "archetype": "canyon_gorge_towers",
+    "archetype": "stepped_mudbrick_ziggurat",
     "materials": [
       "bunker",
       "steel",
@@ -11373,7 +11373,7 @@
     ],
     "figures": 12,
     "nominal_figures": 29,
-    "shot_budget": 9,
+    "shot_budget": 8,
     "stronghold_hp": 14230,
     "armor": 2535,
     "base_dinar": 900,
@@ -11381,7 +11381,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "canyon_gorge_towers",
+      "family": "stepped_mudbrick_ziggurat",
       "bespoke": "parametric",
       "crown": "twin_merlons",
       "crown_side": 1,
@@ -11395,7 +11395,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 1,
-      "shots": 9,
+      "shots": 8,
       "flank_left": 20,
       "flank_right": 24
     }
@@ -11404,7 +11404,7 @@
     "level": 296,
     "chapter": 30,
     "name": "Ribat Sector 30-6",
-    "archetype": "tri_tower_wall",
+    "archetype": "twin_high_towers_lintel",
     "materials": [
       "bunker",
       "steel",
@@ -11412,7 +11412,7 @@
     ],
     "figures": 12,
     "nominal_figures": 29,
-    "shot_budget": 8,
+    "shot_budget": 9,
     "stronghold_hp": 14275,
     "armor": 2538,
     "base_dinar": 900,
@@ -11420,7 +11420,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "tri_tower_wall",
+      "family": "twin_high_towers_lintel",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -11434,7 +11434,7 @@
       "fighters": 12,
       "shots_needed": 6,
       "spares": 2,
-      "shots": 8,
+      "shots": 9,
       "flank_left": 22,
       "flank_right": 21
     }
@@ -11443,7 +11443,7 @@
     "level": 297,
     "chapter": 30,
     "name": "Ribat Sector 30-7",
-    "archetype": "highrise_partition_scaffold",
+    "archetype": "oasis_watertower_citadel",
     "materials": [
       "bunker",
       "steel",
@@ -11451,7 +11451,7 @@
     ],
     "figures": 12,
     "nominal_figures": 29,
-    "shot_budget": 10,
+    "shot_budget": 9,
     "stronghold_hp": 14320,
     "armor": 2541,
     "base_dinar": 900,
@@ -11459,7 +11459,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "highrise_partition_scaffold",
+      "family": "oasis_watertower_citadel",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": -1,
@@ -11473,7 +11473,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 9,
       "flank_left": 21,
       "flank_right": 23
     }
@@ -11482,7 +11482,7 @@
     "level": 298,
     "chapter": 30,
     "name": "Ribat Sector 30-8",
-    "archetype": "fortified_caravan_arch",
+    "archetype": "sniper_perch_supply_depot",
     "materials": [
       "bunker",
       "steel",
@@ -11490,7 +11490,7 @@
     ],
     "figures": 12,
     "nominal_figures": 30,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 14365,
     "armor": 2544,
     "base_dinar": 900,
@@ -11498,7 +11498,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "fortified_caravan_arch",
+      "family": "sniper_perch_supply_depot",
       "bespoke": "parametric",
       "crown": "flag_mast",
       "crown_side": -1,
@@ -11512,7 +11512,7 @@
       "fighters": 12,
       "shots_needed": 8,
       "spares": 2,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 24,
       "flank_right": 21
     }
@@ -11521,7 +11521,7 @@
     "level": 299,
     "chapter": 30,
     "name": "Ribat Sector 30-9",
-    "archetype": "cliff_canyon_outpost",
+    "archetype": "split_compound_bunker",
     "materials": [
       "bunker",
       "steel",
@@ -11529,7 +11529,7 @@
     ],
     "figures": 12,
     "nominal_figures": 30,
-    "shot_budget": 10,
+    "shot_budget": 8,
     "stronghold_hp": 14410,
     "armor": 2547,
     "base_dinar": 900,
@@ -11537,7 +11537,7 @@
     "is_boss": false,
     "boss_index": -1,
     "layout_spec": {
-      "family": "cliff_canyon_outpost",
+      "family": "split_compound_bunker",
       "bespoke": "parametric",
       "crown": "signal_tower",
       "crown_side": 0,
@@ -11551,7 +11551,7 @@
       "fighters": 12,
       "shots_needed": 9,
       "spares": 1,
-      "shots": 10,
+      "shots": 8,
       "flank_left": 23,
       "flank_right": 22
     }
